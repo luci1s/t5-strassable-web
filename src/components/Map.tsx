@@ -16,5 +16,4 @@ export default function Map() {
             </Marker>
         </MapContainer>
     )
-
 }
