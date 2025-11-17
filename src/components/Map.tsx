@@ -14,6 +14,7 @@ export default function Map() {
                     A pretty CSS3 popup. <br /> Easily customizable.
                 </Popup>
             </Marker>
+
         </MapContainer>
     )
 }
