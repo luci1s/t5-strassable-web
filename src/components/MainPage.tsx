@@ -11,6 +11,7 @@ export default function MainPage() {
     const [searchResults, setSearchResults] = useState<SearchResult<RawResult>[]>();
     const [newPosition, setNewPosition] = useState<LatLngTuple>([48.5734053, 7.7521113]);
     const provider = new OpenStreetMapProvider();
+    provider.searchUrl = 'http://localhost:8081/search'
 
     const handleSubmit = async (e: React.FormEvent, search: string) => {
         e.preventDefault();

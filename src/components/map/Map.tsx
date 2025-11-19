@@ -19,7 +19,7 @@ export default function Map({ newPosition , addingMode } : MapProps) {
         <MapContainer className='rounded-xl h-full w-full' center={[48.5734053, 7.7521113]} zoom={20} maxZoom={22} scrollWheelZoom={true}>
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
                 maxZoom={22}
                 maxNativeZoom={19}
             />

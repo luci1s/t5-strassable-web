@@ -1,5 +1,4 @@
 import React, {useState} from "react";
-import {LatLngTuple} from "leaflet";
 
 interface SearchBarProps {
     handleSubmit: (e: React.FormEvent, search: string) => void,
