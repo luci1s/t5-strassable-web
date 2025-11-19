@@ -62,4 +62,4 @@ Cette commande lance l'importation complète des données OSM (qui peut prendre 
 
 | Environnement | Commande |
 | :--- | :--- |
-| **Windows (PowerShell)** | `docker run -it -e PBF_URL=https://download
+| **Windows (PowerShell)** | `docker run -it -e PBF_URL=https://download.geofabrik.de/europe/france/alsace-latest.osm.pbf -v "${PWD}:/data" -p 8081:8080 --name nominatim mediagis/nominatim:5.2` |
