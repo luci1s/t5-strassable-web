@@ -21,11 +21,11 @@ import SearchBar from "@/components/SearchBar";
 
 function HomePage() {
   const [addingMode, setAddingMode] = useState<boolean>(false);
-  const [newPosition, setNewPosition] = useState<LatLngTuple>(null);
+  const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [newCourse, setNewCourse] = useState<Course>([]);
 
-  const [selectedMode, setselectedMode] = useState<string>("");
+  const [selectedMode, setSelectedMode] = useState<string>("");
 
   const handleValidate = () => {
     setCourses((prev) => [...prev, newCourse]);
@@ -59,7 +59,7 @@ function HomePage() {
 
       {/* Titre centré */}
       <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
-        Acceuil
+        Accueil
       </h1>
 
       {/* Conteneur principal qui prend tout l'espace restant */}
@@ -82,7 +82,7 @@ function HomePage() {
           </Button>
           {/* ------------------Draw Mode Select---------------------------------------- */}
           <Separator className="bg-red-300" />
-          <Select onValueChange={setselectedMode}>
+          <Select onValueChange={setSelectedMode}>
             <SelectTrigger>
               <SelectValue placeholder="Mode" />
             </SelectTrigger>
@@ -99,13 +99,7 @@ function HomePage() {
         {/* CARTE Colonne droite (3/4) */}
         <div className="flex w-3/4 items-center justify-center p-4">
           {/* Carré responsive qui reste un vrai carré */}
-          <Map
-            addingMode={addingMode}
-            newPosition={newPosition}
-            courses={courses}
-            newCourse={newCourse}
-            setNewCourse={setNewCourse}
-          />{" "}
+          <Map addingMode={addingMode} newPosition={newPosition} courses={courses} newCourse={newCourse} setNewCourse={setNewCourse}/>{" "}
         </div>
       </div>
     </>

@@ -2,14 +2,14 @@ import { MapContainer, Marker, Polyline, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import React, { useState } from "react";
-import { LatLngBoundsExpression, LatLngExpression, LatLngTuple } from "leaflet";
+import { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 
 import { Course } from "@/types/course";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 
 interface MapProps {
-  newPosition: LatLngTuple;
+  newPosition: LatLngTuple | null;
   addingMode: boolean;
   courses: Course[];
   newCourse: Course;
@@ -23,7 +23,7 @@ export default function Map({
   newCourse,
   setNewCourse,
 }: MapProps) {
-  const [markerPosition, setMarkerPosition] = useState<LatLngTuple>(null);
+  const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
 
   const maxBounds: LatLngBoundsExpression = [
     [48.511071957473185, 7.66312274969549],
@@ -39,21 +39,10 @@ export default function Map({
   };
 
   return (
-    <MapContainer
-      maxBounds={maxBounds}
-      className="h-full w-full rounded-xl"
-      center={[48.583726, 7.759735]}
-      zoom={14}
-      maxZoom={22}
+    <MapContainer maxBounds={maxBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
       scrollWheelZoom={true}
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
-        minZoom={12}
-        maxZoom={22}
-        maxNativeZoom={19}
-      />
+      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"  minZoom={12} maxZoom={22} maxNativeZoom={19}/>
       {markerPosition && <Marker position={markerPosition} />}
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />

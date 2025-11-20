@@ -3,7 +3,7 @@ import { LatLngTuple } from "leaflet";
 import { useEffect } from "react";
 
 interface MapFlyToProps {
-  newPosition: LatLngTuple;
+  newPosition: LatLngTuple | null;
 }
 
 export default function MapFlyTo({ newPosition }: MapFlyToProps): null {
