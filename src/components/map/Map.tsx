@@ -37,12 +37,14 @@ export default function Map({
     [48.64329300751539, 7.837764715486158],
   ];
 
-  const crossIcon = L.divIcon({
-    html: renderToString(<X size={24} color="blue" strokeWidth={3} />),
-    className: '',
-    iconSize: [24, 24],
-    iconAnchor: [12, 12]
-  });
+  function getCrossIcon(color: string) {
+    return L.divIcon({
+      html: renderToString(<X size={24} color={color} strokeWidth={3} />),
+      className: '',
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+  }
 
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
@@ -58,7 +60,8 @@ export default function Map({
     >
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"  minZoom={12} maxZoom={22} maxNativeZoom={19}/>
       {markerPosition && <Marker position={markerPosition}/>}
-      {course.length > 0 && course[0] && <Marker position={course[0]} icon={crossIcon} />}
+      {course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} />}
+      {course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} />}
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}

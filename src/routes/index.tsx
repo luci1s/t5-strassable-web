@@ -14,17 +14,17 @@ import Map from "@/components/map/Map";
 import { Course } from "@/types/course";
 import { LatLngTuple } from "leaflet";
 import SearchBar from "@/components/SearchBar";
+import {Check, CircleX} from "lucide-react";
 
 /*
  * Update this page to modify your home page.
  */
 
 function HomePage() {
-  const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [course, setCourse] = useState<Course>([]);
-
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string>("");
 
   const handleValidate = () => {
@@ -54,8 +54,6 @@ function HomePage() {
   function functionExportPDF() {
     console.log("FONCTION Export PDF");
   }
-
-
 
   return (
     <>
@@ -98,8 +96,8 @@ function HomePage() {
           {
             isDrawing ?
                 <div className='flex gap-2 w-full'>
-                  <Button className='bg-black w-1/2' onClick={() => { handleCancel(); }}>Annuler</Button>
-                  <Button className='bg-black w-1/2' onClick={() => { handleValidate(); }}>Valider</Button>
+                  <Button className='bg-black w-1/2' onClick={() => { handleCancel(); }}><CircleX/>Annuler</Button>
+                  <Button className='bg-black w-1/2' onClick={() => { handleValidate(); }}><Check/>Valider</Button>
                 </div> :
                 <Button onClick={() => { handleDraw(); }}>Draw</Button>
           }
