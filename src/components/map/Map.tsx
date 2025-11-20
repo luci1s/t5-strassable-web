@@ -10,18 +10,16 @@ import MapFlyTo from "./MapFlyTo";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
-  addingMode: boolean;
-  courses: Course[];
-  newCourse: Course;
-  setNewCourse: (newCourse: Course) => void;
+  isDrawing: boolean;
+  course: Course;
+  setCourse: (course: Course) => void;
 }
 
 export default function Map({
   newPosition,
-  addingMode,
-  courses,
-  newCourse,
-  setNewCourse,
+  isDrawing,
+  course,
+  setCourse,
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
 
@@ -37,8 +35,8 @@ export default function Map({
   ];
 
   const handleMapClick = (position: LatLngTuple) => {
-    if (addingMode) {
-      setNewCourse([...newCourse, position]);
+    if (isDrawing) {
+      setCourse([...course, position]);
     } else {
       setMarkerPosition(position);
     }
@@ -52,13 +50,7 @@ export default function Map({
       {markerPosition && <Marker position={markerPosition} />}
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
-      {courses &&
-        courses.map((course) => (
-          <Polyline pathOptions={{ color: "black" }} positions={course} />
-        ))}
-      {newCourse.length > 0 && (
-        <Polyline pathOptions={{ color: "blue" }} positions={newCourse} />
-      )}
+      {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
     </MapContainer>
   );
 }

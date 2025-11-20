@@ -20,23 +20,26 @@ import SearchBar from "@/components/SearchBar";
  */
 
 function HomePage() {
-  const [addingMode, setAddingMode] = useState<boolean>(false);
+  const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [newCourse, setNewCourse] = useState<Course>([]);
+  const [course, setCourse] = useState<Course>([]);
 
   const [selectedMode, setSelectedMode] = useState<string>("");
 
   const handleValidate = () => {
-    setCourses((prev) => [...prev, newCourse]);
-    setNewCourse([]);
-    setAddingMode(false);
+    setIsDrawing(false);
   };
 
   const handleCancel = () => {
-    setNewCourse([]);
-    setAddingMode(false);
+    setCourse([]);
+    setIsDrawing(false);
   };
+
+  const handleDraw = () => {
+    if (selectedMode == 'course') {
+      setIsDrawing(true);
+    }
+  }
 
   function functionTransferToPhones() {
     console.log("FONCTION Transfer to Phones");
@@ -50,9 +53,7 @@ function HomePage() {
     console.log("FONCTION Export PDF");
   }
 
-  function functionDraw() {
-    console.log("FONCTION Draw : mode " + selectedMode);
-  }
+
 
   return (
     <>
@@ -88,11 +89,18 @@ function HomePage() {
               <SelectValue placeholder="Mode" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="parcours">Parcours</SelectItem>
+              <SelectItem value="course">Parcours</SelectItem>
               {/* <SelectItem value="polygone">Polygone</SelectItem> */}
             </SelectContent>
           </Select>
-          <Button onClick={functionDraw}>Draw</Button>
+          {
+            isDrawing ?
+                <div className='flex gap-2 w-full'>
+                  <Button className='bg-black w-1/2' onClick={() => { handleCancel(); }}>Annuler</Button>
+                  <Button className='bg-black w-1/2' onClick={() => { handleValidate(); }}>Valider</Button>
+                </div> :
+                <Button onClick={() => { handleDraw(); }}>Draw</Button>
+          }
           {/* --------------------Draw Mode Select-------------------------------------- */}
           <Separator className="bg-red-300" />
         </div>
@@ -100,7 +108,7 @@ function HomePage() {
         {/* CARTE Colonne droite (3/4) */}
         <div className="flex w-3/4 items-center justify-center p-4">
           {/* Carré responsive qui reste un vrai carré */}
-          <Map addingMode={addingMode} newPosition={newPosition} courses={courses} newCourse={newCourse} setNewCourse={setNewCourse}/>
+          <Map isDrawing={isDrawing} newPosition={newPosition} course={course} setCourse={setCourse}/>
           {" "}
         </div>
       </div>
