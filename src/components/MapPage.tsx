@@ -1,24 +1,16 @@
 import Map from "./map/Map";
 import React, {useState} from "react";
-import {SearchResult} from "leaflet-geosearch/lib/providers/provider";
-import {RawResult} from "leaflet-geosearch/lib/providers/openStreetMapProvider";
 import {LatLngTuple} from "leaflet";
 import SearchBar from "./SearchBar";
 
 export default function MapPage() {
     const [addingMode, setAddingMode] = useState<boolean>(false);
-    const [searchResults, setSearchResults] = useState<SearchResult<RawResult>[]>();
-    const [newPosition, setNewPosition] = useState<LatLngTuple>([48.583726, 7.759735]);
+    const [newPosition, setNewPosition] = useState<LatLngTuple>(null);
 
     return (
         <div className="flex w-full">
             <div className='flex flex-col items-center gap-10 w-1/2 px-2 pt-10'>
-                <SearchBar setSearchResults={setSearchResults}/>
-                <div className='flex flex-col items-center'>
-                    {searchResults && searchResults.map((result) => (
-                        <button className='p-2 rounded-lg hover:cursor-pointer hover:bg-gray-200' onClick={() => { setNewPosition([+result.raw.lat,+result.raw.lon]) }} key={`${result.raw.place_id}`}>{result.raw.display_name}</button>
-                    ))}
-                </div>
+                <SearchBar setNewPosition={setNewPosition}/>
                 <div className='w-full flex justify-center items-center gap-5'>
                     <p>Glissières béton armé (GBA)</p>
                     {
