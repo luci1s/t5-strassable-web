@@ -8,7 +8,7 @@ import SearchBar from "./SearchBar";
 export default function MapPage() {
     const [addingMode, setAddingMode] = useState<boolean>(false);
     const [searchResults, setSearchResults] = useState<SearchResult<RawResult>[]>();
-    const [newPosition, setNewPosition] = useState<LatLngTuple>([48.5734053, 7.7521113]);
+    const [newPosition, setNewPosition] = useState<LatLngTuple>([48.583726, 7.759735]);
 
     return (
         <div className="flex w-full">
