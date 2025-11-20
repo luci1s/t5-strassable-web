@@ -6,7 +6,6 @@ import { updateAppLanguage } from "./actions/language";
 import { RouterProvider } from "@tanstack/react-router";
 import { router } from "./utils/routes";
 import "./localization/i18n";
-import z from "zod";
 
 export default function App() {
   const { i18n } = useTranslation();
@@ -20,7 +19,6 @@ export default function App() {
 }
 
 const root = createRoot(document.getElementById("app")!);
-
 
 root.render(
   <React.StrictMode>

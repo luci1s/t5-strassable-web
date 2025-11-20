@@ -10,12 +10,33 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { useState } from "react";
+import Map from "@/components/map/Map";
+import { Course } from "@/types/course";
+import { LatLngTuple } from "leaflet";
+import SearchBar from "@/components/SearchBar";
+
 /*
  * Update this page to modify your home page.
  */
 
 function HomePage() {
+  const [addingMode, setAddingMode] = useState<boolean>(false);
+  const [newPosition, setNewPosition] = useState<LatLngTuple>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [newCourse, setNewCourse] = useState<Course>([]);
+
   const [selectedMode, setselectedMode] = useState<string>("");
+
+  const handleValidate = () => {
+    setCourses((prev) => [...prev, newCourse]);
+    setNewCourse([]);
+    setAddingMode(false);
+  };
+
+  const handleCancel = () => {
+    setNewCourse([]);
+    setAddingMode(false);
+  };
 
   function functionTransferToPhones() {
     console.log("FONCTION Transfer to Phones");
@@ -45,8 +66,11 @@ function HomePage() {
       <div className="flex h-[calc(100vh-160px)] w-full flex-row">
         {/* Colonne gauche (1/4) */}
         <div className="flex w-1/4 flex-col gap-2 p-4">
-          {/* ------------------Buttons Export---------------------------------------- */}
+          <SearchBar setNewPosition={setNewPosition} />
 
+          <Separator className="bg-red-300" />
+
+          {/* ------------------Buttons Export---------------------------------------- */}
           <Button className="bg-green-500" onClick={functionExportExcel}>
             Export Excel
           </Button>
@@ -75,7 +99,13 @@ function HomePage() {
         {/* CARTE Colonne droite (3/4) */}
         <div className="flex w-3/4 items-center justify-center p-4">
           {/* Carré responsive qui reste un vrai carré */}
-          <div className="aspect-square max-h-full w-full max-w-full rounded-lg bg-amber-700" />
+          <Map
+            addingMode={addingMode}
+            newPosition={newPosition}
+            courses={courses}
+            newCourse={newCourse}
+            setNewCourse={setNewCourse}
+          />{" "}
         </div>
       </div>
     </>
