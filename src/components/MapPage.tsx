@@ -21,7 +21,9 @@ export default function MapPage() {
     async function fetchResults(search: string) {
         const searchResults = await provider.search({ query: search });
 
-        setSearchResults(searchResults);
+        const filteredSearchResults = searchResults.filter((searchResult) => searchResult.raw.display_name.includes('Strasbourg'));
+
+        setSearchResults(filteredSearchResults);
     }
 
     return (
