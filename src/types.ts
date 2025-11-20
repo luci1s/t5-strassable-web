@@ -1,5 +1,7 @@
 import {SafetyEquipmentMap} from "./data/safety-equipment";
-import {LatLngTuple} from "leaflet";
+import {LatLngExpression, LatLngTuple} from "leaflet";
+
+export type Course = LatLngTuple[];
 
 interface EquipmentInstance {
     id: string;

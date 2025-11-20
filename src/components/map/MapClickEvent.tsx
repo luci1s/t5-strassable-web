@@ -1,14 +1,14 @@
 import {useMapEvents} from "react-leaflet";
-import {LatLngTuple} from "leaflet";
+import {LatLngTuple, LeafletMouseEvent} from "leaflet";
 
 interface MapClickEventProps {
-    setMarkerPosition: (position: LatLngTuple) => void;
+    handleMapClick: (e: LatLngTuple) => void;
 }
 
-export default function MapClickEvent({ setMarkerPosition }: MapClickEventProps) : null {
+export default function MapClickEvent({ handleMapClick }: MapClickEventProps) : null {
     useMapEvents({
         click: (e) => {
-            setMarkerPosition([e.latlng.lat, e.latlng.lng]);
+            handleMapClick([e.latlng.lat, e.latlng.lng]);
         }
     })
 

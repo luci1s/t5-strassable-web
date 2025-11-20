@@ -11,7 +11,9 @@ export default function MapFlyTo({ newPosition } : MapFlyToProps): null {
 
     useEffect(() => {
         if (newPosition) {
-            map.flyTo(newPosition, map.getZoom(), { duration: 2 });
+            map.flyTo(newPosition, 17, { duration: 2 });
+        } else {
+            map.flyTo([48.583726, 7.759735], 12, { duration: 2 });
         }
     }, [newPosition]);
 
