@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SecondRouteImport } from './routes/second'
+import { Route as AppConnectRouteImport } from './routes/app-connect'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SecondItemIdRouteImport } from './routes/second.$itemId'
 
 const SecondRoute = SecondRouteImport.update({
   id: '/second',
   path: '/second',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppConnectRoute = AppConnectRouteImport.update({
+  id: '/app-connect',
+  path: '/app-connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -31,30 +37,34 @@ const SecondItemIdRoute = SecondItemIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app-connect': typeof AppConnectRoute
   '/second': typeof SecondRouteWithChildren
   '/second/$itemId': typeof SecondItemIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app-connect': typeof AppConnectRoute
   '/second': typeof SecondRouteWithChildren
   '/second/$itemId': typeof SecondItemIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/app-connect': typeof AppConnectRoute
   '/second': typeof SecondRouteWithChildren
   '/second/$itemId': typeof SecondItemIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/second' | '/second/$itemId'
+  fullPaths: '/' | '/app-connect' | '/second' | '/second/$itemId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/second' | '/second/$itemId'
-  id: '__root__' | '/' | '/second' | '/second/$itemId'
+  to: '/' | '/app-connect' | '/second' | '/second/$itemId'
+  id: '__root__' | '/' | '/app-connect' | '/second' | '/second/$itemId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppConnectRoute: typeof AppConnectRoute
   SecondRoute: typeof SecondRouteWithChildren
 }
 
@@ -65,6 +75,13 @@ declare module '@tanstack/react-router' {
       path: '/second'
       fullPath: '/second'
       preLoaderRoute: typeof SecondRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-connect': {
+      id: '/app-connect'
+      path: '/app-connect'
+      fullPath: '/app-connect'
+      preLoaderRoute: typeof AppConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -97,6 +114,7 @@ const SecondRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppConnectRoute: AppConnectRoute,
   SecondRoute: SecondRouteWithChildren,
 }
 export const routeTree = rootRouteImport

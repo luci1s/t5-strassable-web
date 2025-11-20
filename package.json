@@ -39,6 +39,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
+    "@types/crypto-js": "^4.2.2",
     "@types/electron-squirrel-startup": "^1.0.2",
     "@types/eslint-config-prettier": "^6.11.3",
     "@types/leaflet": "^1.9.21",
@@ -81,8 +82,11 @@
     "@tanstack/react-query": "^5.90.7",
     "@tanstack/react-router": "^1.135.0",
     "@tanstack/react-router-devtools": "^1.135.0",
+    "@types/ws": "^8.18.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "crypto-js": "^4.2.0",
+    "dotenv": "^17.2.3",
     "electron-squirrel-startup": "^1.0.1",
     "i18next": "^25.6.2",
     "leaflet": "^1.9.4",
@@ -92,8 +96,13 @@
     "react-dom": "^19.0.0-rc.1",
     "react-i18next": "^16.2.4",
     "react-leaflet": "^5.0.0-rc.2",
+    "react-qr-code": "^2.0.18",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
+    "ws": "^8.18.3",
     "zod": "^4.1.12"
+  },
+  "optionalDependencies": {
+    "bufferutil": "*"
   }
 }

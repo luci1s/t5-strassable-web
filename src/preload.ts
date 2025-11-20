@@ -1,4 +1,4 @@
-import { ipcRenderer } from "electron";
+import {contextBridge, ipcRenderer } from "electron";
 import { IPC_CHANNELS } from "./constants";
 
 window.addEventListener("message", (event) => {
@@ -7,4 +7,12 @@ window.addEventListener("message", (event) => {
 
     ipcRenderer.postMessage(IPC_CHANNELS.START_ORPC_SERVER, null, [serverPort]);
   }
+});
+contextBridge.exposeInMainWorld("electronAPI", {
+  getIpEncrypted: () => ipcRenderer.invoke("get-ip-encrypted")
+});
+
+contextBridge.exposeInMainWorld("bridge", {
+  startWs: () => ipcRenderer.send("start-ws"),
+  stopWs: () => ipcRenderer.send("stop-ws")
 });

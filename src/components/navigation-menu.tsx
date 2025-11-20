@@ -24,6 +24,11 @@ export default function NavigationMenu() {
             <Link to="/second">{t("titleSecondPage")}</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link to="/app-connect">{t("Se connecter avec le téléphone")}</Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenuBase>
   );
