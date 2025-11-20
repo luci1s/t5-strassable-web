@@ -7,6 +7,9 @@ import { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 import { Course } from "@/types/course";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
+import {X} from "lucide-react";
+import {renderToString} from "react-dom/server";
+import L from "leaflet";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -34,6 +37,13 @@ export default function Map({
     [48.64329300751539, 7.837764715486158],
   ];
 
+  const crossIcon = L.divIcon({
+    html: renderToString(<X size={24} color="blue" strokeWidth={3} />),
+    className: '',
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
+  });
+
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
       setCourse([...course, position]);
@@ -47,7 +57,8 @@ export default function Map({
       scrollWheelZoom={true}
     >
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"  minZoom={12} maxZoom={22} maxNativeZoom={19}/>
-      {markerPosition && <Marker position={markerPosition} />}
+      {markerPosition && <Marker position={markerPosition}/>}
+      {course.length > 0 && course[0] && <Marker position={course[0]} icon={crossIcon} />}
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
