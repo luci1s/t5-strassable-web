@@ -1,10 +1,61 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import os from "os";
+import WebSocket from "ws";
+import dotenv from "dotenv";
+import CryptoJs from "crypto-js";
+dotenv.config();
 
-// Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
+}
+
+let wss = null;
+ipcMain.on("start-ws", () => {
+  if (wss) return;
+
+  wss = new WebSocket.Server({
+    port: Number(process.env.PORT),
+  });
+
+  wss.on("connection", ws => {
+
+    ws.send('appToSoftware');
+
+    ws.on("close", () => {
+      console.log("Client disconnected");
+    });
+  });
+});
+
+ipcMain.on("stop-ws", () => {
+  if (wss) {
+    wss.close();
+    wss = null;
+  }
+});
+
+const getLocalIp = () => {
+  const interfaces = os.networkInterfaces();
+  for (const iFace of Object.values(interfaces)) {
+    for (const cfg of iFace) {
+      if (cfg.family === "IPv4" && !cfg.internal) return cfg.address;
+    }
+  }
+}
+
+export function encryptIPForClient(): string {
+  const payload = JSON.stringify({
+    ip: getLocalIp(),
+    port: Number(process.env.PORT),
+  });
+  return CryptoJs.AES.encrypt(payload, process.env.AES_SECRET_KEY).toString();
+}
+
+let ipEncrypted: string|null = null;
+const createServer = () => {
+  ipEncrypted = encryptIPForClient();
 }
 
 const createWindow = () => {
@@ -34,7 +85,12 @@ const createWindow = () => {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.on('ready', createWindow);
+app.on('ready', () => {
+    createWindow();
+    createServer();
+});
+
+ipcMain.handle("get-ip-encrypted", () => ipEncrypted);
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
