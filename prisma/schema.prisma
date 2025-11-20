@@ -1,0 +1,80 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+model Project {
+  id        Int              @id @default(autoincrement())
+  name      String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  interestPoints InterestPoint[]
+  zones          Zone[]
+  traces         Trace[]
+}
+
+model InterestPoint {
+  id        Int      @id @default(autoincrement())
+  latitude  Float
+  longitude Float
+  comment   String?
+  photoId   Int?
+
+  project   Project   @relation(fields: [projectId], references: [id])
+  projectId Int
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Zone {
+  id        Int          @id @default(autoincrement())
+  name      String
+  project   Project      @relation(fields: [projectId], references: [id])
+  projectId Int
+
+  points    ZonePoint[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model ZonePoint {
+  id        Int      @id @default(autoincrement())
+  latitude  Float
+  longitude Float
+  rank      Int
+
+  zone      Zone     @relation(fields: [zoneId], references: [id])
+  zoneId    Int
+
+  @@index([zoneId, rank])
+}
+
+model Trace {
+  id        Int          @id @default(autoincrement())
+  name      String
+  project   Project      @relation(fields: [projectId], references: [id])
+  projectId Int
+
+  points    TracePoint[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model TracePoint {
+  id        Int      @id @default(autoincrement())
+  latitude  Float
+  longitude Float
+  rank      Int
+
+  trace     Trace    @relation(fields: [traceId], references: [id])
+  traceId   Int
+
+  @@index([traceId, rank])
+}

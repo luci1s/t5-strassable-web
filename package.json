@@ -68,6 +68,8 @@
     "vitest": "^4.0.8"
   },
   "dependencies": {
+    "@prisma/client": "5.15",
+    "prisma": "5.15",
     "@icons-pack/react-simple-icons": "^13.8.0",
     "@orpc/client": "^1.10.4",
     "@orpc/server": "^1.11.0",
