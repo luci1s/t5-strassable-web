@@ -1,11 +1,30 @@
 import React, {useState} from "react";
+import {OpenStreetMapProvider} from "leaflet-geosearch";
+import {SearchResult} from "leaflet-geosearch/lib/providers/provider";
+import {RawResult} from "leaflet-geosearch/lib/providers/openStreetMapProvider";
 
 interface SearchBarProps {
-    handleSubmit: (e: React.FormEvent, search: string) => void,
+    setSearchResults: (search: SearchResult<RawResult>[]) => void,
 }
 
-export default function SearchBar({ handleSubmit } : SearchBarProps) {
+export default function SearchBar({ setSearchResults } : SearchBarProps) {
     const [search, setSearch] = useState<string>('');
+
+    const provider = new OpenStreetMapProvider();
+    provider.searchUrl = 'http://localhost:8081/search'
+
+    const handleSubmit = async (e: React.FormEvent, search: string) => {
+        e.preventDefault();
+        await fetchResults(search);
+    }
+
+    async function fetchResults(search: string) {
+        const searchResults = await provider.search({ query: search });
+
+        const filteredSearchResults = searchResults.filter((searchResult) => searchResult.raw.display_name.includes('Strasbourg'));
+
+        setSearchResults(filteredSearchResults);
+    }
 
     return (
         <form className='flex gap-5 items-center w-full' onSubmit={(e) => { handleSubmit(e, search)}}>
