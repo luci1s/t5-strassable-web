@@ -22,16 +22,18 @@ import SearchBar from "@/components/SearchBar";
 function HomePage() {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
+  const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [course, setCourse] = useState<Course>([]);
 
   const [selectedMode, setSelectedMode] = useState<string>("");
 
   const handleValidate = () => {
+    setSavedCourse(course);
     setIsDrawing(false);
   };
 
   const handleCancel = () => {
-    setCourse([]);
+    setCourse(savedCourse);
     setIsDrawing(false);
   };
 
