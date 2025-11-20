@@ -49,6 +49,7 @@ function HomePage() {
   function functionExportPDF() {
     console.log("FONCTION Export PDF");
   }
+
   function functionDraw() {
     console.log("FONCTION Draw : mode " + selectedMode);
   }
@@ -99,7 +100,8 @@ function HomePage() {
         {/* CARTE Colonne droite (3/4) */}
         <div className="flex w-3/4 items-center justify-center p-4">
           {/* Carré responsive qui reste un vrai carré */}
-          <Map addingMode={addingMode} newPosition={newPosition} courses={courses} newCourse={newCourse} setNewCourse={setNewCourse}/>{" "}
+          <Map addingMode={addingMode} newPosition={newPosition} courses={courses} newCourse={newCourse} setNewCourse={setNewCourse}/>
+          {" "}
         </div>
       </div>
     </>

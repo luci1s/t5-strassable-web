@@ -1,7 +1,7 @@
 import { MapContainer, Marker, Polyline, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 
 import { Course } from "@/types/course";
@@ -24,6 +24,12 @@ export default function Map({
   setNewCourse,
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
+
+  useEffect(() => {
+    if (newPosition) {
+      setMarkerPosition(newPosition);
+    }
+  }, [newPosition]);
 
   const maxBounds: LatLngBoundsExpression = [
     [48.511071957473185, 7.66312274969549],
