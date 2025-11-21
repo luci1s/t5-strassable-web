@@ -1,4 +1,4 @@
-import {app, BrowserWindow} from "electron";
+import { app, BrowserWindow } from "electron";
 // "electron-squirrel-startup" seems broken when packaging with vite
 //import started from "electron-squirrel-startup";
 import path from "path";
@@ -31,7 +31,7 @@ function createWindow() {
 
       preload: preload,
     },
-    //titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
+    titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
     trafficLightPosition:
       process.platform === "darwin" ? { x: 5, y: 5 } : undefined,
   });
@@ -115,7 +115,7 @@ const getLocalIp = () => {
       if (cfg.family === "IPv4" && !cfg.internal) return cfg.address;
     }
   }
-}
+};
 
 export function encryptIPForClient(): string {
   const payload = JSON.stringify({

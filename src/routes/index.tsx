@@ -59,7 +59,7 @@ function HomePage() {
 
       {/* Titre centré */}
       <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
-        Acceuil
+        Dessinez votre parcours
       </h1>
 
       {/* Conteneur principal qui prend tout l'espace restant */}
@@ -67,21 +67,10 @@ function HomePage() {
         {/* Colonne gauche (1/4) */}
         <div className="flex w-1/4 flex-col gap-2 p-4">
           <SearchBar setNewPosition={setNewPosition} />
-
-          <Separator className="bg-red-300" />
-
+          <Separator />
           {/* ------------------Buttons Export---------------------------------------- */}
-          <Button className="bg-green-500" onClick={functionExportExcel}>
-            Export Excel
-          </Button>
-          <Button className="bg-blue-500" onClick={functionExportPDF}>
-            Export PDF
-          </Button>
-          <Button className="bg-red-500" onClick={functionTransferToPhones}>
-            Transfer To phones
-          </Button>
+
           {/* ------------------Draw Mode Select---------------------------------------- */}
-          <Separator className="bg-red-300" />
           <Select onValueChange={setselectedMode}>
             <SelectTrigger>
               <SelectValue placeholder="Mode" />
@@ -93,7 +82,6 @@ function HomePage() {
           </Select>
           <Button onClick={functionDraw}>Draw</Button>
           {/* --------------------Draw Mode Select-------------------------------------- */}
-          <Separator className="bg-red-300" />
         </div>
 
         {/* CARTE Colonne droite (3/4) */}

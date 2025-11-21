@@ -38,9 +38,9 @@ function SecondPage() {
       <NavigationMenu />
 
       {/* Titre centré */}
-      <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
-        Seconde page
-      </h1>
+      {/* <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
+        Edition de la carte
+      </h1> */}
 
       {/* Conteneur principal qui prend tout l'espace restant */}
       <div className="flex h-[calc(100vh-160px)] w-full flex-row">
@@ -49,13 +49,13 @@ function SecondPage() {
           {/* ------------------Buttons Export---------------------------------------- */}
 
           <Button className="bg-green-500" onClick={functionExportExcel}>
-            Export Excel
+            Exporter (Excel)
           </Button>
           <Button className="bg-blue-500" onClick={functionExportPDF}>
-            Export PDF
+            Exporter (PDF)
           </Button>
           <Button className="bg-red-500" onClick={functionTransferToPhones}>
-            Transfer To phones
+            Synchroniser
           </Button>
           {/* ------------------Draw Mode Select---------------------------------------- */}
           <Separator className="bg-red-300" />
@@ -83,7 +83,7 @@ function SecondPage() {
               params={{ itemId: "1" }}
               className="cursor-pointer rounded bg-white p-3 font-medium shadow hover:bg-neutral-100"
             >
-              Fake Item #1
+              Point d'interet #1
             </Link>
 
             <Link
@@ -91,7 +91,7 @@ function SecondPage() {
               params={{ itemId: "2" }}
               className="cursor-pointer rounded bg-white p-3 font-medium shadow hover:bg-neutral-100"
             >
-              Fake Item #2
+              Point d'interet #2
             </Link>
           </div>
         </div>
