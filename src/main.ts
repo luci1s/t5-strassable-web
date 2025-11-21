@@ -10,7 +10,7 @@ import { ipcMain } from "electron/main";
 import { ipcContext } from "@/ipc/context";
 import { IPC_CHANNELS } from "./constants";
 import os from "os";
-import {WebSocketServer} from "ws";
+import { WebSocketServer } from "ws";
 import dotenv from "dotenv";
 import CryptoJs from "crypto-js";
 dotenv.config();
@@ -30,7 +30,7 @@ function createWindow() {
 
       preload: preload,
     },
-    //titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
+    titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
     trafficLightPosition:
       process.platform === "darwin" ? { x: 5, y: 5 } : undefined,
   });
@@ -40,7 +40,7 @@ function createWindow() {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
     mainWindow.loadFile(
-      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
+      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`)
     );
   }
 }
@@ -73,9 +73,8 @@ ipcMain.on("start-ws", () => {
     port: Number(process.env.PORT),
   });
 
-  wss.on("connection", ws => {
-
-    ws.send('appToSoftware');
+  wss.on("connection", (ws) => {
+    ws.send("appToSoftware");
 
     ws.on("close", () => {
       console.log("Client disconnected");
@@ -97,7 +96,7 @@ const getLocalIp = () => {
       if (cfg.family === "IPv4" && !cfg.internal) return cfg.address;
     }
   }
-}
+};
 
 export function encryptIPForClient(): string {
   const payload = JSON.stringify({
@@ -107,14 +106,19 @@ export function encryptIPForClient(): string {
   return CryptoJs.AES.encrypt(payload, process.env.AES_SECRET_KEY!).toString();
 }
 
-let ipEncrypted: string|null = null;
+let ipEncrypted: string | null = null;
 const createServer = () => {
   ipEncrypted = encryptIPForClient();
-}
+};
 
 ipcMain.handle("get-ip-encrypted", () => ipEncrypted);
 
-app.whenReady().then(createWindow).then(createServer).then(installExtensions).then(setupORPC);
+app
+  .whenReady()
+  .then(createWindow)
+  .then(createServer)
+  .then(installExtensions)
+  .then(setupORPC);
 
 //osX only
 app.on("window-all-closed", () => {
