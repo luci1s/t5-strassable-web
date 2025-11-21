@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 import NavigationMenu from "@/components/navigation-menu";
 
 function AppConnectPage() {
-  const [ip, setIp] = useState<string|null>(null);
+  const [ip, setIp] = useState<string | null>(null);
   (window as any).bridge.startWs();
 
   useEffect(() => {
     const getLocalIp = async () => {
       setIp(await (window as any).electronAPI.getIpEncrypted());
-    }
+    };
     void getLocalIp();
   }, []);
 
@@ -31,7 +31,7 @@ function AppConnectPage() {
         />
       </div>
     </>
-  )
+  );
 }
 
 export const Route = createFileRoute("/app-connect")({
