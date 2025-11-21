@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron";
+import {app, BrowserWindow} from "electron";
 // "electron-squirrel-startup" seems broken when packaging with vite
 //import started from "electron-squirrel-startup";
 import path from "path";
@@ -17,9 +17,10 @@ dotenv.config();
 
 const inDevelopment = process.env.NODE_ENV === "development";
 
+let mainWindow: BrowserWindow;
 function createWindow() {
   const preload = path.join(__dirname, "preload.js");
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
     webPreferences: {
@@ -65,7 +66,7 @@ async function setupORPC() {
   });
 }
 
-let wss = null;
+let wss: WebSocketServer|null = null;
 ipcMain.on("start-ws", () => {
   if (wss) return;
 
@@ -74,9 +75,15 @@ ipcMain.on("start-ws", () => {
   });
 
   wss.on("connection", ws => {
+    ws.on("message", raw => {
+      const msg = JSON.parse(raw.toString());
 
-    ws.send('appToSoftware');
-
+      switch (msg.type) {
+        case "appToSoftware":
+          mainWindow.webContents.send("receive-ws-message", msg.data);
+          break;
+      }
+    });
     ws.on("close", () => {
       console.log("Client disconnected");
     });
@@ -88,6 +95,17 @@ ipcMain.on("stop-ws", () => {
     wss.close();
     wss = null;
   }
+});
+
+ipcMain.on("send-ws-message", (_, message: string, data: any) => {
+  console.log("Sending WS message to clients:", message, data);
+  if (!wss) return;
+
+  wss.clients.forEach(client => {
+    if (client.readyState === 1) {
+      client.send(message, data);
+    }
+  });
 });
 
 const getLocalIp = () => {

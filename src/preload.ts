@@ -8,11 +8,14 @@ window.addEventListener("message", (event) => {
     ipcRenderer.postMessage(IPC_CHANNELS.START_ORPC_SERVER, null, [serverPort]);
   }
 });
+
 contextBridge.exposeInMainWorld("electronAPI", {
-  getIpEncrypted: () => ipcRenderer.invoke("get-ip-encrypted")
+  getIpEncrypted: () => ipcRenderer.invoke("get-ip-encrypted"),
 });
 
 contextBridge.exposeInMainWorld("bridge", {
   startWs: () => ipcRenderer.send("start-ws"),
-  stopWs: () => ipcRenderer.send("stop-ws")
+  stopWs: () => ipcRenderer.send("stop-ws"),
+  sendWsMessage: (message: string, data: any) => ipcRenderer.send("send-ws-message", message, data),
+  receiveWsMessage: (cb) => ipcRenderer.on("receive-ws-message", (_, data) => cb(data)),
 });
