@@ -55,10 +55,10 @@ function App() {
             {/* ------------------Buttons Export---------------------------------------- */}
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
-            <Separator className="bg-red-300" />
+            <Separator className="bg-red-300 " />
             <Select onValueChange={setSelectedMode}>
-              <SelectTrigger>
-                <SelectValue placeholder="Mode" />
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Mode"/>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="course">Parcours</SelectItem>
