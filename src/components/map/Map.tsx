@@ -9,6 +9,7 @@ import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
+import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -53,6 +54,7 @@ export default function Map({
     }
   };
 
+
   return (
     <MapContainer maxBounds={maxBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
       scrollWheelZoom={true}
@@ -61,6 +63,7 @@ export default function Map({
       {markerPosition && <Marker position={markerPosition}/>}
       {course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} />}
       {course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} />}
+      <MapScreenshotButton/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
