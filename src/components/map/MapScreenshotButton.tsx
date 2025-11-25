@@ -2,10 +2,12 @@ import { useMap } from "react-leaflet";
 import { useEffect, useState } from "react";
 import "leaflet-easyprint";
 import L from "leaflet";
+import {useMapStore} from "@/stores/mapStore.ts";
 
-export default function MapScreenshotButton() {
+export default function MapScreenshotButton(): null {
     const map = useMap();
     const [printer, setPrinter] = useState<any>(null);
+    const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
     useEffect(() => {
         const printerInstance = L.easyPrint({
@@ -23,30 +25,11 @@ export default function MapScreenshotButton() {
         };
     }, [map]);
 
-    const handleScreenshot = () => {
-        if (printer) {
+    useEffect(() => {
+        if (screenshotTrigger > 0 && printer) {
             printer.printMap('CurrentSize', 'map');
         }
-    };
+    }, [screenshotTrigger, printer]);
 
-    return (
-        <button
-            onClick={handleScreenshot}
-            disabled={!printer}
-            style={{
-                position: 'absolute',
-                top: '10px',
-                right: '10px',
-                zIndex: 1000,
-                padding: '10px',
-                backgroundColor: 'white',
-                border: '2px solid #ccc',
-                borderRadius: '4px',
-                cursor: printer ? 'pointer' : 'not-allowed',
-                opacity: printer ? 1 : 0.5
-            }}
-        >
-            📸 Capture
-        </button>
-    );
+    return null;
 }

@@ -8,7 +8,8 @@ import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
 import type { Course } from '@/types/course';
-import {Check, CircleX} from "lucide-react";
+import {Camera, Check, CircleX} from "lucide-react";
+import {useMapStore} from "@/stores/mapStore.ts";
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -20,6 +21,7 @@ function App() {
   const [course, setCourse] = useState<Course>([]);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string>("");
+  const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
   const handleValidate = () => {
     setSavedCourse(course);
@@ -68,13 +70,14 @@ function App() {
             {
               isDrawing ?
                   <div className='flex gap-2 w-full'>
-                    <Button className='bg-black w-1/2' onClick={() => { handleCancel(); }}><CircleX/>Annuler</Button>
-                    <Button className='bg-black w-1/2' onClick={() => { handleValidate(); }}><Check/>Valider</Button>
+                    <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleCancel(); }}><CircleX/>Annuler</Button>
+                    <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleValidate(); }}><Check/>Valider</Button>
                   </div> :
-                  <Button onClick={() => { handleDraw(); }}>Draw</Button>
+                  <Button className='cursor-pointer' onClick={() => { handleDraw(); }}>Draw</Button>
             }
             {/* --------------------Draw Mode Select-------------------------------------- */}
             <Separator className="bg-red-300" />
+            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <Camera/> Take screen</Button>
           </div>
 
           {/* CARTE Colonne droite (3/4) */}
