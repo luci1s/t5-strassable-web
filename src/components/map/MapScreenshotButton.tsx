@@ -6,6 +6,7 @@ import {useMapStore} from "@/stores/mapStore.ts";
 
 interface MapScreenshotButtonProps {
     getCourseBounds: () => LatLngBoundsExpression | null
+    maxBounds: LatLngBoundsExpression
 }
 
 export default function MapScreenshotButton({ getCourseBounds } : MapScreenshotButtonProps): null {

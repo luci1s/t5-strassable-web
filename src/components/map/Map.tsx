@@ -6,7 +6,7 @@ import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 import type { Course } from "@/types/course";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
-import {X} from "lucide-react";
+import {Pencil, X, CircleAlert} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
@@ -14,6 +14,7 @@ import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
 interface MapProps {
   newPosition: LatLngTuple | null;
   isDrawing: boolean;
+  selectedMode: string;
   course: Course;
   setCourse: (course: Course) => void;
 }
@@ -21,10 +22,12 @@ interface MapProps {
 export default function Map({
   newPosition,
   isDrawing,
+  selectedMode,
   course,
   setCourse,
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   useEffect(() => {
     if (newPosition) {
@@ -32,10 +35,22 @@ export default function Map({
     }
   }, [newPosition]);
 
-  const maxBounds: LatLngBoundsExpression = [
+  const maxDisplayBounds: LatLngBoundsExpression = [
     [48.511071957473185, 7.66312274969549],
     [48.64329300751539, 7.837764715486158],
   ];
+
+  const maxDrawBounds: LatLngBoundsExpression = [
+    [48.52420807969109, 7.683563232421876],
+    [48.61264887246965, 7.814369201660157],
+  ];
+
+  const isPositionInDrawBounds = (position: LatLngTuple): boolean => {
+    const [[minLat, minLng], [maxLat, maxLng]] = maxDrawBounds;
+    const [lat, lng] = position;
+
+    return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
+  };
 
   function getCrossIcon(color: string) {
     return L.divIcon({
@@ -48,7 +63,14 @@ export default function Map({
 
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
-      setCourse([...course, position]);
+      if (isPositionInDrawBounds(position)) {
+        setCourse([...course, position]);
+      } else {
+        setWarning("Hors zone");
+        setTimeout(() => {
+          setWarning(null);
+        }, 2000);
+      }
     } else {
       setMarkerPosition(position);
     }
@@ -76,14 +98,35 @@ export default function Map({
   };
 
   return (
-    <MapContainer maxBounds={maxBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
+    <MapContainer maxBounds={maxDisplayBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
       scrollWheelZoom={true}
     >
-      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"  minZoom={12} maxZoom={22} maxNativeZoom={19}/>
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
+        minZoom={12} maxZoom={22} maxNativeZoom={19}
+      />
+      {isDrawing && (
+        <div className="flex flex-col items-center absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-white/90 px-4 py-2 rounded-lg shadow-md">
+          {
+            warning ?
+              <div className='flex gap-2 items-center text-yellow-500'>
+                <CircleAlert/>
+                <p className="text-sm ">{warning}</p>
+              </div>
+                :
+              <div className='flex gap-2 items-center '>
+                <Pencil/>
+                <p className="text-sm">Mode {selectedMode}</p>
+              </div>
+          }
+        </div>
+      )}
+
       {markerPosition && <Marker position={markerPosition}/>}
       {course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} />}
       {course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} />}
-      <MapScreenshotButton getCourseBounds={getCourseBounds}/>
+      <MapScreenshotButton getCourseBounds={getCourseBounds} maxBounds={maxDisplayBounds}/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}

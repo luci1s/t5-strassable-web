@@ -34,7 +34,7 @@ function App() {
   };
 
   const handleDraw = () => {
-    if (selectedMode == 'course') {
+    if (selectedMode == 'parcours') {
       setIsDrawing(true);
     }
   }
@@ -63,7 +63,7 @@ function App() {
                 <SelectValue placeholder="Mode"/>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="course">Parcours</SelectItem>
+                <SelectItem value="parcours">Parcours</SelectItem>
                 {/* <SelectItem value="polygone">Polygone</SelectItem> */}
               </SelectContent>
             </Select>
@@ -83,7 +83,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} newPosition={newPosition} course={course} setCourse={setCourse}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse}/>
             {" "}
           </div>
         </div>
