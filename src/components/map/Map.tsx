@@ -1,4 +1,4 @@
-import { MapContainer, Marker, Polyline, TileLayer } from "react-leaflet";
+import {MapContainer, Marker, Polyline, Rectangle, TileLayer} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
@@ -129,6 +129,7 @@ export default function Map({
       <MapScreenshotButton getCourseBounds={getCourseBounds} maxBounds={maxDisplayBounds}/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
+      { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} />}
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
     </MapContainer>
   );
