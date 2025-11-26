@@ -3,7 +3,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type {Course, Geometry } from "@/types/course";
+import type { Course, Geometry } from "@/types/layers";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 import {Pencil, X, CircleAlert} from "lucide-react";

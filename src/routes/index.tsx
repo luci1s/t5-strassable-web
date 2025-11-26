@@ -7,7 +7,7 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
-import type { Course } from '@/types/course';
+import type { Course, Geometry } from '@/types/layers';
 import { Check, CircleX, FileDown} from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
