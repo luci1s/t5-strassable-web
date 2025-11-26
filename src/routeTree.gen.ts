@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SecondRouteImport } from './routes/second'
+import { Route as ProjectsListRouteImport } from './routes/projectsList'
+import { Route as PeopleListRouteImport } from './routes/peopleList'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppConnectRouteImport } from './routes/app-connect'
 import { Route as IndexRouteImport } from './routes/index'
@@ -18,6 +20,16 @@ import { Route as SecondItemIdRouteImport } from './routes/second.$itemId'
 const SecondRoute = SecondRouteImport.update({
   id: '/second',
   path: '/second',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsListRoute = ProjectsListRouteImport.update({
+  id: '/projectsList',
+  path: '/projectsList',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PeopleListRoute = PeopleListRouteImport.update({
+  id: '/peopleList',
+  path: '/peopleList',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -45,6 +57,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app-connect': typeof AppConnectRoute
   '/login': typeof LoginRoute
+  '/peopleList': typeof PeopleListRoute
+  '/projectsList': typeof ProjectsListRoute
   '/second': typeof SecondRouteWithChildren
   '/second/$itemId': typeof SecondItemIdRoute
 }
@@ -52,6 +66,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app-connect': typeof AppConnectRoute
   '/login': typeof LoginRoute
+  '/peopleList': typeof PeopleListRoute
+  '/projectsList': typeof ProjectsListRoute
   '/second': typeof SecondRouteWithChildren
   '/second/$itemId': typeof SecondItemIdRoute
 }
@@ -60,19 +76,37 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app-connect': typeof AppConnectRoute
   '/login': typeof LoginRoute
+  '/peopleList': typeof PeopleListRoute
+  '/projectsList': typeof ProjectsListRoute
   '/second': typeof SecondRouteWithChildren
   '/second/$itemId': typeof SecondItemIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/app-connect' | '/login' | '/second' | '/second/$itemId'
+  fullPaths:
+    | '/'
+    | '/app-connect'
+    | '/login'
+    | '/peopleList'
+    | '/projectsList'
+    | '/second'
+    | '/second/$itemId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app-connect' | '/login' | '/second' | '/second/$itemId'
+  to:
+    | '/'
+    | '/app-connect'
+    | '/login'
+    | '/peopleList'
+    | '/projectsList'
+    | '/second'
+    | '/second/$itemId'
   id:
     | '__root__'
     | '/'
     | '/app-connect'
     | '/login'
+    | '/peopleList'
+    | '/projectsList'
     | '/second'
     | '/second/$itemId'
   fileRoutesById: FileRoutesById
@@ -81,6 +115,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppConnectRoute: typeof AppConnectRoute
   LoginRoute: typeof LoginRoute
+  PeopleListRoute: typeof PeopleListRoute
+  ProjectsListRoute: typeof ProjectsListRoute
   SecondRoute: typeof SecondRouteWithChildren
 }
 
@@ -91,6 +127,20 @@ declare module '@tanstack/react-router' {
       path: '/second'
       fullPath: '/second'
       preLoaderRoute: typeof SecondRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projectsList': {
+      id: '/projectsList'
+      path: '/projectsList'
+      fullPath: '/projectsList'
+      preLoaderRoute: typeof ProjectsListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/peopleList': {
+      id: '/peopleList'
+      path: '/peopleList'
+      fullPath: '/peopleList'
+      preLoaderRoute: typeof PeopleListRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -139,6 +189,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppConnectRoute: AppConnectRoute,
   LoginRoute: LoginRoute,
+  PeopleListRoute: PeopleListRoute,
+  ProjectsListRoute: ProjectsListRoute,
   SecondRoute: SecondRouteWithChildren,
 }
 export const routeTree = rootRouteImport

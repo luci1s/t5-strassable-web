@@ -21,7 +21,8 @@ function RouteComponent() {
   /* TODO: 
   - Handle login
   - Handle signup
-  - Redirect */
+  - Redirect 
+  - Test*/
 
   const [isLoading, setisLoading] = useState(false);
   const handleLogin = () => {};
