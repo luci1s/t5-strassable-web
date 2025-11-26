@@ -8,7 +8,7 @@ import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
 import type { Course } from '@/types/course';
-import {Camera, Check, CircleX} from "lucide-react";
+import {Check, CircleX, FileDown} from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
 export const Route = createFileRoute('/')({
@@ -77,7 +77,7 @@ function App() {
             }
             {/* --------------------Draw Mode Select-------------------------------------- */}
             <Separator className="bg-red-300" />
-            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <Camera/> Take screen</Button>
+            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
           </div>
 
           {/* CARTE Colonne droite (3/4) */}

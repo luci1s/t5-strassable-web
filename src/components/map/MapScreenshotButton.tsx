@@ -18,7 +18,7 @@ export default function MapScreenshotButton({ getCourseBounds } : MapScreenshotB
     useEffect(() => {
         const printerInstance = L.easyPrint({
             hidden: true,
-            exportOnly: true,
+            exportOnly: false,
         });
 
         printerInstance.addTo(map);
