@@ -6,10 +6,11 @@ import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 import type { Course, Geometry } from "@/types/layers";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
-import {Pencil, X, CircleAlert} from "lucide-react";
+import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
+import DrawingMessage from "@/components/map/DrawingMessage.tsx";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -69,7 +70,7 @@ export default function Map({
     if (!isDrawing) {
       setMarkerPosition(position);
     } else {
-      if (selectedMode == 'course') {
+      if (selectedMode == 'parcours') {
           if (isPositionInDrawBounds(position)) {
               setCourse([...course, position]);
           } else {
@@ -79,8 +80,7 @@ export default function Map({
               }, 2000);
           }
       }
-      if (selectedMode == 'geometry') {
-        console.log(polygon);
+      if (selectedMode == 'zone') {
         setPolygon([...polygon, position]);
       }
     }
@@ -116,32 +116,20 @@ export default function Map({
         url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
         minZoom={12} maxZoom={22} maxNativeZoom={19}
       />
-      {isDrawing && (
-        <div className="flex flex-col items-center absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-white/90 px-4 py-2 rounded-lg shadow-md">
-          {
-            warning ?
-              <div className='flex gap-2 items-center text-yellow-500'>
-                <CircleAlert/>
-                <p className="text-sm ">{warning}</p>
-              </div>
-                :
-              <div className='flex gap-2 items-center '>
-                <Pencil/>
-                <p className="text-sm">Mode {selectedMode}</p>
-              </div>
-          }
-        </div>
-      )}
-
-      {markerPosition && <Marker position={markerPosition}/>}
-      {course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} />}
-      {course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} />}
       <MapScreenshotButton getCourseBounds={getCourseBounds} maxBounds={maxDisplayBounds}/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
-      { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} />}
-      {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
-      {polygon.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={polygon} /> )}
+
+      { markerPosition && <Marker position={markerPosition}/> }
+
+      { isDrawing && <DrawingMessage warning={warning} selectedMode={selectedMode}/> }
+      { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
+
+      { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
+      { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
+      { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
+
+      { polygon.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={polygon} /> ) }
     </MapContainer>
   );
 }

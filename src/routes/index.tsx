@@ -71,7 +71,7 @@ function App() {
                 <SelectValue placeholder="Mode"/>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="course">Parcours</SelectItem>
+                <SelectItem value="parcours">Parcours</SelectItem>
                  <SelectItem value="zone">Zone</SelectItem>
               </SelectContent>
             </Select>
