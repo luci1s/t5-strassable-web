@@ -7,8 +7,8 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
-import type {Course, Geometry} from '@/types/course';
-import {Camera, Check, CircleX} from "lucide-react";
+import type { Course } from '@/types/course';
+import { Check, CircleX, FileDown} from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
 export const Route = createFileRoute('/')({
@@ -36,16 +36,16 @@ function App() {
 
   const handleDraw = () => {
     switch (selectedMode) {
-      case 'course':
+      case 'parcours':
         setIsDrawing(true);
         break;
-      case 'geometry':
+      case 'zone':
         setIsDrawing(true);
         break;
       default:
         console.warn('Mode non reconnu');
     }
-  };
+  }
 
   return (
       <>
@@ -72,7 +72,7 @@ function App() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="course">Parcours</SelectItem>
-                 <SelectItem value="geometry">Polygone</SelectItem>
+                 <SelectItem value="zone">Zone</SelectItem>
               </SelectContent>
             </Select>
             {
@@ -85,13 +85,13 @@ function App() {
             }
             {/* --------------------Draw Mode Select-------------------------------------- */}
             <Separator className="bg-red-300" />
-            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <Camera/> Take screen</Button>
+            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
           </div>
 
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedPage={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} polygon={polygon} setPolygon={setPolygon}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} polygon={polygon} setPolygon={setPolygon}/>
             {" "}
           </div>
         </div>
