@@ -8,6 +8,7 @@ export default function MapScreenshotButton(): null {
     const map = useMap();
     const [printer, setPrinter] = useState<any>(null);
     const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
+    const setScreenshotTrigger = useMapStore((state) => state.setScreenshotTrigger);
 
     useEffect(() => {
         const printerInstance = L.easyPrint({
@@ -26,8 +27,10 @@ export default function MapScreenshotButton(): null {
     }, [map]);
 
     useEffect(() => {
+        console.log(screenshotTrigger);
         if (screenshotTrigger > 0 && printer) {
             printer.printMap('CurrentSize', 'map');
+            setScreenshotTrigger(0);
         }
     }, [screenshotTrigger, printer]);
 
