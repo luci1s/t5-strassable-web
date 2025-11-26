@@ -54,6 +54,26 @@ export default function Map({
     }
   };
 
+  const getCourseBounds = (): LatLngBoundsExpression | null => {
+    if (course.length === 0) return null;
+
+    let minLat = course[0][0];
+    let maxLat = course[0][0];
+    let minLng = course[0][1];
+    let maxLng = course[0][1];
+
+    course.forEach((latlng) => {
+      if (latlng[0] < minLat) minLat = latlng[0];
+      if (latlng[0] > maxLat) maxLat = latlng[0];
+      if (latlng[1] < minLng) minLng = latlng[1];
+      if (latlng[1] > maxLng) maxLng = latlng[1];
+    });
+
+    return [
+      [minLat, minLng],
+      [maxLat, maxLng],
+    ];
+  };
 
   return (
     <MapContainer maxBounds={maxBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
@@ -63,7 +83,7 @@ export default function Map({
       {markerPosition && <Marker position={markerPosition}/>}
       {course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} />}
       {course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} />}
-      <MapScreenshotButton/>
+      <MapScreenshotButton getCourseBounds={getCourseBounds}/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
