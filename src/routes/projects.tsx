@@ -1,6 +1,6 @@
 // src/routes/projects.tsx
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { Project } from "@/types/project";
 import { ProjectList } from "@/components/projects/ProjectList";
@@ -14,21 +14,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-
 export const Route = createFileRoute("/projects")({
   component: ProjectsPage,
 });
 
-type FormMode = "create" | "edit" | null;
-
 function ProjectsPage() {
-  // Pour l’instant : données fictives
+  const navigate = useNavigate({ from: "/projects" });
+
   const [projects] = useState<Project[]>([
-    { id: "1", name: "Projet A", description: "Exemple de projet" },
-    { id: "2", name: "Projet B", description: "Deuxième projet" },
+    { id: "1", name: "Projet A", description: "Exemple" },
+    { id: "2", name: "Projet B", description: "Deuxième" },
   ]);
 
-  const [mode, setMode] = useState<FormMode>(null);
+  const [mode, setMode] = useState<"create" | "edit" | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const openCreateForm = () => {
@@ -42,8 +40,7 @@ function ProjectsPage() {
   };
 
   const handleDelete = (project: Project) => {
-    // TODO: DELETE /projects/:id
-    console.log("TODO delete project", project.id);
+    console.log("TODO delete", project.id);
   };
 
   const handleFormCancel = () => {
@@ -53,52 +50,64 @@ function ProjectsPage() {
 
   const handleFormSubmit = (data: { name: string; description: string }) => {
     if (mode === "create") {
-      // TODO: POST /projects
-      console.log("TODO create project", data);
+      console.log("TODO create", data);
     } else if (mode === "edit" && selectedProject) {
-      // TODO: PATCH /projects/:id
-      console.log("TODO update project", selectedProject.id, data);
+      console.log("TODO update", selectedProject.id, data);
     }
-
-    setMode(null);
-    setSelectedProject(null);
+    handleFormCancel();
   };
 
   return (
     <>
-      <NavigationMenu/>
-      <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4">
-        <header className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">Gestion des projets</h1>
-          <Button onClick={openCreateForm}>Ajouter un projet</Button>
-        </header>
+      <NavigationMenu />
 
-        <section>
+      <div className="flex w-full p-4 gap-4">
+        {/* Liste */}
+        <div className="w-1/2 border rounded-md p-4">
+          <header className="flex items-center justify-between mb-4">
+            <h1 className="text-xl font-semibold">Gestion des projets</h1>
+            <Button onClick={openCreateForm}>Ajouter</Button>
+          </header>
+
           <ProjectList
             projects={projects}
             onEdit={openEditForm}
             onDelete={handleDelete}
+            onSelect={(p) =>
+              navigate({
+                to: "/projects/$projectId",
+                params: { projectId: p.id },
+              })
+            }
           />
-        </section>
+        </div>
 
-<Dialog open={mode !== null} onOpenChange={(open) => !open && handleFormCancel()}>
-  <DialogContent className="max-w-lg">
-    <DialogHeader>
-      <DialogTitle>
-        {mode === "create" ? "Ajouter un projet" : "Modifier le projet"}
-      </DialogTitle>
-    </DialogHeader>
-
-    <ProjectForm
-      mode={mode === "create" ? "create" : "edit"}
-      initialProject={selectedProject ?? undefined}
-      onCancel={handleFormCancel}
-      onSubmit={handleFormSubmit}
-    />
-  </DialogContent>
-</Dialog>
-
+        {/* Détails */}
+        <div className="w-1/2 border rounded-md p-4 min-h-[300px]">
+          <Outlet />
+        </div>
       </div>
+
+      {/* Modale */}
+      <Dialog
+        open={mode !== null}
+        onOpenChange={(open) => !open && handleFormCancel()}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {mode === "create" ? "Ajouter un projet" : "Modifier le projet"}
+            </DialogTitle>
+          </DialogHeader>
+
+          <ProjectForm
+            mode={mode === "create" ? "create" : "edit"}
+            initialProject={selectedProject ?? undefined}
+            onCancel={handleFormCancel}
+            onSubmit={handleFormSubmit}
+          />
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

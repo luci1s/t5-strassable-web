@@ -76,7 +76,7 @@ function SecondPage() {
 
         {/* CARTE Colonne droite (3/4) */}
         <div className="flex w-3/4 items-center justify-center p-4">
-          <div className="flex aspect-square max-h-full w-full max-w-full flex-col gap-2 rounded-lg bg-amber-700 p-4">
+          <div className="flex aspect-square max-h-full w-full max-w-full flex-col gap-2 rounded-lg  p-4">
             {/* 🔵 Faux item cliquable */}
             <Link
               to="/second/$itemId"
