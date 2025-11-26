@@ -7,7 +7,7 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
-import type { Course } from '@/types/course';
+import type {Course, Geometry} from '@/types/course';
 import {Camera, Check, CircleX} from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
@@ -19,6 +19,7 @@ function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [course, setCourse] = useState<Course>([]);
+  const [polygon, setPolygon] = useState<Geometry>([]);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string>("");
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
@@ -34,10 +35,17 @@ function App() {
   };
 
   const handleDraw = () => {
-    if (selectedMode == 'course') {
-      setIsDrawing(true);
+    switch (selectedMode) {
+      case 'course':
+        setIsDrawing(true);
+        break;
+      case 'geometry':
+        setIsDrawing(true);
+        break;
+      default:
+        console.warn('Mode non reconnu');
     }
-  }
+  };
 
   return (
       <>
@@ -64,7 +72,7 @@ function App() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="course">Parcours</SelectItem>
-                {/* <SelectItem value="polygone">Polygone</SelectItem> */}
+                 <SelectItem value="geometry">Polygone</SelectItem>
               </SelectContent>
             </Select>
             {
@@ -83,7 +91,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} newPosition={newPosition} course={course} setCourse={setCourse}/>
+            <Map isDrawing={isDrawing} selectedPage={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} polygon={polygon} setPolygon={setPolygon}/>
             {" "}
           </div>
         </div>

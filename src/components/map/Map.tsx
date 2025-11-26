@@ -1,9 +1,9 @@
-import { MapContainer, Marker, Polyline, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, Polyline, TileLayer, Polygon } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type { Course } from "@/types/course";
+import type {Course, Geometry } from "@/types/course";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
@@ -14,8 +14,11 @@ import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
 interface MapProps {
   newPosition: LatLngTuple | null;
   isDrawing: boolean;
+  selectedPage: string;
   course: Course;
   setCourse: (course: Course) => void;
+  polygon: Geometry;
+  setPolygon: (polygon: Geometry) => void;
 }
 
 export default function Map({
@@ -23,6 +26,9 @@ export default function Map({
   isDrawing,
   course,
   setCourse,
+  selectedPage,
+  polygon,
+  setPolygon
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
 
@@ -47,13 +53,18 @@ export default function Map({
   }
 
   const handleMapClick = (position: LatLngTuple) => {
-    if (isDrawing) {
-      setCourse([...course, position]);
-    } else {
+    if (!isDrawing) {
       setMarkerPosition(position);
+    } else {
+      if (selectedPage == 'course') {
+        setCourse([...course, position]);
+      }
+      if (selectedPage == 'geometry') {
+        console.log(polygon);
+        setPolygon([...polygon, position]);
+      }
     }
   };
-
 
   return (
     <MapContainer maxBounds={maxBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
@@ -67,6 +78,7 @@ export default function Map({
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
       {course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> )}
+      {polygon.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={polygon} /> )}
     </MapContainer>
   );
 }
