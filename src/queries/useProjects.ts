@@ -33,12 +33,22 @@ export function useCreateProject() {
 export function useUpdateProject() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { name: string } }) =>
-      ProjectsService.update(id, data),
-    onSuccess: (_, vars) =>
-      qc.invalidateQueries({ queryKey: ["projects", vars.id] }),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { name: string };
+    }) => ProjectsService.update(id, data),
+    onSuccess: (updatedProject) => {
+      qc.invalidateQueries({ queryKey: ["projects"] });
+      qc.invalidateQueries({
+        queryKey: ["projects", updatedProject.name],
+      });
+    },
   });
 }
+
 
 export function useDeleteProject() {
   const qc = useQueryClient();
