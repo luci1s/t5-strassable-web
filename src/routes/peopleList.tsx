@@ -76,6 +76,7 @@ function RouteComponent() {
         <div className="w-full h-full">
           <ListViewer
             title="Equipes"
+            showAvatar={false}
             items={teams}
             getId={(t) => t.id}
             getLabel={(t) => t.name}
