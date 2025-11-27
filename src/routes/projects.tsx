@@ -1,14 +1,10 @@
 // src/routes/projects.tsx
+import { useEffect, useState } from "react";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import NavigationMenu from "@/components/navigation-menu";
 import { ProjectList } from "@/components/projects/ProjectList";
 import { ProjectForm } from "@/components/projects/ProjectForm";
-import {
-  useProjects,
-  useCreateProject,
-  useUpdateProject,
-  useDeleteProject,
-} from "@/queries/useProjects";
+import { api } from "@/lib/api"; // 🔥 OpenAPI axios instance
 
 import {
   Dialog,
@@ -17,7 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Project } from "@/types/project";
 
@@ -28,13 +23,30 @@ export const Route = createFileRoute("/projects")({
 function ProjectsPage() {
   const navigate = useNavigate({ from: "/projects" });
 
-  const { data: projects = [], isLoading } = useProjects();
-  const createProject = useCreateProject();
-  const updateProject = useUpdateProject();
-  const deleteProject = useDeleteProject();
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [mode, setMode] = useState<"create" | "edit" | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  // --------------------------------------------------------
+  // Load all projects
+  // --------------------------------------------------------
+  const loadProjects = async () => {
+    setIsLoading(true);
+    const response = await api.project.projectControllerFindAllV1();
+    console.log(response);
+    setProjects(response.data);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    loadProjects();
+  }, []);
+
+  // --------------------------------------------------------
+  // Handlers
+  // --------------------------------------------------------
 
   const openCreateForm = () => {
     setSelectedProject(null);
@@ -46,8 +58,9 @@ function ProjectsPage() {
     setMode("edit");
   };
 
-  const handleDelete = (project: Project) => {
-    deleteProject.mutate(project.id);
+  const handleDelete = async (project: Project) => {
+    await api.project.projectControllerRemoveV1(project.id);
+    await loadProjects(); // 🔥 refresh
   };
 
   const handleFormCancel = () => {
@@ -55,15 +68,15 @@ function ProjectsPage() {
     setSelectedProject(null);
   };
 
-  const handleFormSubmit = (data: { name: string }) => {
+  const handleFormSubmit = async (data: { name: string }) => {
     if (mode === "create") {
-      createProject.mutate(data, { onSuccess: handleFormCancel });
+      await api.project.projectControllerCreateV1(data);
     } else if (mode === "edit" && selectedProject) {
-      updateProject.mutate(
-        { id: selectedProject.id, data },
-        { onSuccess: handleFormCancel }
-      );
+      await api.project.projectControllerUpdateV1(selectedProject.id, data);
     }
+
+    await loadProjects(); // 🔥 refresh list
+    handleFormCancel();
   };
 
   return (
@@ -88,7 +101,7 @@ function ProjectsPage() {
               onSelect={(p) =>
                 navigate({
                   to: "/projects/$projectId",
-                  params: { projectId: p.name }, // ⚠ route = getByName
+                  params: { projectId: p.id }, // 🔥 détail par ID réel
                 })
               }
             />
@@ -101,16 +114,12 @@ function ProjectsPage() {
         </div>
       </div>
 
-      <Dialog
-        open={mode !== null}
-        onOpenChange={(v) => !v && handleFormCancel()}
-      >
+      {/* Modale */}
+      <Dialog open={mode !== null} onOpenChange={(v) => !v && handleFormCancel()}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {mode === "create"
-                ? "Créer un projet"
-                : "Modifier le projet"}
+              {mode === "create" ? "Créer un projet" : "Modifier le projet"}
             </DialogTitle>
           </DialogHeader>
 
@@ -119,9 +128,6 @@ function ProjectsPage() {
             initialName={selectedProject?.name}
             onCancel={handleFormCancel}
             onSubmit={handleFormSubmit}
-            isSubmitting={
-              createProject.isPending || updateProject.isPending
-            }
           />
         </DialogContent>
       </Dialog>

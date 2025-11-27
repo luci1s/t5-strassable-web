@@ -8,7 +8,6 @@ type ProjectFormProps = {
   initialName?: string;
   onCancel: () => void;
   onSubmit: (data: { name: string }) => void;
-  isSubmitting?: boolean;
 };
 
 export function ProjectForm({
@@ -16,7 +15,6 @@ export function ProjectForm({
   initialName = "",
   onCancel,
   onSubmit,
-  isSubmitting = false,
 }: ProjectFormProps) {
   const [name, setName] = useState(initialName);
 
@@ -41,7 +39,7 @@ export function ProjectForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit">
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </div>

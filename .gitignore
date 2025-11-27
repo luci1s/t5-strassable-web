@@ -107,3 +107,7 @@ out/
 # bdd
 /generated/prisma
 *.db
+
+
+orval.config.ts
+openapi.json

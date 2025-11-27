@@ -1,6 +1,7 @@
 // src/routes/projects.$projectId.tsx
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useProjectByName } from "@/queries/useProjects";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/projects/$projectId")({
   component: ProjectDetailsPage,
@@ -8,7 +9,20 @@ export const Route = createFileRoute("/projects/$projectId")({
 
 function ProjectDetailsPage() {
   const { projectId } = Route.useParams();
-  const { data: project, isLoading } = useProjectByName(projectId);
+
+  const [project, setProject] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadDetails = async () => {
+    setIsLoading(true);
+    const { data } = await api.project.projectControllerFindOneV1(projectId);
+    setProject(data);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    loadDetails();
+  }, [projectId]);
 
   if (isLoading) return <p>Chargement…</p>;
   if (!project) return <p>Projet introuvable.</p>;
@@ -16,9 +30,7 @@ function ProjectDetailsPage() {
   return (
     <div>
       <h2 className="text-lg font-semibold">{project.name}</h2>
-      <p className="text-xs text-muted-foreground">
-        ID : {project.id}
-      </p>
+      <p className="text-xs text-muted-foreground">ID : {project.id}</p>
     </div>
   );
 }
