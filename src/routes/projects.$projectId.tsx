@@ -1,5 +1,5 @@
 // src/routes/projects.$projectId.tsx
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@/lib/api";
 
@@ -10,22 +10,16 @@ export const Route = createFileRoute("/projects/$projectId")({
 function ProjectDetailsPage() {
   const { projectId } = Route.useParams();
 
-  const [project, setProject] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const loadDetails = async () => {
-    setIsLoading(true);
-    const { data } = await api.project.projectControllerFindOneV1(projectId);
-    setProject(data);
-    setIsLoading(false);
-  };
-
-  useEffect(() => {
-    loadDetails();
-  }, [projectId]);
+  const { data: project, isLoading } = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: async () => {
+      const res = await api.project.projectControllerFindOneV1(projectId);
+      return res.data;
+    },
+  });
 
   if (isLoading) return <p>Chargement…</p>;
-  if (!project) return <p>Projet introuvable.</p>;
+  if (!project) return <p>Projet introuvable</p>;
 
   return (
     <div>
