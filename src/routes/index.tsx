@@ -13,7 +13,8 @@ import {useMapStore} from "@/stores/mapStore.ts";
 
 export const Route = createFileRoute('/')({
   component: App,
-})
+});
+
 
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
