@@ -26,6 +26,13 @@ export default function NavigationMenu() {
             <Link to="/app-connect">Se connecter avec le téléphone</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
+
+        <NavigationMenuItem>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link to="/projects">Gestion des projets</Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+        
       </NavigationMenuList>
     </NavigationMenuBase>
   );

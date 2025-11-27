@@ -21,6 +21,7 @@ export const Route = createFileRoute("/")({
   component: App,
 });
 
+
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
