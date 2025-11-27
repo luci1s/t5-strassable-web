@@ -131,15 +131,17 @@ export default function Map({
     }
   }
 
-  const getLayerBounds = (): LatLngBoundsExpression | null => {
-    if (course.length === 0) return null;
+  const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
+    const allPoints = [...course, ...area];
 
-    let minLat = course[0][0];
-    let maxLat = course[0][0];
-    let minLng = course[0][1];
-    let maxLng = course[0][1];
+    if (allPoints.length === 0) return null;
 
-    course.forEach((latlng) => {
+    let minLat = allPoints[0][0];
+    let maxLat = allPoints[0][0];
+    let minLng = allPoints[0][1];
+    let maxLng = allPoints[0][1];
+
+    allPoints.forEach((latlng) => {
       if (latlng[0] < minLat) minLat = latlng[0];
       if (latlng[0] > maxLat) maxLat = latlng[0];
       if (latlng[1] < minLng) minLng = latlng[1];
@@ -161,7 +163,7 @@ export default function Map({
         url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
         minZoom={12} maxZoom={22} maxNativeZoom={19}
       />
-      <MapScreenshotButton getLayerBounds={getLayerBounds} maxBounds={maxDisplayBounds}/>
+      <MapScreenshotButton getCourseAndAreaBounds={getCourseAndAreaBounds} maxBounds={maxDisplayBounds}/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
