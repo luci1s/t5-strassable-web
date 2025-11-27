@@ -3,33 +3,36 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type { Course, Geometry } from "@/types/layers";
+import type {Course, Area, Geometry} from "@/types/geometry";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
-import DrawingMessage from "@/components/map/DrawingMessage.tsx";
+import DrawingBar from "@/components/map/DrawingBar.tsx";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
   isDrawing: boolean;
-  selectedMode: string;
+  selectedMode: string | null;
   course: Course;
   setCourse: (course: Course) => void;
-  polygon: Geometry;
-  setPolygon: (polygon: Geometry) => void;
+  area: Area;
+  setArea: (area: Area) => void;
+  undoStack: Geometry[];
+  setUndoStack: (undoStack: Geometry[]) => void;
+  redoStack: Geometry[];
+  setRedoStack: (redoStack: Geometry[]) => void;
 }
 
 export default function Map({
   newPosition,
-  isDrawing,
-  selectedMode,
-  course,
-  setCourse,
-  polygon,
-  setPolygon
+  isDrawing, selectedMode,
+  course, setCourse,
+  area, setArea,
+  undoStack, setUndoStack,
+  redoStack, setRedoStack
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -67,34 +70,78 @@ export default function Map({
   }
 
   const handleMapClick = (position: LatLngTuple) => {
-    if (!isDrawing) {
-      setMarkerPosition(position);
-    } else {
+    if (isDrawing) {
       if (selectedMode == 'parcours') {
-          if (isPositionInDrawBounds(position)) {
-              setCourse([...course, position]);
-          } else {
-              setWarning("Hors zone");
-              setTimeout(() => {
-                  setWarning(null);
-              }, 2000);
-          }
+        addPointToGeometry(course, setCourse, position);
       }
       if (selectedMode == 'zone') {
-        setPolygon([...polygon, position]);
+        addPointToGeometry(area, setArea, position);
       }
+    } else {
+      setMarkerPosition(position);
     }
   };
 
-  const getCourseBounds = (): LatLngBoundsExpression | null => {
-    if (course.length === 0) return null;
+  function addPointToGeometry(geometry: Geometry, setGeometry: (geometry: Geometry) => void, position: LatLngTuple) {
+    if (isPositionInDrawBounds(position)) {
+      setUndoStack([...undoStack, geometry]);
+      setRedoStack([]);
+      setGeometry([...geometry, position]);
+    } else {
+      setWarning("Hors zone");
+      setTimeout(() => {
+        setWarning(null);
+      }, 2000);
+    }
+  }
 
-    let minLat = course[0][0];
-    let maxLat = course[0][0];
-    let minLng = course[0][1];
-    let maxLng = course[0][1];
+  const handleUndo = () => {
+    if (selectedMode == 'parcours') {
+      undoAction(course, setCourse);
+    }
+    if (selectedMode == 'zone') {
+      undoAction(area, setArea);
+    }
+  }
 
-    course.forEach((latlng) => {
+  function undoAction (geometry: Geometry, setGeometry: (geometry: Geometry) => void) {
+    setRedoStack([...redoStack, geometry]);
+    const undoGeometry = undoStack.pop();
+    if (undoGeometry) {
+      setGeometry(undoGeometry);
+    }
+  }
+
+  const handleRedo = () => {
+    if (selectedMode == 'parcours') {
+      redoAction(course, setCourse);
+    }
+    if (selectedMode == 'zone') {
+      redoAction(area, setArea);
+    }
+  }
+
+  function redoAction(geometry: Geometry, setGeometry: (geometry: Geometry) => void){
+    if (geometry) {
+      setUndoStack([...undoStack, geometry]);
+      const redoGeometry = redoStack.pop();
+      if (redoGeometry) {
+        setGeometry(redoGeometry);
+      }
+    }
+  }
+
+  const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
+    const allPoints = [...course, ...area];
+
+    if (allPoints.length === 0) return null;
+
+    let minLat = allPoints[0][0];
+    let maxLat = allPoints[0][0];
+    let minLng = allPoints[0][1];
+    let maxLng = allPoints[0][1];
+
+    allPoints.forEach((latlng) => {
       if (latlng[0] < minLat) minLat = latlng[0];
       if (latlng[0] > maxLat) maxLat = latlng[0];
       if (latlng[1] < minLng) minLng = latlng[1];
@@ -116,20 +163,20 @@ export default function Map({
         url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
         minZoom={12} maxZoom={22} maxNativeZoom={19}
       />
-      <MapScreenshotButton getCourseBounds={getCourseBounds} maxBounds={maxDisplayBounds}/>
+      <MapScreenshotButton getCourseAndAreaBounds={getCourseAndAreaBounds} maxBounds={maxDisplayBounds}/>
       <MapFlyTo newPosition={newPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
       { markerPosition && <Marker position={markerPosition}/> }
 
-      { isDrawing && <DrawingMessage warning={warning} selectedMode={selectedMode}/> }
+      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo}/> }
       { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
 
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
 
-      { polygon.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={polygon} /> ) }
+      { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
     </MapContainer>
   );
 }
