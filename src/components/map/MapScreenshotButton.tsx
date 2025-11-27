@@ -1,18 +1,24 @@
 import { useMap } from "react-leaflet";
 import { useEffect, useState } from "react";
 import "leaflet-easyprint";
-import L from "leaflet";
+import L, {type LatLngBoundsExpression} from "leaflet";
 import {useMapStore} from "@/stores/mapStore.ts";
 
-export default function MapScreenshotButton(): null {
+interface MapScreenshotButtonProps {
+    getCourseBounds: () => LatLngBoundsExpression | null
+    maxBounds: LatLngBoundsExpression
+}
+
+export default function MapScreenshotButton({ getCourseBounds } : MapScreenshotButtonProps): null {
     const map = useMap();
     const [printer, setPrinter] = useState<any>(null);
     const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
+    const setScreenshotTrigger = useMapStore((state) => state.setScreenshotTrigger);
 
     useEffect(() => {
         const printerInstance = L.easyPrint({
             hidden: true,
-            exportOnly: true,
+            exportOnly: false,
         });
 
         printerInstance.addTo(map);
@@ -27,7 +33,19 @@ export default function MapScreenshotButton(): null {
 
     useEffect(() => {
         if (screenshotTrigger > 0 && printer) {
-            printer.printMap('CurrentSize', 'map');
+            const bounds = getCourseBounds();
+
+            if (bounds) {
+                map.fitBounds(bounds, { padding: [50, 50] });
+
+                setTimeout(() => {
+                    printer.printMap('CurrentSize', 'map');
+                    setScreenshotTrigger(0);
+                }, 500);
+            } else {
+                printer.printMap('CurrentSize', 'map');
+                setScreenshotTrigger(0);
+            }
         }
     }, [screenshotTrigger, printer]);
 
