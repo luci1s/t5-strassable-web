@@ -18,8 +18,8 @@ interface MapProps {
   selectedMode: string | null;
   course: Course;
   setCourse: (course: Course) => void;
-  polygon: Area;
-  setPolygon: (polygon: Area) => void;
+  area: Area;
+  setArea: (area: Area) => void;
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
   redoStack: Geometry[];
@@ -30,7 +30,7 @@ export default function Map({
   newPosition,
   isDrawing, selectedMode,
   course, setCourse,
-  polygon, setPolygon,
+  area, setArea,
   undoStack, setUndoStack,
   redoStack, setRedoStack
 }: MapProps) {
@@ -75,7 +75,7 @@ export default function Map({
         addPointToGeometry(course, setCourse, position);
       }
       if (selectedMode == 'zone') {
-        addPointToGeometry(polygon, setPolygon, position);
+        addPointToGeometry(area, setArea, position);
       }
     } else {
       setMarkerPosition(position);
@@ -100,7 +100,7 @@ export default function Map({
       undoAction(course, setCourse);
     }
     if (selectedMode == 'zone') {
-      undoAction(polygon, setPolygon);
+      undoAction(area, setArea);
     }
   }
 
@@ -117,7 +117,7 @@ export default function Map({
       redoAction(course, setCourse);
     }
     if (selectedMode == 'zone') {
-      redoAction(polygon, setPolygon);
+      redoAction(area, setArea);
     }
   }
 
@@ -174,7 +174,7 @@ export default function Map({
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
 
-      { polygon.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={polygon} /> ) }
+      { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
     </MapContainer>
   );
 }

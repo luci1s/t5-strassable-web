@@ -20,7 +20,7 @@ function App() {
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedPolygon, setSavedPolygon] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
-  const [polygon, setPolygon] = useState<Area>([]);
+  const [area, setArea] = useState<Area>([]);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
@@ -31,7 +31,7 @@ function App() {
     setRedoStack([]);
     setUndoStack([]);
     setSavedCourse(course);
-    setSavedPolygon(polygon);
+    setSavedPolygon(area);
     setIsDrawing(false);
   };
 
@@ -39,7 +39,7 @@ function App() {
     setRedoStack([]);
     setUndoStack([]);
     setCourse(savedCourse);
-    setPolygon(savedPolygon);
+    setArea(savedPolygon);
     setIsDrawing(false);
   };
 
@@ -87,7 +87,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} polygon={polygon} setPolygon={setPolygon} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}/>
             {" "}
           </div>
         </div>
