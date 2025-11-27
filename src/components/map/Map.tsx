@@ -10,7 +10,7 @@ import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
-import DrawingMessage from "@/components/map/DrawingMessage.tsx";
+import DrawingBar from "@/components/map/DrawingBar.tsx";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -20,16 +20,19 @@ interface MapProps {
   setCourse: (course: Course) => void;
   polygon: Geometry;
   setPolygon: (polygon: Geometry) => void;
+  undoStack: Course[];
+  setUndoStack: (undoStack: Course[]) => void;
+  redoStack: Course[];
+  setRedoStack: (redoStack: Course[]) => void;
 }
 
 export default function Map({
   newPosition,
-  isDrawing,
-  selectedMode,
-  course,
-  setCourse,
-  polygon,
-  setPolygon
+  isDrawing, selectedMode,
+  course, setCourse,
+  polygon, setPolygon,
+  undoStack, setUndoStack,
+  redoStack, setRedoStack
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -72,7 +75,10 @@ export default function Map({
     } else {
       if (selectedMode == 'parcours') {
           if (isPositionInDrawBounds(position)) {
-              setCourse([...course, position]);
+            setUndoStack([...undoStack, course]);
+            setRedoStack([]);
+            const newCourse = [...course, position];
+            setCourse(newCourse);
           } else {
               setWarning("Hors zone");
               setTimeout(() => {
@@ -85,6 +91,28 @@ export default function Map({
       }
     }
   };
+
+  const handleUndo = () => {
+    console.log(redoStack.length);
+    if (course) {
+      setRedoStack([...redoStack, course]);
+      const undoCourse = undoStack.pop();
+      if (undoCourse) {
+        setCourse(undoCourse);
+      }
+    }
+  }
+
+  const handleRedo = () => {
+    console.log(redoStack.length);
+    if (course) {
+      setUndoStack([...undoStack, course]);
+      const redoCourse = redoStack.pop();
+      if (redoCourse) {
+        setCourse(redoCourse);
+      }
+    }
+  }
 
   const getCourseBounds = (): LatLngBoundsExpression | null => {
     if (course.length === 0) return null;
@@ -122,7 +150,7 @@ export default function Map({
 
       { markerPosition && <Marker position={markerPosition}/> }
 
-      { isDrawing && <DrawingMessage warning={warning} selectedMode={selectedMode}/> }
+      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo}/> }
       { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
 
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
