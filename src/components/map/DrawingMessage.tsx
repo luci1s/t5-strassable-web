@@ -2,7 +2,7 @@ import {CircleAlert, SquareDashedMousePointer, Waypoints} from "lucide-react";
 
 interface DrawingMessageProps {
     warning: string | null;
-    selectedMode: string;
+    selectedMode: string | null;
 }
 
 export default function DrawingMessage({ warning, selectedMode } : DrawingMessageProps) {

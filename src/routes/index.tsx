@@ -7,7 +7,7 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
-import type { Course, Geometry } from '@/types/layers';
+import type { Course, Geometry, Area } from '@/types/geometry';
 import { Check, CircleX, FileDown} from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
@@ -18,13 +18,13 @@ export const Route = createFileRoute('/')({
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
-  const [savedPolygon, setSavedPolygon] = useState<Geometry>([]);
+  const [savedPolygon, setSavedPolygon] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
-  const [polygon, setPolygon] = useState<Geometry>([]);
+  const [polygon, setPolygon] = useState<Area>([]);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
-  const [selectedMode, setSelectedMode] = useState<string>("");
-  const [undoStack, setUndoStack] = useState<Course[]>([]);
-  const [redoStack, setRedoStack] = useState<Course[]>([]);
+  const [selectedMode, setSelectedMode] = useState<string | null>(null);
+  const [undoStack, setUndoStack] = useState<Geometry[]>([]);
+  const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
   const handleValidate = () => {
@@ -42,19 +42,6 @@ function App() {
     setPolygon(savedPolygon);
     setIsDrawing(false);
   };
-
-  const handleDraw = () => {
-    switch (selectedMode) {
-      case 'parcours':
-        setIsDrawing(true);
-        break;
-      case 'zone':
-        setIsDrawing(true);
-        break;
-      default:
-        console.warn('Mode non reconnu');
-    }
-  }
 
   return (
       <>
@@ -75,7 +62,7 @@ function App() {
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
             <Separator className="bg-red-300 " />
-            <Select onValueChange={setSelectedMode}>
+            <Select onValueChange={setSelectedMode} disabled={isDrawing}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Mode"/>
               </SelectTrigger>
@@ -90,7 +77,7 @@ function App() {
                     <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleCancel(); }}><CircleX/>Annuler</Button>
                     <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleValidate(); }}><Check/>Valider</Button>
                   </div> :
-                  <Button className='cursor-pointer' onClick={() => { handleDraw(); }}>Dessiner</Button>
+                  <Button disabled={!selectedMode} className='cursor-pointer' onClick={() => { setIsDrawing(true); }}>Dessiner</Button>
             }
             {/* --------------------Draw Mode Select-------------------------------------- */}
             <Separator className="bg-red-300" />

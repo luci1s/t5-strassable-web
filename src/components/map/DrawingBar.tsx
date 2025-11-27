@@ -1,13 +1,13 @@
 import DrawingMessage from "@/components/map/DrawingMessage.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Redo2, Undo2} from "lucide-react";
-import type {Course} from "@/types/layers.ts";
+import type {Course} from "@/types/geometry";
 import {useEffect, useRef} from "react";
 import L from "leaflet";
 
 interface DrawingMessageProps {
     warning: string | null;
-    selectedMode: string;
+    selectedMode: string | null;
     undoStack: Course[];
     redoStack: Course[];
     handleUndo: () => void
