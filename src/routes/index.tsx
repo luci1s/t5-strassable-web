@@ -1,9 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
-import NavigationMenu from '@/components/navigation-menu';
-import SearchBar from '@/components/SearchBar';
-import { Separator } from '@/components/ui/separator';
-import {Button} from '@/components/ui/button';
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/components/ui/select';
+import { createFileRoute } from "@tanstack/react-router";
+import NavigationMenu from "@/components/navigation-menu";
+import SearchBar from "@/components/SearchBar";
+import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
@@ -11,9 +17,9 @@ import type { Course, Geometry } from '@/types/layers';
 import { Check, CircleX, FileDown} from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute("/")({
   component: App,
-})
+});
 
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
@@ -45,24 +51,24 @@ function App() {
       default:
         console.warn('Mode non reconnu');
     }
-  }
+  };
 
   return (
-      <>
-        <NavigationMenu />
+    <>
+      <NavigationMenu />
 
-        {/* Titre centré */}
-        <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
-          Dessinez votre parcours
-        </h1>
+      {/* Titre centré */}
+      <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
+        Dessinez votre parcours
+      </h1>
 
-        {/* Conteneur principal qui prend tout l'espace restant */}
-        <div className="flex h-[calc(100vh-160px)] w-full flex-row">
-          {/* Colonne gauche (1/4) */}
-          <div className="flex w-1/4 flex-col gap-2 p-4">
-            <SearchBar setNewPosition={setNewPosition} />
-            <Separator />
-            {/* ------------------Buttons Export---------------------------------------- */}
+      {/* Conteneur principal qui prend tout l'espace restant */}
+      <div className="flex h-[calc(100vh-160px)] w-full flex-row">
+        {/* Colonne gauche (1/4) */}
+        <div className="flex w-1/4 flex-col gap-2 p-4">
+          <SearchBar setNewPosition={setNewPosition} />
+          <Separator />
+          {/* ------------------Buttons Export---------------------------------------- */}
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
             <Separator className="bg-red-300 " />
@@ -93,8 +99,21 @@ function App() {
             {/* Carré responsive qui reste un vrai carré */}
             <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} polygon={polygon} setPolygon={setPolygon}/>
             {" "}
-          </div>
+            <Camera /> Take screen
+          </Button>
         </div>
-      </>
-  )
+
+        {/* CARTE Colonne droite (3/4) */}
+        <div className="flex w-3/4 items-center justify-center p-4">
+          {/* Carré responsive qui reste un vrai carré */}
+          <Map
+            isDrawing={isDrawing}
+            newPosition={newPosition}
+            course={course}
+            setCourse={setCourse}
+          />{" "}
+        </div>
+      </div>
+    </>
+  );
 }
