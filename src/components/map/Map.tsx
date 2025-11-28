@@ -3,7 +3,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type {Course, Area, Geometry} from "@/types/geometry";
+import type {Course, Area, Point , Geometry} from "@/types/geometry";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
@@ -20,6 +20,8 @@ interface MapProps {
   setCourse: (course: Course) => void;
   area: Area;
   setArea: (area: Area) => void;
+  pointList: Point[];
+  setPointList: (point: Point[]) => void;
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
   redoStack: Geometry[];
@@ -34,6 +36,7 @@ export default function Map({
   isDrawing, selectedMode,
   course, setCourse,
   area, setArea,
+  pointList, setPointList,
   undoStack, setUndoStack,
   redoStack, setRedoStack,
   handleCancel, handleValidate,
@@ -74,6 +77,18 @@ export default function Map({
     });
   }
 
+  const fancyDivIcon = L.divIcon({
+    html: renderToString(
+        <div className="relative flex items-center justify-center">
+          <span className="h-6 w-6 rounded-full bg-red-600 shadow-lg border-2 border-white" />
+          <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-red-600" />
+        </div>
+    ),
+    className: "", // important pour éviter la classe leaflet par défaut
+    iconSize: [24, 24],
+    iconAnchor: [12, 20],
+  });
+
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
       if (selectedMode == 'parcours') {
@@ -81,6 +96,9 @@ export default function Map({
       }
       if (selectedMode == 'zone') {
         addPointToGeometry(area, setArea, position);
+      }
+      if (selectedMode == 'point') {
+        addPointToGeometry(pointList, setPointList, position);
       }
     } else {
       setMarkerPosition(position);
@@ -107,6 +125,9 @@ export default function Map({
     if (selectedMode == 'zone') {
       undoAction(area, setArea);
     }
+    if (selectedMode == 'point') {
+      undoAction(pointList, setPointList);
+    }
   }
 
   function undoAction (geometry: Geometry, setGeometry: (geometry: Geometry) => void) {
@@ -124,6 +145,9 @@ export default function Map({
     if (selectedMode == 'zone') {
       redoAction(area, setArea);
     }
+    if (selectedMode == 'point') {
+      redoAction(pointList, setPointList);
+    }
   }
 
   function redoAction(geometry: Geometry, setGeometry: (geometry: Geometry) => void){
@@ -137,7 +161,7 @@ export default function Map({
   }
 
   const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
-    const allPoints = [...course, ...area];
+    const allPoints = [...course, ...area, ...pointList];
 
     if (allPoints.length === 0) return null;
 
@@ -180,7 +204,11 @@ export default function Map({
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
-
+      {
+        pointList.length > 0 && pointList.map((point) => (
+            <Marker position={point} icon={fancyDivIcon}/>
+        ))
+      }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
     </MapContainer>
   );

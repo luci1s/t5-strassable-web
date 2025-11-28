@@ -1,4 +1,4 @@
-import {CircleAlert, SquareDashedMousePointer, Waypoints} from "lucide-react";
+import {CircleAlert, MapPin, SquareDashedMousePointer, Waypoints} from "lucide-react";
 
 interface DrawingMessageProps {
     warning: string | null;
@@ -18,6 +18,7 @@ export default function DrawingMessage({ warning, selectedMode } : DrawingMessag
                     <div className='flex gap-2 items-center'>
                         { selectedMode == 'parcours' && <Waypoints size={20} />}
                         { selectedMode == 'zone' && <SquareDashedMousePointer />}
+                        { selectedMode == 'point' && <MapPin />}
                         <p className="text-sm">Mode {selectedMode}</p>
                     </div>
             }

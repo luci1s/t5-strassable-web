@@ -7,7 +7,7 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
-import type { Course, Geometry, Area } from '@/types/geometry';
+import type {Course, Geometry, Area, Point} from '@/types/geometry';
 import { FileDown } from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
@@ -15,13 +15,14 @@ export const Route = createFileRoute('/')({
   component: App,
 });
 
-
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
+  const [savedPointList, setSavedPointList] = useState<Point[]>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
+  const [pointList, setPointList] = useState<Point[]>([]);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
@@ -44,6 +45,7 @@ function App() {
     setUndoStack([]);
     setSavedCourse(course);
     setSavedArea(area);
+    setSavedPointList(pointList);
     setIsDrawing(false);
   };
 
@@ -52,6 +54,7 @@ function App() {
     setUndoStack([]);
     setCourse(savedCourse);
     setArea(savedArea);
+    setPointList(savedPointList);
     setIsDrawing(false);
   };
 
@@ -82,10 +85,11 @@ function App() {
                 <SelectContent>
                   <SelectItem value="parcours">Parcours</SelectItem>
                   <SelectItem value="zone">Zone</SelectItem>
+                  <SelectItem value="point">Points d'intérêts</SelectItem>
                 </SelectContent>
               </Select>
               <Button disabled={!selectedMode || isDrawing} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
-                { isDrawing ? 'Dessin...' : 'Dessiner' }
+                { isDrawing ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
               </Button>
             </div>
 
@@ -97,7 +101,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry} pointList={pointList} setPointList={setPointList}/>
             {" "}
           </div>
         </div>
