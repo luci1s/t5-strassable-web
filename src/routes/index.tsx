@@ -8,7 +8,7 @@ import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
 import type { Course, Geometry, Area } from '@/types/geometry';
-import { Check, CircleX, FileDown} from "lucide-react";
+import { FileDown } from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 
 export const Route = createFileRoute('/')({
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/')({
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
-  const [savedPolygon, setSavedPolygon] = useState<Area>([]);
+  const [savedArea, setSavedArea] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
@@ -28,11 +28,22 @@ function App() {
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
+  const deleteGeometry = () => {
+    if (selectedMode == 'parcours') {
+      setCourse([]);
+      setSavedCourse([]);
+    }
+    if (selectedMode == 'zone') {
+      setArea([]);
+      setSavedArea([]);
+    }
+  }
+
   const handleValidate = () => {
     setRedoStack([]);
     setUndoStack([]);
     setSavedCourse(course);
-    setSavedPolygon(area);
+    setSavedArea(area);
     setIsDrawing(false);
   };
 
@@ -40,7 +51,7 @@ function App() {
     setRedoStack([]);
     setUndoStack([]);
     setCourse(savedCourse);
-    setArea(savedPolygon);
+    setArea(savedArea);
     setIsDrawing(false);
   };
 
@@ -63,23 +74,21 @@ function App() {
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
             <Separator className="bg-red-300 " />
-            <Select onValueChange={setSelectedMode} disabled={isDrawing}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Mode"/>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="parcours">Parcours</SelectItem>
-                 <SelectItem value="zone">Zone</SelectItem>
-              </SelectContent>
-            </Select>
-            {
-              isDrawing ?
-                  <div className='flex gap-2 w-full'>
-                    <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleCancel(); }}><CircleX/>Annuler</Button>
-                    <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleValidate(); }}><Check/>Valider</Button>
-                  </div> :
-                  <Button disabled={!selectedMode} className='cursor-pointer' onClick={() => { setIsDrawing(true); }}>Dessiner</Button>
-            }
+            <div className='flex justify-between items-center gap-2'>
+              <Select onValueChange={setSelectedMode} disabled={isDrawing}>
+                <SelectTrigger className="w-3/4">
+                  <SelectValue placeholder="Mode"/>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="parcours">Parcours</SelectItem>
+                  <SelectItem value="zone">Zone</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button disabled={!selectedMode || isDrawing} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
+                { isDrawing ? 'Dessin...' : 'Dessiner' }
+              </Button>
+            </div>
+
             {/* --------------------Draw Mode Select-------------------------------------- */}
             <Separator className="bg-red-300" />
             <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
@@ -88,7 +97,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}/>
             {" "}
           </div>
         </div>

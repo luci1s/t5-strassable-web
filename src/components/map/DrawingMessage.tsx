@@ -15,7 +15,7 @@ export default function DrawingMessage({ warning, selectedMode } : DrawingMessag
                         <p className="text-sm ">{warning}</p>
                     </div>
                     :
-                    <div className='flex gap-2 items-center '>
+                    <div className='flex gap-2 items-center'>
                         { selectedMode == 'parcours' && <Waypoints size={20} />}
                         { selectedMode == 'zone' && <SquareDashedMousePointer />}
                         <p className="text-sm">Mode {selectedMode}</p>
