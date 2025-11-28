@@ -63,23 +63,21 @@ function App() {
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
             <Separator className="bg-red-300 " />
-            <Select onValueChange={setSelectedMode} disabled={isDrawing}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Mode"/>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="parcours">Parcours</SelectItem>
-                 <SelectItem value="zone">Zone</SelectItem>
-              </SelectContent>
-            </Select>
-            {
-              isDrawing ?
-                  <div className='flex gap-2 w-full'>
-                    <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleCancel(); }}><CircleX/>Annuler</Button>
-                    <Button className='bg-black w-1/2 cursor-pointer' onClick={() => { handleValidate(); }}><Check/>Valider</Button>
-                  </div> :
-                  <Button disabled={!selectedMode} className='cursor-pointer' onClick={() => { setIsDrawing(true); }}>Dessiner</Button>
-            }
+            <div className='flex justify-between items-center gap-2'>
+              <Select onValueChange={setSelectedMode} disabled={isDrawing}>
+                <SelectTrigger className="w-3/4">
+                  <SelectValue placeholder="Mode"/>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="parcours">Parcours</SelectItem>
+                  <SelectItem value="zone">Zone</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button disabled={!selectedMode || isDrawing} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
+                { isDrawing ? 'Dessin...' : 'Dessiner' }
+              </Button>
+            </div>
+
             {/* --------------------Draw Mode Select-------------------------------------- */}
             <Separator className="bg-red-300" />
             <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
@@ -88,7 +86,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate}/>
             {" "}
           </div>
         </div>
