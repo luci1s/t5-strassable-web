@@ -13,11 +13,14 @@ import { Route as SecondRouteImport } from './routes/second'
 import { Route as ProjectsListRouteImport } from './routes/projectsList'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as PeopleListRouteImport } from './routes/peopleList'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as MainPageRouteImport } from './routes/mainPage'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppConnectRouteImport } from './routes/app-connect'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SecondItemIdRouteImport } from './routes/second.$itemId'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects.$projectId'
+import { Route as MainPageItemIdRouteImport } from './routes/mainPage.$itemId'
 
 const SecondRoute = SecondRouteImport.update({
   id: '/second',
@@ -37,6 +40,16 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const PeopleListRoute = PeopleListRouteImport.update({
   id: '/peopleList',
   path: '/peopleList',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MainPageRoute = MainPageRouteImport.update({
+  id: '/mainPage',
+  path: '/mainPage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -64,15 +77,23 @@ const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   path: '/$projectId',
   getParentRoute: () => ProjectsRoute,
 } as any)
+const MainPageItemIdRoute = MainPageItemIdRouteImport.update({
+  id: '/$itemId',
+  path: '/$itemId',
+  getParentRoute: () => MainPageRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app-connect': typeof AppConnectRoute
   '/login': typeof LoginRoute
+  '/mainPage': typeof MainPageRouteWithChildren
+  '/map': typeof MapRoute
   '/peopleList': typeof PeopleListRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/projectsList': typeof ProjectsListRoute
   '/second': typeof SecondRouteWithChildren
+  '/mainPage/$itemId': typeof MainPageItemIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/second/$itemId': typeof SecondItemIdRoute
 }
@@ -80,10 +101,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app-connect': typeof AppConnectRoute
   '/login': typeof LoginRoute
+  '/mainPage': typeof MainPageRouteWithChildren
+  '/map': typeof MapRoute
   '/peopleList': typeof PeopleListRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/projectsList': typeof ProjectsListRoute
   '/second': typeof SecondRouteWithChildren
+  '/mainPage/$itemId': typeof MainPageItemIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/second/$itemId': typeof SecondItemIdRoute
 }
@@ -92,10 +116,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app-connect': typeof AppConnectRoute
   '/login': typeof LoginRoute
+  '/mainPage': typeof MainPageRouteWithChildren
+  '/map': typeof MapRoute
   '/peopleList': typeof PeopleListRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/projectsList': typeof ProjectsListRoute
   '/second': typeof SecondRouteWithChildren
+  '/mainPage/$itemId': typeof MainPageItemIdRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/second/$itemId': typeof SecondItemIdRoute
 }
@@ -105,10 +132,13 @@ export interface FileRouteTypes {
     | '/'
     | '/app-connect'
     | '/login'
+    | '/mainPage'
+    | '/map'
     | '/peopleList'
     | '/projects'
     | '/projectsList'
     | '/second'
+    | '/mainPage/$itemId'
     | '/projects/$projectId'
     | '/second/$itemId'
   fileRoutesByTo: FileRoutesByTo
@@ -116,10 +146,13 @@ export interface FileRouteTypes {
     | '/'
     | '/app-connect'
     | '/login'
+    | '/mainPage'
+    | '/map'
     | '/peopleList'
     | '/projects'
     | '/projectsList'
     | '/second'
+    | '/mainPage/$itemId'
     | '/projects/$projectId'
     | '/second/$itemId'
   id:
@@ -127,10 +160,13 @@ export interface FileRouteTypes {
     | '/'
     | '/app-connect'
     | '/login'
+    | '/mainPage'
+    | '/map'
     | '/peopleList'
     | '/projects'
     | '/projectsList'
     | '/second'
+    | '/mainPage/$itemId'
     | '/projects/$projectId'
     | '/second/$itemId'
   fileRoutesById: FileRoutesById
@@ -139,6 +175,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppConnectRoute: typeof AppConnectRoute
   LoginRoute: typeof LoginRoute
+  MainPageRoute: typeof MainPageRouteWithChildren
+  MapRoute: typeof MapRoute
   PeopleListRoute: typeof PeopleListRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
   ProjectsListRoute: typeof ProjectsListRoute
@@ -173,6 +211,20 @@ declare module '@tanstack/react-router' {
       path: '/peopleList'
       fullPath: '/peopleList'
       preLoaderRoute: typeof PeopleListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mainPage': {
+      id: '/mainPage'
+      path: '/mainPage'
+      fullPath: '/mainPage'
+      preLoaderRoute: typeof MainPageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -210,8 +262,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdRouteImport
       parentRoute: typeof ProjectsRoute
     }
+    '/mainPage/$itemId': {
+      id: '/mainPage/$itemId'
+      path: '/$itemId'
+      fullPath: '/mainPage/$itemId'
+      preLoaderRoute: typeof MainPageItemIdRouteImport
+      parentRoute: typeof MainPageRoute
+    }
   }
 }
+
+interface MainPageRouteChildren {
+  MainPageItemIdRoute: typeof MainPageItemIdRoute
+}
+
+const MainPageRouteChildren: MainPageRouteChildren = {
+  MainPageItemIdRoute: MainPageItemIdRoute,
+}
+
+const MainPageRouteWithChildren = MainPageRoute._addFileChildren(
+  MainPageRouteChildren,
+)
 
 interface ProjectsRouteChildren {
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRoute
@@ -240,6 +311,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppConnectRoute: AppConnectRoute,
   LoginRoute: LoginRoute,
+  MainPageRoute: MainPageRouteWithChildren,
+  MapRoute: MapRoute,
   PeopleListRoute: PeopleListRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
   ProjectsListRoute: ProjectsListRoute,

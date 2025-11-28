@@ -9,18 +9,14 @@ import {
 
 export default function NavigationMenu() {
   return (
-    <NavigationMenuBase className="text-muted-foreground px-2">
+    <NavigationMenuBase className="text-muted-foreground px-2 rounded">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/">Phase 1</Link>
+            <Link to="/mainPage">Phase 1</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/second">Phase 2</Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
+
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
             <Link to="/app-connect">Se connecter avec le téléphone</Link>
@@ -29,10 +25,9 @@ export default function NavigationMenu() {
 
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/projects">Gestion des projets</Link>
+            <Link to="/projectsList">Retour aux projets</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
-        
       </NavigationMenuList>
     </NavigationMenuBase>
   );

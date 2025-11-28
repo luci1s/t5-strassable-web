@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { ScrollArea } from "./ui/scroll-area";
+import { Link } from "@tanstack/react-router";
 
 type ListViewerProps<T> = {
   items: T[];
@@ -51,7 +52,12 @@ export function ListViewer<T>({
         );
 
   return (
-    <div className={cn("flex flex-col gap-4 w-full flex-1 p-4", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-4 w-full flex-1 p-4 rounded-md border",
+        className
+      )}
+    >
       {/* ---- TOP BAR ---- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{title}</h2>
@@ -104,13 +110,15 @@ export function ListViewer<T>({
                 {/* RIGHT: Edit/Delete */}
                 <div className="flex items-center gap-2">
                   {onEdit && (
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => onEdit(item)}
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
+                    <Link to="/mainPage">
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={() => onEdit(item)}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                    </Link>
                   )}
 
                   {onDelete && (

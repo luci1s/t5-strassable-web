@@ -131,7 +131,10 @@ function ProjectsPage() {
       </div>
 
       {/* ------- MODALE ------- */}
-      <Dialog open={mode !== null} onOpenChange={(v) => !v && handleFormCancel()}>
+      <Dialog
+        open={mode !== null}
+        onOpenChange={(v) => !v && handleFormCancel()}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>

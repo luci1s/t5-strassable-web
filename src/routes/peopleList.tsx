@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -58,7 +58,10 @@ const teams: Team[] = [
 function RouteComponent() {
   return (
     <div className="w-full h-full p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+      <Link to="/projectsList">
+        <Button>Retour</Button>
+      </Link>
+      <div className="grid grid-cols-1 md:grid-cols-2 p-3 gap-4 h-full">
         {/* LEFT ListViewer */}
         <div className="w-full h-full">
           <ListViewer

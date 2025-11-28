@@ -1,4 +1,4 @@
-   import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 export const Route = createFileRoute("/login")({
@@ -32,8 +32,8 @@ function RouteComponent() {
     <div className="flex justify-center items-center min-h-screen">
       <Tabs defaultValue="login" className="w-[380px]">
         <TabsList className="grid grid-cols-2">
-          <TabsTrigger value="login">Login</TabsTrigger>
-          <TabsTrigger value="signup">Signup</TabsTrigger>
+          <TabsTrigger value="login">Se Connecter</TabsTrigger>
+          <TabsTrigger value="signup">S'inscrire</TabsTrigger>
         </TabsList>
 
         {/* LOGIN */}
@@ -61,9 +61,11 @@ function RouteComponent() {
                 </CardContent>
 
                 <CardFooter>
-                  <Button className="w-full" disabled={isLoading}>
-                    {isLoading ? "Connexion..." : "Se connecter"}
-                  </Button>
+                  <Link to="/projectsList">
+                    <Button className="w-full" disabled={isLoading}>
+                      {isLoading ? "Connexion..." : "Se connecter"}
+                    </Button>
+                  </Link>
                 </CardFooter>
               </div>
             </form>
