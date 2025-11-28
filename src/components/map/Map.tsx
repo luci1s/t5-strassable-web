@@ -26,6 +26,7 @@ interface MapProps {
   setRedoStack: (redoStack: Geometry[]) => void;
   handleCancel: () => void;
   handleValidate: () => void;
+  deleteGeometry: () => void;
 }
 
 export default function Map({
@@ -35,7 +36,8 @@ export default function Map({
   area, setArea,
   undoStack, setUndoStack,
   redoStack, setRedoStack,
-  handleCancel, handleValidate
+  handleCancel, handleValidate,
+  deleteGeometry
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -172,7 +174,7 @@ export default function Map({
 
       { markerPosition && <Marker position={markerPosition}/> }
 
-      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate}/> }
+      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}/> }
       { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
 
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
