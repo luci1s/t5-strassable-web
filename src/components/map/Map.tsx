@@ -3,14 +3,14 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type {Course, Area, Point , Geometry} from "@/types/geometry";
+import type {Course, Area, Geometry, Point} from "@/types/geometry";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
-import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
-import DrawingBar from "@/components/map/DrawingBar.tsx";
+import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
+import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -98,7 +98,7 @@ export default function Map({
         addPointToGeometry(area, setArea, position);
       }
       if (selectedMode == 'point') {
-        addPointToGeometry(pointList, setPointList, position);
+        addInterestPoint(position);
       }
     } else {
       setMarkerPosition(position);
@@ -118,15 +118,22 @@ export default function Map({
     }
   }
 
+  function addInterestPoint(position: LatLngTuple) {
+    const newPoint: Point = {
+      title: 'point',
+      block_type: 'type',
+      latitude: position[0],
+      longitude: position[1]
+    }
+    setPointList([...pointList, newPoint]);
+  }
+
   const handleUndo = () => {
     if (selectedMode == 'parcours') {
       undoAction(course, setCourse);
     }
     if (selectedMode == 'zone') {
       undoAction(area, setArea);
-    }
-    if (selectedMode == 'point') {
-      undoAction(pointList, setPointList);
     }
   }
 
@@ -145,9 +152,6 @@ export default function Map({
     if (selectedMode == 'zone') {
       redoAction(area, setArea);
     }
-    if (selectedMode == 'point') {
-      redoAction(pointList, setPointList);
-    }
   }
 
   function redoAction(geometry: Geometry, setGeometry: (geometry: Geometry) => void){
@@ -161,7 +165,7 @@ export default function Map({
   }
 
   const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
-    const allPoints = [...course, ...area, ...pointList];
+    const allPoints = [...course, ...area];
 
     if (allPoints.length === 0) return null;
 
@@ -206,7 +210,7 @@ export default function Map({
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
       {
         pointList.length > 0 && pointList.map((point) => (
-            <Marker position={point} icon={fancyDivIcon}/>
+            <Marker position={[point.latitude, point.longitude]} icon={fancyDivIcon}/>
         ))
       }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }

@@ -17,12 +17,13 @@ export const Route = createFileRoute('/')({
 
 function App() {
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
+
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
-  const [savedPointList, setSavedPointList] = useState<Point[]>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
   const [pointList, setPointList] = useState<Point[]>([]);
+
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
@@ -45,7 +46,6 @@ function App() {
     setUndoStack([]);
     setSavedCourse(course);
     setSavedArea(area);
-    setSavedPointList(pointList);
     setIsDrawing(false);
   };
 
@@ -54,7 +54,6 @@ function App() {
     setUndoStack([]);
     setCourse(savedCourse);
     setArea(savedArea);
-    setPointList(savedPointList);
     setIsDrawing(false);
   };
 
