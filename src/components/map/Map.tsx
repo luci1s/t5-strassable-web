@@ -29,6 +29,8 @@ interface MapProps {
   handleCancel: () => void;
   handleValidate: () => void;
   deleteGeometry: () => void;
+  selectedPoint: Point | null;
+  setSelectedPoint: (point: Point) => void;
 }
 
 export default function Map({
@@ -37,6 +39,7 @@ export default function Map({
   course, setCourse,
   area, setArea,
   pointList, setPointList,
+  selectedPoint, setSelectedPoint,
   undoStack, setUndoStack,
   redoStack, setRedoStack,
   handleCancel, handleValidate,
@@ -77,17 +80,26 @@ export default function Map({
     });
   }
 
-  const fancyDivIcon = L.divIcon({
-    html: renderToString(
-        <div className="relative flex items-center justify-center">
-          <span className="h-6 w-6 rounded-full bg-red-600 shadow-lg border-2 border-white" />
-          <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-red-600" />
-        </div>
-    ),
-    className: "", // important pour éviter la classe leaflet par défaut
-    iconSize: [24, 24],
-    iconAnchor: [12, 20],
-  });
+  const arePointsEqual = (p1: Point, p2: Point | null): boolean => {
+    if (!p2) return false;
+    const tolerance = 0.000001;
+    return Math.abs(p1.latitude - p2.latitude) < tolerance &&
+        Math.abs(p1.longitude - p2.longitude) < tolerance;
+  }
+
+  const getPointIcon = (point: Point) => {
+    return L.divIcon({
+      html: renderToString(
+          <div className="relative flex items-center justify-center">
+            <span className={`h-6 w-6 rounded-full  shadow-lg border-2 border-white ${arePointsEqual(point, selectedPoint) ? 'bg-green-900' : 'bg-red-600'}`} />
+            <span className={`absolute -bottom-1 h-2 w-2 rotate-45  ${arePointsEqual(point, selectedPoint) ? 'bg-green-900' : 'bg-red-600'}`} />
+          </div>
+      ),
+      className: "",
+      iconSize: [24, 24],
+      iconAnchor: [12, 20],
+    });
+  }
 
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
@@ -209,8 +221,8 @@ export default function Map({
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
       {
-        pointList.length > 0 && pointList.map((point) => (
-            <Marker position={[point.latitude, point.longitude]} icon={fancyDivIcon}/>
+        pointList.length > 0 && pointList.map((point, index) => (
+            <Marker key={index} position={[point.latitude, point.longitude]} icon={getPointIcon(point)} eventHandlers={{ click: () => { setSelectedPoint(point); }}}/>
         ))
       }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }

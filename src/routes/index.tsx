@@ -10,6 +10,7 @@ import type { LatLngTuple } from 'leaflet';
 import type {Course, Geometry, Area, Point} from '@/types/geometry';
 import { FileDown } from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
+import PointList from "@/components/PointList.tsx";
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -23,6 +24,7 @@ function App() {
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
   const [pointList, setPointList] = useState<Point[]>([]);
+  const [selectedPoint, setSelectedPoint] = useState<Point | null>(null);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
@@ -72,7 +74,6 @@ function App() {
           <div className="flex w-1/4 flex-col gap-2 p-4">
             <SearchBar setNewPosition={setNewPosition} />
             <Separator />
-            {/* ------------------Buttons Export---------------------------------------- */}
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
             <Separator className="bg-red-300 " />
@@ -92,15 +93,18 @@ function App() {
               </Button>
             </div>
 
-            {/* --------------------Draw Mode Select-------------------------------------- */}
+            {/* ------------------Buttons Export---------------------------------------- */}
             <Separator className="bg-red-300" />
             <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
+
+            {/* ------------------Interest-Point List---------------------------------------- */}
+            <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
           </div>
 
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry} pointList={pointList} setPointList={setPointList}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry} pointList={pointList} setPointList={setPointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
             {" "}
           </div>
         </div>
