@@ -10,8 +10,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import {createFileRoute, useRouter} from "@tanstack/react-router";
+import React, { useState } from "react";
+import {authClient} from "@/lib/auth-client.ts";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,
@@ -24,8 +25,30 @@ function RouteComponent() {
   - Redirect 
   - Test*/
 
-  const [isLoading, setisLoading] = useState(false);
-  const handleLogin = () => {};
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    const { error } = await authClient.signIn.email({
+      email,
+      password,
+    });
+
+    if (error) {
+      console.error("Login error:", error.message);
+      setIsLoading(false);
+      return;
+    }
+
+    router.navigate({ to: "/projectsList" });
+  };
+
   const handleSignup = () => {};
 
   return (
@@ -47,27 +70,39 @@ function RouteComponent() {
             </CardHeader>
 
             <form onSubmit={handleLogin}>
-              <div className="space-y-4">
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email-login">Email</Label>
-                    <Input id="email-login" type="email" required />
-                  </div>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email-login">Email</Label>
+                  <Input
+                      id="email-login"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="password-login">Mot de passe</Label>
-                    <Input id="password-login" type="password" required />
-                  </div>
-                </CardContent>
+                <div className="space-y-2">
+                  <Label htmlFor="password-login">Mot de passe</Label>
+                  <Input
+                      id="password-login"
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              </CardContent>
 
-                <CardFooter>
-                  <Link to="/projectsList">
-                    <Button className="w-full" disabled={isLoading}>
-                      {isLoading ? "Connexion..." : "Se connecter"}
-                    </Button>
-                  </Link>
-                </CardFooter>
-              </div>
+              <CardFooter>
+                <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isLoading}
+                >
+                  {isLoading ? "Connexion..." : "Se connecter"}
+                </Button>
+              </CardFooter>
             </form>
           </Card>
         </TabsContent>

@@ -60,7 +60,7 @@ function RouteComponent() {
   // ----------------------------------------------
 
   const createProject = useMutation({
-    mutationFn: (data: { name: string }) =>
+    mutationFn: (data: { name: string, teamIds: string[] }) =>
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
@@ -103,7 +103,7 @@ function RouteComponent() {
     setSelectedProject(null);
   };
 
-  const handleFormSubmit = (data: { name: string }) => {
+  const handleFormSubmit = (data: { name: string, teamIds: string[] }) => {
     if (mode === "create") {
       createProject.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "edit" && selectedProject) {
