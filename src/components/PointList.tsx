@@ -1,11 +1,11 @@
 import {Card, CardContent, CardTitle} from "@/components/ui/card.tsx";
-import type {Point} from "@/types/geometry.ts";
 import {Button} from "@/components/ui/button.tsx";
+import type {InterestPoint} from "@/api/openapi-generator";
 
 interface PointListProps {
-    pointList: Point[];
-    selectedPoint: Point | null;
-    setSelectedPoint: (point: Point) => void;
+    pointList: InterestPoint[];
+    selectedPoint: InterestPoint | null;
+    setSelectedPoint: (point: InterestPoint) => void;
 }
 
 export default function PointList({ pointList, selectedPoint, setSelectedPoint } : PointListProps) {

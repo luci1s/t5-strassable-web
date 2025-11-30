@@ -7,10 +7,13 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import Map from "@/components/map/Map";
 import { useState } from 'react';
 import type { LatLngTuple } from 'leaflet';
-import type {Course, Geometry, Area, Point} from '@/types/geometry';
+import type {Course, Geometry, Area} from '@/types/geometry';
 import { FileDown } from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
 import PointList from "@/components/PointList.tsx";
+import {useQuery} from "@tanstack/react-query";
+import {api} from "@/lib/api.ts";
+import type {InterestPoint} from "@/api/openapi-generator";
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -23,14 +26,20 @@ function App() {
   const [savedArea, setSavedArea] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
-  const [pointList, setPointList] = useState<Point[]>([]);
-  const [selectedPoint, setSelectedPoint] = useState<Point | null>(null);
+  // const [pointList, setPointList] = useState<[]>([]);
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
+
+  const { data: pointListData } = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => api.interestPoint.interestPointControllerFindAllV1('d78dlua9attszpkdk0up3v9p')
+  });
+  const pointList: InterestPoint[] = pointListData?.data ?? [];
 
   const deleteGeometry = () => {
     if (selectedMode == 'parcours') {
@@ -104,7 +113,7 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry} pointList={pointList} setPointList={setPointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}  selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
             {" "}
           </div>
         </div>

@@ -3,7 +3,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type {Course, Area, Geometry, Point} from "@/types/geometry";
+import type {Course, Area, Geometry} from "@/types/geometry";
 import MapClickEvent from "./MapclickEvent";
 import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
@@ -11,6 +11,7 @@ import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
+import type {InterestPoint} from "@/api/openapi-generator";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -20,8 +21,7 @@ interface MapProps {
   setCourse: (course: Course) => void;
   area: Area;
   setArea: (area: Area) => void;
-  pointList: Point[];
-  setPointList: (point: Point[]) => void;
+  pointList: InterestPoint[];
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
   redoStack: Geometry[];
@@ -29,8 +29,8 @@ interface MapProps {
   handleCancel: () => void;
   handleValidate: () => void;
   deleteGeometry: () => void;
-  selectedPoint: Point | null;
-  setSelectedPoint: (point: Point) => void;
+  selectedPoint: InterestPoint | null;
+  setSelectedPoint: (point: InterestPoint) => void;
 }
 
 export default function Map({
@@ -38,7 +38,7 @@ export default function Map({
   isDrawing, selectedMode,
   course, setCourse,
   area, setArea,
-  pointList, setPointList,
+  pointList,
   selectedPoint, setSelectedPoint,
   undoStack, setUndoStack,
   redoStack, setRedoStack,
@@ -80,14 +80,15 @@ export default function Map({
     });
   }
 
-  const arePointsEqual = (p1: Point, p2: Point | null): boolean => {
+  const arePointsEqual = (p1: InterestPoint, p2: InterestPoint | null): boolean => {
     if (!p2) return false;
     const tolerance = 0.000001;
     return Math.abs(p1.latitude - p2.latitude) < tolerance &&
         Math.abs(p1.longitude - p2.longitude) < tolerance;
   }
 
-  const getPointIcon = (point: Point) => {
+  const getPointIcon = (point: InterestPoint) => {
+    // console.log(point);
     return L.divIcon({
       html: renderToString(
           <div className="relative flex items-center justify-center">
@@ -131,13 +132,7 @@ export default function Map({
   }
 
   function addInterestPoint(position: LatLngTuple) {
-    const newPoint: Point = {
-      title: 'point',
-      block_type: 'type',
-      latitude: position[0],
-      longitude: position[1]
-    }
-    setPointList([...pointList, newPoint]);
+    console.log(position);
   }
 
   const handleUndo = () => {
@@ -221,8 +216,8 @@ export default function Map({
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
       {
-        pointList.length > 0 && pointList.map((point, index) => (
-            <Marker key={index} position={[point.latitude, point.longitude]} icon={getPointIcon(point)} eventHandlers={{ click: () => { setSelectedPoint(point); }}}/>
+        pointList.length > 0 && pointList.map((point) => (
+            <Marker key={point.id} position={[point.latitude, point.longitude]} icon={getPointIcon(point)} eventHandlers={{ click: () => { setSelectedPoint(point); }}}/>
         ))
       }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
