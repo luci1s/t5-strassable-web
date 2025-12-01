@@ -16,6 +16,7 @@ interface DrawingMessageProps {
     handleRedo: () => void;
     handleCancel: () => void;
     handleValidate: () => void;
+    handleFinish: () => void;
     deleteGeometry: () => void;
 }
 
@@ -28,6 +29,7 @@ export default function DrawingBar({
     handleRedo,
     handleValidate,
     handleCancel,
+    handleFinish,
     deleteGeometry
 } : DrawingMessageProps) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -54,7 +56,7 @@ export default function DrawingBar({
                 <CancelValidButtons handleCancel={handleCancel} handleValidate={handleValidate}/>
             }
             { (selectedMode == 'point') &&
-                <Button className='cursor-pointer' onClick={handleCancel}>Terminé</Button>
+                <Button className='cursor-pointer' onClick={handleFinish}>Terminé</Button>
             }
         </div>
     )

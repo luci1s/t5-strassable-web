@@ -49,8 +49,8 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
     return (
         <Card className='flex flex-col gap-2 py-4 shadow-xl border-0'>
             <CardTitle className='bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center'>Création d'un point d'intérêt</CardTitle>
-            <CardContent className='p-4'>
-                <form onSubmit={handleSubmit} className='flex flex-col gap-6'>
+            <CardContent className='px-4 py-1'>
+                <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Titre</Label>
                         <Input name='title' id="title" type="text" required className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all'/>

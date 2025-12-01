@@ -70,6 +70,11 @@ function App() {
     setIsDrawing(false);
   };
 
+  const handleFinish = () => {
+    setIsDrawing(false);
+    setNewPointPosition(null);
+  }
+
   return (
       <>
         <NavigationMenu />
@@ -82,12 +87,11 @@ function App() {
         {/* Conteneur principal qui prend tout l'espace restant */}
         <div className="flex h-[calc(100vh-160px)] w-full flex-row">
           {/* Colonne gauche (1/4) */}
-          <div className="flex w-1/4 flex-col gap-2 p-4">
+          <div className="flex w-1/4 flex-col gap-2 p-4 overflow-hidden">
             <SearchBar setNewPosition={setNewPosition} />
-            <Separator />
 
             {/* ------------------Draw Mode Select---------------------------------------- */}
-            <Separator className="bg-red-300 " />
+            <Separator className="bg-black" />
             <div className='flex justify-between items-center gap-2'>
               <Select onValueChange={setSelectedMode} disabled={isDrawing}>
                 <SelectTrigger className="w-3/4">
@@ -103,16 +107,21 @@ function App() {
                 { isDrawing ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
               </Button>
             </div>
-
-            {/* ------------------Buttons Export---------------------------------------- */}
-            <Separator className="bg-red-300" />
-
             {/* ------------------Interest-Point List---------------------------------------- */}
 
-            {
-                newPointPosition ? <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition}/> :
-                    <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+            { selectedMode == 'point' &&
+                <>
+                  <Separator className="bg-black" />
+                  <div className='flex-1 min-h-0'>
+                    { newPointPosition ?
+                        <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition}/>
+                        : <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+                    }
+                  </div>
+                </>
             }
+            {/* ------------------Buttons Export---------------------------------------- */}
+            <Separator className="bg-black" />
             <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
           </div>
           {/* CARTE Colonne droite (3/4) */}
@@ -121,7 +130,8 @@ function App() {
             <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition}
                  course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
                  undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
-                 handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}
+                 handleCancel={handleCancel} handleValidate={handleValidate}  handleFinish={handleFinish}
+                 deleteGeometry={deleteGeometry}
                  selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
                  newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
             />
