@@ -18,6 +18,7 @@ docs/InterestPoint.md
 docs/InterestPointApi.md
 docs/IntersectionTeamOmitTypeClass.md
 docs/MemberApi.md
+docs/PartialTypeClass.md
 docs/PickTypeClass.md
 docs/Point.md
 docs/PointApi.md
@@ -31,6 +32,7 @@ docs/UpdatePointDto.md
 docs/UpdateProjectDto.md
 docs/UpdateTeamDto.md
 docs/User.md
+docs/UserApi.md
 docs/UserRole.md
 git_push.sh
 index.ts

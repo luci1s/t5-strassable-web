@@ -94,9 +94,11 @@ export interface IntersectionTeamOmitTypeClass {
     'updatedAt': string;
     'users': Array<User>;
 }
+export interface PartialTypeClass {
+    'id'?: string;
+}
 export interface PickTypeClass {
     'id': string;
-    'name': string;
 }
 export interface Point {
     'id': string;
@@ -160,6 +162,9 @@ export interface User {
     'displayUsername'?: string;
     'createdAt': string;
     'updatedAt': string;
+    'banned'?: boolean;
+    'banReason'?: string;
+    'banExpires'?: string;
 }
 
 
@@ -2400,6 +2405,96 @@ export class TeamApi extends BaseAPI {
      */
     public teamControllerUpdateV1(id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig) {
         return TeamApiFp(this.configuration).teamControllerUpdateV1(id, updateTeamDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * UserApi - axios parameter creator
+ */
+export const UserApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userControllerFindOneAdminV1: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/v1/users/admin`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * UserApi - functional programming interface
+ */
+export const UserApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = UserApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async userControllerFindOneAdminV1(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PartialTypeClass>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindOneAdminV1(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['UserApi.userControllerFindOneAdminV1']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * UserApi - factory interface
+ */
+export const UserApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = UserApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userControllerFindOneAdminV1(options?: RawAxiosRequestConfig): AxiosPromise<PartialTypeClass> {
+            return localVarFp.userControllerFindOneAdminV1(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * UserApi - object-oriented interface
+ */
+export class UserApi extends BaseAPI {
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public userControllerFindOneAdminV1(options?: RawAxiosRequestConfig) {
+        return UserApiFp(this.configuration).userControllerFindOneAdminV1(options).then((request) => request(this.axios, this.basePath));
     }
 }
 

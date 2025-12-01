@@ -6,7 +6,6 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
-**name** | **string** |  | [default to undefined]
 
 ## Example
 
@@ -15,7 +14,6 @@ import { PickTypeClass } from './api';
 
 const instance: PickTypeClass = {
     id,
-    name,
 };
 ```
 

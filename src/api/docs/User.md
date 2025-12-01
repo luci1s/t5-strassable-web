@@ -15,6 +15,9 @@ Name | Type | Description | Notes
 **displayUsername** | **string** |  | [optional] [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
+**banned** | **boolean** |  | [optional] [default to undefined]
+**banReason** | **string** |  | [optional] [default to undefined]
+**banExpires** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -32,6 +35,9 @@ const instance: User = {
     displayUsername,
     createdAt,
     updatedAt,
+    banned,
+    banReason,
+    banExpires,
 };
 ```
 

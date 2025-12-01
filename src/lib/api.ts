@@ -5,7 +5,7 @@ import {
   GeometryApi,
   InterestPointApi,
   PointApi,
-  MemberApi,
+  MemberApi, UserApi, TeamApi,
 } from "@/api";
 import axios from "axios";
 
@@ -33,6 +33,8 @@ const geometryApi = new GeometryApi(configuration, undefined, axiosInstance);
 const interestPointApi = new InterestPointApi(configuration, undefined, axiosInstance);
 const pointApi = new PointApi(configuration, undefined, axiosInstance);
 const memberApi = new MemberApi(configuration, undefined, axiosInstance);
+const userApi = new UserApi(configuration, undefined, axiosInstance);
+const teamApi = new TeamApi(configuration, undefined, axiosInstance);
 
 /**
  * 4. Export a container if you want simple grouping
@@ -43,4 +45,6 @@ export const api = {
   interestPoint: interestPointApi,
   point: pointApi,
   member: memberApi,
+  user: userApi,
+  team: teamApi,
 };
