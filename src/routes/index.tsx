@@ -26,7 +26,13 @@ function App() {
   const [savedArea, setSavedArea] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
-  // const [pointList, setPointList] = useState<[]>([]);
+
+  const { data: pointListData } = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => api.interestPoint.interestPointControllerFindAllV1('d78dlua9attszpkdk0up3v9p')
+  });
+  const pointList: InterestPoint[] = pointListData?.data ?? [];
+
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
@@ -34,12 +40,6 @@ function App() {
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
-
-  const { data: pointListData } = useQuery({
-    queryKey: ['projects'],
-    queryFn: () => api.interestPoint.interestPointControllerFindAllV1('d78dlua9attszpkdk0up3v9p')
-  });
-  const pointList: InterestPoint[] = pointListData?.data ?? [];
 
   const deleteGeometry = () => {
     if (selectedMode == 'parcours') {
@@ -113,7 +113,11 @@ function App() {
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
-            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition} course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList} undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}  selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+            <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition}
+                 course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
+                 undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
+                 handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}
+                 selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
             {" "}
           </div>
         </div>

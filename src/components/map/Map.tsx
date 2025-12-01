@@ -1,4 +1,4 @@
-import {MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer} from "react-leaflet";
+import {MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer, Popup} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
@@ -11,7 +11,9 @@ import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
-import type {InterestPoint} from "@/api/openapi-generator";
+import type {CreateInterestPointDto, InterestPoint} from "@/api/openapi-generator";
+import {useMutation} from "@tanstack/react-query";
+import {api} from "@/lib/api.ts";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -47,6 +49,13 @@ export default function Map({
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+
+  const createPointMutation = useMutation({
+    mutationFn: (pointDto: CreateInterestPointDto) => {
+      return api.interestPoint.interestPointControllerCreateV1('d78dlua9attszpkdk0up3v9p', pointDto);
+    }
+  })
 
   useEffect(() => {
     if (newPosition) {
@@ -102,6 +111,24 @@ export default function Map({
     });
   }
 
+  const getNewPointIcon = () => {
+    return L.divIcon({
+      html: renderToString(
+          <div className="relative flex items-center justify-center animate-pulse">
+            <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
+            <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+          <span className="h-2 w-2 rounded-full bg-white" />
+        </span>
+            <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+          </div>
+      ),
+      className: "",
+      iconSize: [32, 32],
+      iconAnchor: [16, 24],
+    });
+  };
+
+
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
       if (selectedMode == 'parcours') {
@@ -132,7 +159,14 @@ export default function Map({
   }
 
   function addInterestPoint(position: LatLngTuple) {
-    console.log(position);
+    if (isPositionInDrawBounds(position)) {
+      setNewPointPosition(position);
+    } else {
+      setWarning("Hors zone");
+      setTimeout(() => {
+        setWarning(null);
+      }, 2000);
+    }
   }
 
   const handleUndo = () => {
@@ -215,6 +249,15 @@ export default function Map({
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
+      {
+        newPointPosition &&
+          <Marker position={newPointPosition} icon={getNewPointIcon()}>
+            <Popup>
+              test
+            </Popup>
+          </Marker>
+      }
+
       {
         pointList.length > 0 && pointList.map((point) => (
             <Marker key={point.id} position={[point.latitude, point.longitude]} icon={getPointIcon(point)} eventHandlers={{ click: () => { setSelectedPoint(point); }}}/>
