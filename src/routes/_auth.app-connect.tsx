@@ -97,6 +97,6 @@ function AppConnectPage() {
   );
 }
 
-export const Route = createFileRoute("/app-connect")({
+export const Route = createFileRoute("/_auth/app-connect")({
   component: AppConnectPage,
 });

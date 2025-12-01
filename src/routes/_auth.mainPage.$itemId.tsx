@@ -81,7 +81,7 @@ function DetailPanel({ itemId }: { itemId: string }) {
   );
 }
 
-export const Route = createFileRoute("/mainPage/$itemId")({
+export const Route = createFileRoute("/_auth/mainPage/$itemId")({
   component: () => {
     const { itemId } = Route.useParams();
     return <DetailPanel itemId={itemId} />;

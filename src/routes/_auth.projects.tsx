@@ -1,46 +1,28 @@
-import { ListViewer } from "@/components/ListViewer";
-import { Button } from "@/components/ui/button";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+// src/routes/projects.tsx
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import NavigationMenu from "@/components/navigation-menu";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Project } from "@/types/project";
+
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ProjectList } from "@/components/projects/ProjectList";
+import { ProjectForm } from "@/components/projects/ProjectForm";
+
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ProjectForm } from "@/components/projects/ProjectForm";
 
-export const Route = createFileRoute("/projectsList")({
-  component: RouteComponent,
+import type { Project } from "@/types/project";
+
+export const Route = createFileRoute("/_auth/projects")({
+  component: ProjectsPage,
 });
 
-/* type Project = { id: number; name: string };
-
-const projects: Project[] = [
-  {
-    id: 1,
-    name: "VeryLongLastnameThatShousssssssssssssssssssssssssssssssssssssssssssssssssssscllpzcpalzcpalzpclazpclapclapzclapzclpaclpaclpazlcpalzcpalcpalzcpazlcpalcplazcplapclazpclapclazpclapczlapckzogjejfaeojggoeagkgangacoeczenazcoevjnaecvnezvaoezcaefkaefkjaajime,ce,naciecneafoc,;e ,dldTruncate",
-  },
-  { id: 2, name: "Shiltigheim" },
-]; */
-
-type Person = {
-  id: number;
-  firstname: string;
-  lastname: string;
-  team?: string;
-};
-
-const people: Person[] = [
-  { id: 1, firstname: "Anna", lastname: "Smith", team: "Team A" },
-  { id: 2, firstname: "Bob", lastname: "Johnson", team: "Team B" },
-];
-
-// Page qui affiche les Lists pour le mode PROJETS
-function RouteComponent() {
+function ProjectsPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate({ from: "/projects" });
 
@@ -60,7 +42,7 @@ function RouteComponent() {
   // ----------------------------------------------
 
   const createProject = useMutation({
-    mutationFn: (data: { name: string, teamIds: string[] }) =>
+    mutationFn: (data: { name: string }) =>
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
@@ -84,7 +66,6 @@ function RouteComponent() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const openCreateForm = () => {
-    console.log("Add Project");
     setSelectedProject(null);
     setMode("create");
   };
@@ -103,7 +84,7 @@ function RouteComponent() {
     setSelectedProject(null);
   };
 
-  const handleFormSubmit = (data: { name: string, teamIds: string[] }) => {
+  const handleFormSubmit = (data: { name: string }) => {
     if (mode === "create") {
       createProject.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "edit" && selectedProject) {
@@ -115,23 +96,39 @@ function RouteComponent() {
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full p-4  h-screen">
-      <h1 className="text-2xl font-bold">Projets</h1>
+    <>
+      <NavigationMenu />
 
-      <Link to="/peopleList">
-        <Button> Gérer le personnel</Button>
-      </Link>
-      <ListViewer
-        items={people}
-        getId={(p) => p.id}
-        getLabel={(p) => `${p.firstname} ${p.lastname}`}
-        getAvatarLetters={(p) => p.firstname[0] + p.lastname[0]}
-        filters={["All", "Team A", "Team B"]}
-        title="Projets"
-        onAdd={openCreateForm}
-        onEdit={(p) => console.log("Edit", p)}
-        onDelete={(p) => console.log("Delete", p)}
-      />
+      <div className="flex w-full p-4 gap-4">
+        {/* ------- LISTE ------- */}
+        <div className="w-1/2 border rounded-md p-4">
+          <header className="flex items-center justify-between mb-4">
+            <h1 className="text-xl font-semibold">Gestion des projets</h1>
+            <Button onClick={openCreateForm}>Ajouter</Button>
+          </header>
+
+          {isLoading ? (
+            <p>Chargement…</p>
+          ) : (
+            <ProjectList
+              projects={projects}
+              onEdit={openEditForm}
+              onDelete={handleDelete}
+              onSelect={(p) =>
+                navigate({
+                  to: "/projects/$projectId",
+                  params: { projectId: p.id },
+                })
+              }
+            />
+          )}
+        </div>
+
+        {/* ------- DÉTAIL ------- */}
+        <div className="w-1/2 border rounded-md p-4 min-h-[300px]">
+          <Outlet />
+        </div>
+      </div>
 
       {/* ------- MODALE ------- */}
       <Dialog
@@ -153,6 +150,6 @@ function RouteComponent() {
           />
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

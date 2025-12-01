@@ -100,6 +100,6 @@ function SecondPage() {
   );
 }
 
-export const Route = createFileRoute("/second")({
+export const Route = createFileRoute("/_auth/second")({
   component: SecondPage,
 });

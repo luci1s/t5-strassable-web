@@ -17,7 +17,7 @@ import type { Course, Geometry, Area } from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 
-export const Route = createFileRoute("/mainPage")({
+export const Route = createFileRoute("/_auth/mainPage")({
   component: App,
 });
 
