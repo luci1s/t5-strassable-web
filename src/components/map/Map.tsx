@@ -1,4 +1,4 @@
-import {MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer, Popup} from "react-leaflet";
+import {MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useEffect, useState} from "react";
@@ -11,9 +11,7 @@ import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
-import type {CreateInterestPointDto, InterestPoint} from "@/api/openapi-generator";
-import {useMutation} from "@tanstack/react-query";
-import {api} from "@/lib/api.ts";
+import type {InterestPoint} from "@/api/openapi-generator";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -33,6 +31,8 @@ interface MapProps {
   deleteGeometry: () => void;
   selectedPoint: InterestPoint | null;
   setSelectedPoint: (point: InterestPoint) => void;
+  newPointPosition: LatLngTuple | null;
+  setNewPointPosition: (point: LatLngTuple) => void;
 }
 
 export default function Map({
@@ -45,17 +45,11 @@ export default function Map({
   undoStack, setUndoStack,
   redoStack, setRedoStack,
   handleCancel, handleValidate,
-  deleteGeometry
+  deleteGeometry,
+  newPointPosition, setNewPointPosition
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
-
-  const createPointMutation = useMutation({
-    mutationFn: (pointDto: CreateInterestPointDto) => {
-      return api.interestPoint.interestPointControllerCreateV1('d78dlua9attszpkdk0up3v9p', pointDto);
-    }
-  })
 
   useEffect(() => {
     if (newPosition) {
@@ -249,14 +243,8 @@ export default function Map({
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
-      {
-        newPointPosition &&
-          <Marker position={newPointPosition} icon={getNewPointIcon()}>
-            <Popup>
-              test
-            </Popup>
-          </Marker>
-      }
+
+      { newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()}/> }
 
       {
         pointList.length > 0 && pointList.map((point) => (

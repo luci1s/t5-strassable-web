@@ -14,6 +14,7 @@ import PointList from "@/components/PointList.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import type {InterestPoint} from "@/api/openapi-generator";
+import PointCreationForm from "@/components/map/PointCreationForm.tsx";
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -40,6 +41,7 @@ function App() {
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
 
   const deleteGeometry = () => {
     if (selectedMode == 'parcours') {
@@ -104,12 +106,15 @@ function App() {
 
             {/* ------------------Buttons Export---------------------------------------- */}
             <Separator className="bg-red-300" />
-            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
 
             {/* ------------------Interest-Point List---------------------------------------- */}
-            <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
-          </div>
 
+            {
+                newPointPosition ? <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition}/> :
+                    <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+            }
+            <Button className="bg-blue-600 hover:bg-blue-500 cursor-pointer" onClick={triggerScreenshot}> <FileDown /> Exporter en PDF </Button>
+          </div>
           {/* CARTE Colonne droite (3/4) */}
           <div className="flex w-3/4 items-center justify-center p-4">
             {/* Carré responsive qui reste un vrai carré */}
@@ -117,7 +122,9 @@ function App() {
                  course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
                  undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
                  handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}
-                 selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+                 selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
+                 newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
+            />
             {" "}
           </div>
         </div>
