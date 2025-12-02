@@ -16,7 +16,7 @@ interface PointUpdateFormProps {
 
 export default function PointUpdateForm({ editedPoint, setEditedPoint } : PointUpdateFormProps) {
     const queryClient = useQueryClient();
-    const [blockType, setBlockType] = useState<string>('');
+    const [blockType, setBlockType] = useState<string>(editedPoint.blockType);
     const formRef = useRef<HTMLFormElement>(null);
 
     const createPointMutation = useMutation({
@@ -54,7 +54,7 @@ export default function PointUpdateForm({ editedPoint, setEditedPoint } : PointU
                     </div>
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Type d'équipement</Label>
-                        <Select defaultValue={editedPoint.blockType} value={blockType} onValueChange={setBlockType}>
+                        <Select value={blockType} onValueChange={setBlockType}>
                             <SelectTrigger className="w-full border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
                                 <SelectValue placeholder="Sélectionner un type"/>
                             </SelectTrigger>
