@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = authClient.useSession();
 
     if (session?.isPending) {
-        return <div>Loading...</div>;
+        return;
     }
 
     const isAuthenticated = !!session?.data?.session;
