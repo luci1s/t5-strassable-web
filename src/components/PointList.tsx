@@ -5,15 +5,16 @@ import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import { useState } from "react";
 import {Collapsible} from "@/components/ui/collapsible.tsx";
 import {CollapsibleContent, CollapsibleTrigger} from "@radix-ui/react-collapsible";
-import {ChevronDown, ChevronUp} from "lucide-react";
+import {ChevronDown, ChevronUp, Pencil} from "lucide-react";
 
 interface PointListProps {
     pointList: InterestPoint[];
     selectedPoint: InterestPoint | null;
     setSelectedPoint: (point: InterestPoint) => void;
+    setEditedPoint: (point: InterestPoint | null) => void;
 }
 
-export default function PointList({ pointList, selectedPoint, setSelectedPoint } : PointListProps) {
+export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint } : PointListProps) {
     const [openId, setOpenId] = useState<string | null>(null);
 
     return (
@@ -61,6 +62,7 @@ export default function PointList({ pointList, selectedPoint, setSelectedPoint }
                                                         <p className='text-xs text-gray-500 font-semibold uppercase'>Créé le</p>
                                                         <p className='text-sm text-gray-800'>{new Date(point.createdAt).toLocaleDateString('fr-FR')}</p>
                                                     </div>
+                                                    <Button className='cursor-pointer' onClick={() => { setEditedPoint(point); }}> <Pencil/> Edit </Button>
                                                 </div>
                                             </CollapsibleContent>
                                         )}

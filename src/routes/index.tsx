@@ -14,7 +14,8 @@ import PointList from "@/components/PointList.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import type {InterestPoint} from "@/api/openapi-generator";
-import PointCreationForm from "@/components/map/PointCreationForm.tsx";
+import PointCreationForm from "@/components/PointCreationForm.tsx";
+import PointUpdateForm from "@/components/PointUpdateForm.tsx";
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -35,13 +36,14 @@ function App() {
   const pointList: InterestPoint[] = pointListData?.data ?? [];
 
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [editedPoint, setEditedPoint] = useState<InterestPoint | null>()
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
 
   const deleteGeometry = () => {
     if (selectedMode == 'parcours') {
@@ -115,7 +117,9 @@ function App() {
                   <div className='flex-1 min-h-0'>
                     { newPointPosition ?
                         <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition}/>
-                        : <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}/>
+                        : editedPoint ?
+                            <PointUpdateForm editedPoint={editedPoint} setEditedPoint={setEditedPoint}/>
+                            : <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint} setEditedPoint={setEditedPoint}/>
                     }
                   </div>
                 </>
