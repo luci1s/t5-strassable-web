@@ -10,12 +10,12 @@ import type { LatLngTuple } from 'leaflet';
 import type {Course, Geometry, Area} from '@/types/geometry';
 import { FileDown } from "lucide-react";
 import {useMapStore} from "@/stores/mapStore.ts";
-import PointList from "@/components/PointList.tsx";
+import PointList from "@/components/interest-points/PointList.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import type {InterestPoint} from "@/api/openapi-generator";
-import PointCreationForm from "@/components/PointCreationForm.tsx";
-import PointUpdateForm from "@/components/PointUpdateForm.tsx";
+import PointCreationForm from "@/components/interest-points/PointCreationForm.tsx";
+import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 
 export const Route = createFileRoute('/')({
   component: App,
