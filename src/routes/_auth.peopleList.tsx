@@ -4,6 +4,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {useQuery} from "@tanstack/react-query";
 import {authClient} from "@/lib/auth-client.ts";
 import {api} from "@/lib/api.ts";
+import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog.tsx";
+import {useState} from "react";
+import UserCreationForm from "@/components/user/UserCreationForm.tsx";
+import type { User } from "better-auth";
+import type {Team} from "@/api";
+import TeamForm from "@/components/team/TeamForm.tsx";
 
 export const Route = createFileRoute("/_auth/peopleList")({
   component: RouteComponent,
@@ -12,6 +18,8 @@ export const Route = createFileRoute("/_auth/peopleList")({
 // Page qui affiche les Lists pour le mode PERSONNELS
 
 function RouteComponent() {
+  const [mode, setMode] = useState<"createMember" | "updateMember" | "createTeam" | "updateTeam" | null>(null);
+
   const getUsersQuery = useQuery({
     queryKey: ['getUsers'],
     queryFn: async () => await authClient.admin.listUsers({
@@ -24,6 +32,10 @@ function RouteComponent() {
       },
     }),
   });
+
+  const openForm = (newMode: "createMember" | "updateMember" | "createTeam" | "updateTeam" | null, p?: User | Team | null) => {
+    setMode(newMode);
+  };
 
   const getTeamsQuery = useQuery({
     queryKey: ['getTeams'],
@@ -51,9 +63,9 @@ function RouteComponent() {
             items={getUsersQuery.data?.data?.users || []}
             getId={(p) => p.id}
             getLabel={(p) => p.name}
-            onAdd={() => console.log("Add")}
-            onEdit={(p) => console.log("Edit", p)}
-            onDelete={(p) => console.log("Delete", p)}
+            onAdd={() => openForm("createMember")}
+            onEdit={(p) => openForm("updateMember", p)}
+            onDelete={(p) => console.log("deleteMember", p)}
           />
         </div>
 
@@ -65,12 +77,29 @@ function RouteComponent() {
             items={getTeamsQuery.data?.data || []}
             getId={(t) => t.id}
             getLabel={(t) => t.name}
-            onAdd={() => console.log("Add")}
-            onEdit={(p) => console.log("Edit", p)}
+            onAdd={() => openForm("createTeam")}
+            onEdit={(p) => openForm("updateTeam", p)}
             onDelete={(p) => console.log("Delete", p)}
           />
         </div>
       </div>
+      {/* ------- MODALE ------- */}
+      <Dialog
+          open={mode !== null}
+          onOpenChange={(v) => !v && setMode(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {mode === "createMember" && "Ajouter une personne"}
+              {mode === "createTeam" && "Ajouter une équipe"}
+            </DialogTitle>
+          </DialogHeader>
+          {mode === "createMember" && <UserCreationForm/>}
+          {mode === "createTeam" && <TeamForm/>}
+
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
