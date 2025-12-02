@@ -34,6 +34,7 @@ interface MapProps {
   setSelectedPoint: (point: InterestPoint | null) => void;
   newPointPosition: LatLngTuple | null;
   setNewPointPosition: (point: LatLngTuple) => void;
+  editedPoint: InterestPoint | null;
 }
 
 export default function Map({
@@ -47,7 +48,8 @@ export default function Map({
   redoStack, setRedoStack,
   handleCancel, handleValidate, handleFinish,
   deleteGeometry,
-  newPointPosition, setNewPointPosition
+  newPointPosition, setNewPointPosition,
+  editedPoint
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -225,7 +227,7 @@ export default function Map({
   };
 
   const handleSelectPoint = (point: InterestPoint) => {
-    if (!newPointPosition) {
+    if (!newPointPosition && !editedPoint) {
       setSelectedPoint(point);
     }
   }

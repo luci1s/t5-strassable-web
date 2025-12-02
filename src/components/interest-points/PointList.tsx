@@ -17,6 +17,11 @@ interface PointListProps {
 export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint } : PointListProps) {
     const [openId, setOpenId] = useState<string | null>(null);
 
+    const handleSelectButton = (point: InterestPoint) => {
+        setSelectedPoint(point);
+        setOpenId(null);
+    }
+
     return (
         <Card className='h-full flex flex-col gap-2 py-4 shadow-xl border-0'>
             <CardTitle className='bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center'>Liste des points d'intérêts</CardTitle>
@@ -30,7 +35,7 @@ export default function PointList({ pointList, selectedPoint, setSelectedPoint, 
                                 return (
                                     <Collapsible key={point.id} open={isOpen} onOpenChange={(open) => setOpenId(open ? point.id : null)} className={`${isSelected ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-white text-gray-700 hover:bg-blue-50'} border border-gray-300 rounded-lg overflow-hidden`}>
                                         <div className='flex items-center'>
-                                            <Button onClick={() => setSelectedPoint(point)} className={`${isSelected ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-white text-gray-700 hover:bg-blue-50'} flex-1 p-3 rounded-none border-0 transition-all font-medium text-left justify-start cursor-pointer`}>
+                                            <Button onClick={() => handleSelectButton(point) } className={`${isSelected ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-white text-gray-700 hover:bg-blue-50'} flex-1 p-3 rounded-none border-0 transition-all font-medium text-left justify-start cursor-pointer`}>
                                                 {point.title}
                                             </Button>
                                             {isSelected && (

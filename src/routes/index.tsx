@@ -37,7 +37,7 @@ function App() {
 
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
-  const [editedPoint, setEditedPoint] = useState<InterestPoint | null>()
+  const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
@@ -95,7 +95,7 @@ function App() {
             {/* ------------------Draw Mode Select---------------------------------------- */}
             <Separator className="bg-black" />
             <div className='flex justify-between items-center gap-2'>
-              <Select onValueChange={setSelectedMode} disabled={isDrawing}>
+              <Select onValueChange={setSelectedMode} disabled={isDrawing || editedPoint != null}>
                 <SelectTrigger className="w-3/4">
                   <SelectValue placeholder="Mode"/>
                 </SelectTrigger>
@@ -105,7 +105,7 @@ function App() {
                   <SelectItem value="point">Points d'intérêts</SelectItem>
                 </SelectContent>
               </Select>
-              <Button disabled={!selectedMode || isDrawing} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
+              <Button disabled={!selectedMode || isDrawing || editedPoint != null} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
                 { isDrawing ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
               </Button>
             </div>
@@ -138,6 +138,7 @@ function App() {
                  deleteGeometry={deleteGeometry}
                  selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
                  newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
+                 editedPoint={editedPoint}
             />
             {" "}
           </div>
