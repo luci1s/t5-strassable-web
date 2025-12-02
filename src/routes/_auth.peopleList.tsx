@@ -10,6 +10,7 @@ import UserCreationForm from "@/components/user/UserCreationForm.tsx";
 import type { User } from "better-auth";
 import type {Team} from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
+import UserUpdateForm from "@/components/user/UserUpdateForm.tsx";
 
 export const Route = createFileRoute("/_auth/peopleList")({
   component: RouteComponent,
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_auth/peopleList")({
 
 function RouteComponent() {
   const [mode, setMode] = useState<"createMember" | "updateMember" | "createTeam" | "updateTeam" | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
 
   const getUsersQuery = useQuery({
     queryKey: ['getUsers'],
@@ -33,9 +35,15 @@ function RouteComponent() {
     }),
   });
 
-  const openForm = (newMode: "createMember" | "updateMember" | "createTeam" | "updateTeam" | null, p?: User | Team | null) => {
+  const openForm = (newMode: "createMember" | "updateMember" | "createTeam" | "updateTeam" | null, p?: User | Team) => {
     setMode(newMode);
+    if (p && 'members' in p) {
+      setSelectedTeam(p as Team);
+    } else {
+      setSelectedTeam(null);
+    }
   };
+
 
   const getTeamsQuery = useQuery({
     queryKey: ['getTeams'],
@@ -92,12 +100,14 @@ function RouteComponent() {
           <DialogHeader>
             <DialogTitle>
               {mode === "createMember" && "Ajouter une personne"}
+              {mode === "updateMember" && "Modifier une personne"}
               {mode === "createTeam" && "Ajouter une équipe"}
+              {mode === "updateTeam" && "Modifier une équipe"}
             </DialogTitle>
           </DialogHeader>
           {mode === "createMember" && <UserCreationForm/>}
-          {mode === "createTeam" && <TeamForm/>}
-
+          {mode === "updateMember" && <UserUpdateForm/>}
+          {(mode === "createTeam" || mode === "updateTeam") && <TeamForm team={selectedTeam}/>}
         </DialogContent>
       </Dialog>
     </div>

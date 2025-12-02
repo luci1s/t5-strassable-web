@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from "./ui/select";
 import { ScrollArea } from "./ui/scroll-area";
-import { Link } from "@tanstack/react-router";
 
 type ListViewerProps<T> = {
   items: T[];
@@ -47,7 +46,6 @@ export function ListViewer<T>({
     selectedFilter === "All"
       ? items
       : items.filter(
-          // Ici tu peux adapter le filtre selon ton type T
           (item: any) => item.team === selectedFilter
         );
 
@@ -110,7 +108,6 @@ export function ListViewer<T>({
                 {/* RIGHT: Edit/Delete */}
                 <div className="flex items-center gap-2">
                   {onEdit && (
-                    <Link to="/mainPage">
                       <Button
                         size="icon"
                         variant="outline"
@@ -118,7 +115,6 @@ export function ListViewer<T>({
                       >
                         <Pencil className="size-4" />
                       </Button>
-                    </Link>
                   )}
 
                   {onDelete && (

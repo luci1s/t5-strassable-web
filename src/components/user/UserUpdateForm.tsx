@@ -35,15 +35,6 @@ export default function UserUpdateForm() {
                             required
                         />
                     </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="password-signup">Mot de passe</Label>
-                        <Input
-                            id="password-signup"
-                            type="password"
-                            required
-                        />
-                    </div>
                 </CardContent>
 
                 <CardFooter>
@@ -51,7 +42,7 @@ export default function UserUpdateForm() {
                         type="submit"
                         className="w-full"
                     >
-                        {"Créer un utilisateur"}
+                        {"Valider"}
                     </Button>
                 </CardFooter>
             </div>

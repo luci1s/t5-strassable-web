@@ -2,14 +2,26 @@ import {Input} from "@/components/ui/input.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {CardContent, CardFooter} from "@/components/ui/card.tsx";
 import {Label} from "@/components/ui/label.tsx";
-import {MemberMultiSelect} from "@/components/team/MemberMultiSelect.tsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
+import type { Team } from "@/api";
+interface TeamFormProps {
+    team?: Team | null;
+}
 
-export default function TeamForm() {
-    const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+export default function TeamForm({ team }: TeamFormProps) {
+    const [teamName, setTeamName] = useState("");
 
-    const handleSubmit = () => {
+    useEffect(() => {
+        if (team) {
+            setTeamName(team.name);
+        }
+    }, [team]);
 
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        console.log({
+            name: teamName,
+        });
     };
 
     return (
@@ -21,15 +33,9 @@ export default function TeamForm() {
                         <Input
                             id="name-signup"
                             type="text"
+                            value={teamName}
+                            onChange={(e) => setTeamName(e.target.value)}
                             required
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label>Membres</Label>
-                        <MemberMultiSelect
-                            value={selectedMembers}
-                            onChange={setSelectedMembers}
                         />
                     </div>
                 </CardContent>
@@ -39,7 +45,7 @@ export default function TeamForm() {
                         type="submit"
                         className="w-full"
                     >
-                        {"Créer une équipe"}
+                        {team ? "Valider" : "Créer une équipe"}
                     </Button>
                 </CardFooter>
             </div>

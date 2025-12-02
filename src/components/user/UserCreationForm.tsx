@@ -36,6 +36,7 @@ export default function UserCreationForm() {
                         />
                     </div>
 
+
                     <div className="space-y-2">
                         <Label htmlFor="password-signup">Mot de passe</Label>
                         <Input
