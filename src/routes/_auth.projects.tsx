@@ -18,7 +18,7 @@ import {
 
 import type { Project } from "@/types/project";
 
-export const Route = createFileRoute("/projects")({
+export const Route = createFileRoute("/_auth/projects")({
   component: ProjectsPage,
 });
 

@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**memberControllerCreateV1**](#membercontrollercreatev1) | **POST** /v1/projects/{projectId}/members | |
-|[**memberControllerDeleteV1**](#membercontrollerdeletev1) | **DELETE** /v1/projects/{projectId}/members/{id} | |
+|[**memberControllerCreateV1**](#membercontrollercreatev1) | **POST** /v1/teams/{teamId}/members | |
+|[**memberControllerDeleteV1**](#membercontrollerdeletev1) | **DELETE** /v1/teams/{teamId}/members/{id} | |
 
 # **memberControllerCreateV1**
 > PickTypeClass memberControllerCreateV1(createMemberDto)
@@ -23,11 +23,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new MemberApi(configuration);
 
-let projectId: string; // (default to undefined)
+let teamId: string; // (default to undefined)
 let createMemberDto: CreateMemberDto; //
 
 const { status, data } = await apiInstance.memberControllerCreateV1(
-    projectId,
+    teamId,
     createMemberDto
 );
 ```
@@ -37,7 +37,7 @@ const { status, data } = await apiInstance.memberControllerCreateV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **createMemberDto** | **CreateMemberDto**|  | |
-| **projectId** | [**string**] |  | defaults to undefined|
+| **teamId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
@@ -76,11 +76,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new MemberApi(configuration);
 
-let projectId: string; // (default to undefined)
+let teamId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
 const { status, data } = await apiInstance.memberControllerDeleteV1(
-    projectId,
+    teamId,
     id
 );
 ```
@@ -89,7 +89,7 @@ const { status, data } = await apiInstance.memberControllerDeleteV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **projectId** | [**string**] |  | defaults to undefined|
+| **teamId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 

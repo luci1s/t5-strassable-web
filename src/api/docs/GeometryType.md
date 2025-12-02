@@ -3,7 +3,7 @@
 
 ## Enum
 
-* `Zone` (value: `'ZONE'`)
+* `Area` (value: `'AREA'`)
 
 * `Route` (value: `'ROUTE'`)
 

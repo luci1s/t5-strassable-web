@@ -16,7 +16,7 @@ type ProjectFormProps = {
   mode: "create" | "edit";
   initialName?: string;
   onCancel: () => void;
-  onSubmit: (data: { name: string }) => void;
+  onSubmit: (data: { name: string, teamIds: string[] }) => void;
 };
 
 const team = [
@@ -43,10 +43,11 @@ export function ProjectForm({
   onSubmit,
 }: ProjectFormProps) {
   const [name, setName] = useState(initialName);
+  const [teamIds, setTeamIds] = useState<string[]>([]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    onSubmit({ name });
+    onSubmit({ name, teamIds });
   };
 
   return (

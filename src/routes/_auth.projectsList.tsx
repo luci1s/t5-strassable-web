@@ -13,31 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 
-export const Route = createFileRoute("/projectsList")({
+export const Route = createFileRoute("/_auth/projectsList")({
   component: RouteComponent,
 });
-
-/* type Project = { id: number; name: string };
-
-const projects: Project[] = [
-  {
-    id: 1,
-    name: "VeryLongLastnameThatShousssssssssssssssssssssssssssssssssssssssssssssssssssscllpzcpalzcpalzpclazpclapclapzclapzclpaclpaclpazlcpalzcpalcpalzcpazlcpalcplazcplapclazpclapclazpclapczlapckzogjejfaeojggoeagkgangacoeczenazcoevjnaecvnezvaoezcaefkaefkjaajime,ce,naciecneafoc,;e ,dldTruncate",
-  },
-  { id: 2, name: "Shiltigheim" },
-]; */
-
-type Person = {
-  id: number;
-  firstname: string;
-  lastname: string;
-  team?: string;
-};
-
-const people: Person[] = [
-  { id: 1, firstname: "Anna", lastname: "Smith", team: "Team A" },
-  { id: 2, firstname: "Bob", lastname: "Johnson", team: "Team B" },
-];
 
 // Page qui affiche les Lists pour le mode PROJETS
 function RouteComponent() {
@@ -47,8 +25,8 @@ function RouteComponent() {
   // ----------------------------------------------
   // LOAD PROJECTS
   // ----------------------------------------------
-  const { data: projects = [], isLoading } = useQuery({
-    queryKey: ["projects"],
+  const getProjectsQuery = useQuery({
+    queryKey: ["getProjects"],
     queryFn: async () => {
       const res = await api.project.projectControllerFindAllV1();
       return res.data;
@@ -60,7 +38,7 @@ function RouteComponent() {
   // ----------------------------------------------
 
   const createProject = useMutation({
-    mutationFn: (data: { name: string }) =>
+    mutationFn: (data: { name: string, teamIds: string[] }) =>
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
@@ -103,7 +81,7 @@ function RouteComponent() {
     setSelectedProject(null);
   };
 
-  const handleFormSubmit = (data: { name: string }) => {
+  const handleFormSubmit = (data: { name: string, teamIds: string[] }) => {
     if (mode === "create") {
       createProject.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "edit" && selectedProject) {
@@ -114,6 +92,10 @@ function RouteComponent() {
     }
   };
 
+  if (getProjectsQuery.isLoading) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <div className="flex flex-col gap-4 w-full p-4  h-screen">
       <h1 className="text-2xl font-bold">Projets</h1>
@@ -122,10 +104,9 @@ function RouteComponent() {
         <Button> Gérer le personnel</Button>
       </Link>
       <ListViewer
-        items={people}
+        items={getProjectsQuery.data || []}
         getId={(p) => p.id}
-        getLabel={(p) => `${p.firstname} ${p.lastname}`}
-        getAvatarLetters={(p) => p.firstname[0] + p.lastname[0]}
+        getLabel={(p) => p.name}
         filters={["All", "Team A", "Team B"]}
         title="Projets"
         onAdd={openCreateForm}
