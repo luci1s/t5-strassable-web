@@ -1,5 +1,4 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import NavigationMenu from "@/components/navigation-menu";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -69,8 +68,6 @@ function App() {
 
   return (
     <>
-      <NavigationMenu />
-
       {/* Titre centré */}
       <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
         Dessinez votre parcours
