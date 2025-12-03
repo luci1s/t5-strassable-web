@@ -9,8 +9,9 @@ import MapFlyTo from "./MapFlyTo";
 import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
-import MapScreenshotButton from "@/components/map/MapScreenshotButton.tsx";
-import DrawingBar from "@/components/map/DrawingBar.tsx";
+import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
+import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
+import type {InterestPoint} from "@/api/openapi-generator";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
@@ -20,13 +21,20 @@ interface MapProps {
   setCourse: (course: Course) => void;
   area: Area;
   setArea: (area: Area) => void;
+  pointList: InterestPoint[];
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
   redoStack: Geometry[];
   setRedoStack: (redoStack: Geometry[]) => void;
   handleCancel: () => void;
   handleValidate: () => void;
+  handleFinish: () => void;
   deleteGeometry: () => void;
+  selectedPoint: InterestPoint | null;
+  setSelectedPoint: (point: InterestPoint | null) => void;
+  newPointPosition: LatLngTuple | null;
+  setNewPointPosition: (point: LatLngTuple) => void;
+  editedPoint: InterestPoint | null;
 }
 
 export default function Map({
@@ -34,10 +42,14 @@ export default function Map({
   isDrawing, selectedMode,
   course, setCourse,
   area, setArea,
+  pointList,
+  selectedPoint, setSelectedPoint,
   undoStack, setUndoStack,
   redoStack, setRedoStack,
-  handleCancel, handleValidate,
-  deleteGeometry
+  handleCancel, handleValidate, handleFinish,
+  deleteGeometry,
+  newPointPosition, setNewPointPosition,
+  editedPoint
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -74,6 +86,46 @@ export default function Map({
     });
   }
 
+  const arePointsEqual = (p1: InterestPoint, p2: InterestPoint | null): boolean => {
+    if (!p2) return false;
+    const tolerance = 0.000001;
+    return Math.abs(p1.latitude - p2.latitude) < tolerance &&
+        Math.abs(p1.longitude - p2.longitude) < tolerance;
+  }
+
+  const getPointIcon = (point: InterestPoint) => {
+    // console.log(point);
+    return L.divIcon({
+      html: renderToString(
+          <div className="relative flex items-center justify-center">
+            <span className={`h-6 w-6 rounded-full  shadow-lg border-2 border-white ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
+            <span className={`absolute -bottom-1 h-2 w-2 rotate-45  ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
+          </div>
+      ),
+      className: "",
+      iconSize: [24, 24],
+      iconAnchor: [12, 20],
+    });
+  }
+
+  const getNewPointIcon = () => {
+    return L.divIcon({
+      html: renderToString(
+          <div className="relative flex items-center justify-center animate-pulse">
+            <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
+            <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+          <span className="h-2 w-2 rounded-full bg-white" />
+        </span>
+            <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+          </div>
+      ),
+      className: "",
+      iconSize: [32, 32],
+      iconAnchor: [16, 24],
+    });
+  };
+
+
   const handleMapClick = (position: LatLngTuple) => {
     if (isDrawing) {
       if (selectedMode == 'parcours') {
@@ -81,6 +133,9 @@ export default function Map({
       }
       if (selectedMode == 'zone') {
         addPointToGeometry(area, setArea, position);
+      }
+      if (selectedMode == 'point') {
+        addInterestPoint(position);
       }
     } else {
       setMarkerPosition(position);
@@ -92,6 +147,18 @@ export default function Map({
       setUndoStack([...undoStack, geometry]);
       setRedoStack([]);
       setGeometry([...geometry, position]);
+    } else {
+      setWarning("Hors zone");
+      setTimeout(() => {
+        setWarning(null);
+      }, 2000);
+    }
+  }
+
+  function addInterestPoint(position: LatLngTuple) {
+    if (isPositionInDrawBounds(position)) {
+      setSelectedPoint(null);
+      setNewPointPosition(position);
     } else {
       setWarning("Hors zone");
       setTimeout(() => {
@@ -159,6 +226,12 @@ export default function Map({
     ];
   };
 
+  const handleSelectPoint = (point: InterestPoint) => {
+    if (!newPointPosition && !editedPoint) {
+      setSelectedPoint(point);
+    }
+  }
+
   return (
     <MapContainer maxBounds={maxDisplayBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
       scrollWheelZoom={true}
@@ -174,13 +247,20 @@ export default function Map({
 
       { markerPosition && <Marker position={markerPosition}/> }
 
-      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate} deleteGeometry={deleteGeometry}/> }
+      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate}  deleteGeometry={deleteGeometry} handleFinish={handleFinish}/>}
       { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
 
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
       { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
 
+      { newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()}/> }
+
+      {
+        pointList.length > 0 && pointList.map((point) => (
+            <Marker key={point.id} position={[point.latitude, point.longitude]} icon={getPointIcon(point)} eventHandlers={{ click: () => { handleSelectPoint(point); }}}/>
+        ))
+      }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
     </MapContainer>
   );

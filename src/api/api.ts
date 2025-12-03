@@ -75,7 +75,6 @@ export const GeometryType = {
 
 export type GeometryType = typeof GeometryType[keyof typeof GeometryType];
 
-
 export interface InterestPoint {
     'id': string;
     'projectId': string;
