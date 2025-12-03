@@ -1,4 +1,3 @@
-import NavBar from "@/components/NavBar";
 import { createFileRoute } from "@tanstack/react-router";
 import { Outlet, redirect } from "@tanstack/react-router";
 
@@ -18,13 +17,8 @@ export const Route = createFileRoute("/_auth")({
 
 function AuthLayout() {
   return (
-    <div className="relative h-screen flex flex-col">
-      <div className="relative z-50">
-        <NavBar />
-      </div>
-      <div className="relative z-0 flex-1 overflow-hidden">
-        <Outlet />
-      </div>
-    </div>
+    <>
+      <Outlet />
+    </>
   );
 }
