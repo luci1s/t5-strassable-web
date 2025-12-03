@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 
 import type { Project } from "@/types/project";
+import NavBar from "@/components/NavBar";
 
 export const Route = createFileRoute("/_auth/projects")({
   component: ProjectsPage,

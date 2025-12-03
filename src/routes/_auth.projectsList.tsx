@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ProjectForm } from "@/components/projects/ProjectForm";
+import NavBar from "@/components/NavBar";
 
 export const Route = createFileRoute("/_auth/projectsList")({
   component: RouteComponent,
@@ -38,7 +39,7 @@ function RouteComponent() {
   // ----------------------------------------------
 
   const createProject = useMutation({
-    mutationFn: (data: { name: string, teamIds: string[] }) =>
+    mutationFn: (data: { name: string; teamIds: string[] }) =>
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
@@ -81,7 +82,7 @@ function RouteComponent() {
     setSelectedProject(null);
   };
 
-  const handleFormSubmit = (data: { name: string, teamIds: string[] }) => {
+  const handleFormSubmit = (data: { name: string; teamIds: string[] }) => {
     if (mode === "create") {
       createProject.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "edit" && selectedProject) {
@@ -98,6 +99,7 @@ function RouteComponent() {
 
   return (
     <div className="flex flex-col gap-4 w-full p-4  h-screen">
+      <NavBar />
       <h1 className="text-2xl font-bold">Projets</h1>
 
       <Link to="/peopleList">

@@ -1,4 +1,4 @@
-import {createFileRoute, Outlet} from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,12 @@ import type { Course, Geometry, Area } from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
-import {useQuery} from "@tanstack/react-query";
-import {api} from "@/lib/api.ts";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
+import NavBar from "@/components/NavBar";
 
 export const Route = createFileRoute("/_auth/mainPage")({
   component: App,
@@ -35,13 +36,20 @@ function App() {
   const [area, setArea] = useState<Area>([]);
 
   const { data: pointListData } = useQuery({
-    queryKey: ['projects'],
-    queryFn: () => api.interestPoint.interestPointControllerFindAllV1('a1pmpw5yqxppvn5xoab6riu4')
+    queryKey: ["projects"],
+    queryFn: () =>
+      api.interestPoint.interestPointControllerFindAllV1(
+        "a1pmpw5yqxppvn5xoab6riu4"
+      ),
   });
   const pointList: InterestPoint[] = pointListData?.data ?? [];
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
+    null
+  );
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
+    null
+  );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
@@ -51,15 +59,15 @@ function App() {
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
   const deleteGeometry = () => {
-    if (selectedMode == 'parcours') {
+    if (selectedMode == "parcours") {
       setCourse([]);
       setSavedCourse([]);
     }
-    if (selectedMode == 'zone') {
+    if (selectedMode == "zone") {
       setArea([]);
       setSavedArea([]);
     }
-  }
+  };
 
   const handleValidate = () => {
     setRedoStack([]);
@@ -80,7 +88,7 @@ function App() {
   const handleFinish = () => {
     setIsDrawing(false);
     setNewPointPosition(null);
-  }
+  };
 
   function exportExcel() {
     console.log("FUNCTION : Exporting to Excel");
@@ -91,6 +99,7 @@ function App() {
 
   return (
     <>
+      <NavBar />
       {/* Titre centré */}
       <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
         Dessinez votre parcours
@@ -105,10 +114,13 @@ function App() {
 
           {/* ------------------Draw Mode Select---------------------------------------- */}
           <Separator className="bg-black" />
-          <div className='flex justify-between items-center gap-2'>
-            <Select onValueChange={setSelectedMode} disabled={isDrawing || editedPoint != null}>
+          <div className="flex justify-between items-center gap-2">
+            <Select
+              onValueChange={setSelectedMode}
+              disabled={isDrawing || editedPoint != null}
+            >
               <SelectTrigger className="w-3/4">
-                <SelectValue placeholder="Mode"/>
+                <SelectValue placeholder="Mode" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="parcours">Parcours</SelectItem>
@@ -116,8 +128,18 @@ function App() {
                 <SelectItem value="point">Points d'intérêts</SelectItem>
               </SelectContent>
             </Select>
-            <Button disabled={!selectedMode || isDrawing || editedPoint != null} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
-              { isDrawing ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
+            <Button
+              disabled={!selectedMode || isDrawing || editedPoint != null}
+              className="cursor-pointer w-1/4"
+              onClick={() => {
+                setIsDrawing(true);
+              }}
+            >
+              {isDrawing
+                ? "Dessin..."
+                : selectedMode == "point"
+                  ? "Ajouter"
+                  : "Dessiner"}
             </Button>
           </div>
 
@@ -125,19 +147,32 @@ function App() {
 
           {/* ------------------Interest-Point List---------------------------------------- */}
 
-          { selectedMode == 'point' &&
-              <>
-                <Separator className="bg-black" />
-                <div className='flex-1 min-h-0 overflow-auto'>
-                  { newPointPosition ?
-                      <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition}/>
-                      : editedPoint ?
-                          <PointUpdateForm editedPoint={editedPoint} setEditedPoint={setEditedPoint}/>
-                          : <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint} setEditedPoint={setEditedPoint}/>
-                  }
-                </div>
-              </>
-          }
+          {selectedMode == "point" && (
+            <>
+              <Separator className="bg-black" />
+              <div className="flex-1 min-h-0 overflow-auto">
+                {newPointPosition ? (
+                  <PointCreationForm
+                    latitude={newPointPosition[0]}
+                    longitude={newPointPosition[1]}
+                    setNewPointPosition={setNewPointPosition}
+                  />
+                ) : editedPoint ? (
+                  <PointUpdateForm
+                    editedPoint={editedPoint}
+                    setEditedPoint={setEditedPoint}
+                  />
+                ) : (
+                  <PointList
+                    pointList={pointList}
+                    selectedPoint={selectedPoint}
+                    setSelectedPoint={setSelectedPoint}
+                    setEditedPoint={setEditedPoint}
+                  />
+                )}
+              </div>
+            </>
+          )}
 
           {/* -------------------- Outlet -------------------------------------- */}
           <Separator className="bg-black mt-auto" />
@@ -147,22 +182,22 @@ function App() {
 
           {/* --------------------  Boutons -------------------------------------- */}
           <Button
-              className="bg-yellow-400 hover:bg-yellow-300 cursor-pointer"
-              onClick={saveProject}
+            className="bg-yellow-400 hover:bg-yellow-300 cursor-pointer"
+            onClick={saveProject}
           >
             <FileDown /> Sauvegarder le projet
           </Button>
 
           <Button
-              className="bg-blue-600 hover:bg-blue-500 cursor-pointer"
-              onClick={triggerScreenshot}
+            className="bg-blue-600 hover:bg-blue-500 cursor-pointer"
+            onClick={triggerScreenshot}
           >
             <FileDown /> Exporter en PDF
           </Button>
 
           <Button
-              className="bg-green-600 hover:bg-green-500 cursor-pointer"
-              onClick={exportExcel}
+            className="bg-green-600 hover:bg-green-500 cursor-pointer"
+            onClick={exportExcel}
           >
             <FileDown /> Exporter en Excel
           </Button>
@@ -172,16 +207,29 @@ function App() {
         {/* CARTE Colonne droite (3/4) */}
         <div className="flex w-3/4 items-center justify-center p-4">
           {/* Carré responsive qui reste un vrai carré */}
-          <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition}
-               course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
-               undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
-               handleCancel={handleCancel} handleValidate={handleValidate}  handleFinish={handleFinish}
-               deleteGeometry={deleteGeometry}
-               selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
-               newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
-               editedPoint={editedPoint}
-          />
-          {" "}
+          <Map
+            isDrawing={isDrawing}
+            selectedMode={selectedMode}
+            newPosition={newPosition}
+            course={course}
+            setCourse={setCourse}
+            area={area}
+            setArea={setArea}
+            pointList={pointList}
+            undoStack={undoStack}
+            setUndoStack={setUndoStack}
+            redoStack={redoStack}
+            setRedoStack={setRedoStack}
+            handleCancel={handleCancel}
+            handleValidate={handleValidate}
+            handleFinish={handleFinish}
+            deleteGeometry={deleteGeometry}
+            selectedPoint={selectedPoint}
+            setSelectedPoint={setSelectedPoint}
+            newPointPosition={newPointPosition}
+            setNewPointPosition={setNewPointPosition}
+            editedPoint={editedPoint}
+          />{" "}
         </div>
       </div>
     </>

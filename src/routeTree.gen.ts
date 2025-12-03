@@ -16,7 +16,6 @@ import { Route as AuthSecondRouteImport } from './routes/_auth.second'
 import { Route as AuthProjectsListRouteImport } from './routes/_auth.projectsList'
 import { Route as AuthProjectsRouteImport } from './routes/_auth.projects'
 import { Route as AuthPeopleListRouteImport } from './routes/_auth.peopleList'
-import { Route as AuthMapRouteImport } from './routes/_auth.map'
 import { Route as AuthMainPageRouteImport } from './routes/_auth.mainPage'
 import { Route as AuthSecondItemIdRouteImport } from './routes/_auth.second.$itemId'
 import { Route as AuthProjectsProjectIdRouteImport } from './routes/_auth.projects.$projectId'
@@ -57,11 +56,6 @@ const AuthPeopleListRoute = AuthPeopleListRouteImport.update({
   path: '/peopleList',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthMapRoute = AuthMapRouteImport.update({
-  id: '/map',
-  path: '/map',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthMainPageRoute = AuthMainPageRouteImport.update({
   id: '/mainPage',
   path: '/mainPage',
@@ -92,7 +86,6 @@ const AuthProjectsProjectIdAppConnectRoute =
 export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mainPage': typeof AuthMainPageRouteWithChildren
-  '/map': typeof AuthMapRoute
   '/peopleList': typeof AuthPeopleListRoute
   '/projects': typeof AuthProjectsRouteWithChildren
   '/projectsList': typeof AuthProjectsListRoute
@@ -106,7 +99,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/mainPage': typeof AuthMainPageRouteWithChildren
-  '/map': typeof AuthMapRoute
   '/peopleList': typeof AuthPeopleListRoute
   '/projects': typeof AuthProjectsRouteWithChildren
   '/projectsList': typeof AuthProjectsListRoute
@@ -122,7 +114,6 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
   '/_auth/mainPage': typeof AuthMainPageRouteWithChildren
-  '/_auth/map': typeof AuthMapRoute
   '/_auth/peopleList': typeof AuthPeopleListRoute
   '/_auth/projects': typeof AuthProjectsRouteWithChildren
   '/_auth/projectsList': typeof AuthProjectsListRoute
@@ -138,7 +129,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/login'
     | '/mainPage'
-    | '/map'
     | '/peopleList'
     | '/projects'
     | '/projectsList'
@@ -152,7 +142,6 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/mainPage'
-    | '/map'
     | '/peopleList'
     | '/projects'
     | '/projectsList'
@@ -167,7 +156,6 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/login'
     | '/_auth/mainPage'
-    | '/_auth/map'
     | '/_auth/peopleList'
     | '/_auth/projects'
     | '/_auth/projectsList'
@@ -233,13 +221,6 @@ declare module '@tanstack/react-router' {
       path: '/peopleList'
       fullPath: '/peopleList'
       preLoaderRoute: typeof AuthPeopleListRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/map': {
-      id: '/_auth/map'
-      path: '/map'
-      fullPath: '/map'
-      preLoaderRoute: typeof AuthMapRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/mainPage': {
@@ -331,7 +312,6 @@ const AuthSecondRouteWithChildren = AuthSecondRoute._addFileChildren(
 
 interface AuthRouteChildren {
   AuthMainPageRoute: typeof AuthMainPageRouteWithChildren
-  AuthMapRoute: typeof AuthMapRoute
   AuthPeopleListRoute: typeof AuthPeopleListRoute
   AuthProjectsRoute: typeof AuthProjectsRouteWithChildren
   AuthProjectsListRoute: typeof AuthProjectsListRoute
@@ -341,7 +321,6 @@ interface AuthRouteChildren {
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthMainPageRoute: AuthMainPageRouteWithChildren,
-  AuthMapRoute: AuthMapRoute,
   AuthPeopleListRoute: AuthPeopleListRoute,
   AuthProjectsRoute: AuthProjectsRouteWithChildren,
   AuthProjectsListRoute: AuthProjectsListRoute,

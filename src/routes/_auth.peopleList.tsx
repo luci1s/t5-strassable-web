@@ -10,6 +10,7 @@ import UserForm from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
 import type {Team} from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
+import NavBar from "@/components/NavBar";
 
 export const Route = createFileRoute("/_auth/peopleList")({
   component: RouteComponent,
@@ -118,7 +119,8 @@ function RouteComponent() {
   }
 
   return (
-      <div className="w-full h-full p-4">
+    <div className="w-full h-full p-4">
+      <NavBar />
         <Link to="/projectsList">
           <Button>Retour</Button>
         </Link>
