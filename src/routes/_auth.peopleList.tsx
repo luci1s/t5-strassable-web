@@ -1,16 +1,15 @@
 import { ListViewer } from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {useQuery, useQueryClient} from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {authClient} from "@/lib/auth-client.ts";
 import {api} from "@/lib/api.ts";
 import {Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter} from "@/components/ui/dialog.tsx";
 import {useState} from "react";
-import UserCreationForm from "@/components/user/UserCreationForm.tsx";
+import UserForm from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
 import type {Team} from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
-import UserUpdateForm from "@/components/user/UserUpdateForm.tsx";
 
 export const Route = createFileRoute("/_auth/peopleList")({
   component: RouteComponent,
@@ -20,7 +19,6 @@ function RouteComponent() {
   const [mode, setMode] = useState<"createMember" | "updateMember" | "createTeam" | "updateTeam" | "deleteMember" | "deleteTeam" | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-
   const queryClient = useQueryClient();
 
   const getUsersQuery = useQuery({
@@ -30,10 +28,41 @@ function RouteComponent() {
         sortBy: "name",
         sortDirection: "desc",
         filterField: "role",
-        filterValue: "USER",
+        filterValue: "user",
         filterOperator: "eq",
       },
     }),
+  });
+
+  const createUserMutation = useMutation({
+    mutationFn: async ({ name, username, email, password }: { name: string, username: string, email: string, password: string }) => await authClient.admin.createUser({
+      name,
+      email,
+      password,
+      data: {
+        username,
+      }
+    }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+  });
+
+  const updateUserMutation = useMutation({
+    mutationFn: async ({ name, username, email }: { name: string, username: string, email: string }) => await authClient.admin.updateUser({
+      userId: selectedUser!.id,
+      data: {
+        username,
+        name,
+        email,
+      }
+    }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async () => await authClient.admin.removeUser({
+      userId: selectedUser!.id,
+    }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
   });
 
   const getTeamsQuery = useQuery({
@@ -57,6 +86,27 @@ function RouteComponent() {
       setSelectedUser(item as User);
       setSelectedTeam(null);
     }
+  };
+
+  const handleFormCancel = () => {
+    setMode(null);
+    setSelectedUser(null);
+    setSelectedTeam(null);
+  };
+
+  const handleUserFormSubmit = (data: { name: string, username: string, email: string, password: string }) => {
+    if (mode === "createMember") {
+      createUserMutation.mutate(data, { onSuccess: handleFormCancel });
+    } else if (mode === "updateMember" && selectedUser) {
+      updateUserMutation.mutate(
+          { name: data.name, username: data.username, email: data.email },
+          { onSuccess: handleFormCancel }
+      );
+    }
+  };
+
+  const handleUserFormDelete = () => {
+    deleteUserMutation.mutate(undefined, { onSuccess: handleFormCancel });
   };
 
   if (getUsersQuery.isLoading || getTeamsQuery.isLoading) {
@@ -115,8 +165,16 @@ function RouteComponent() {
               </DialogTitle>
             </DialogHeader>
 
-            {mode === "createMember" && <UserCreationForm/>}
-            {mode === "updateMember" && <UserUpdateForm/>}
+            {(mode === "createMember" || mode === "updateMember") && <UserForm
+                mode={mode === "createMember" ? "create" : "edit"}
+                initialState={mode === "createMember" ? null : {
+                    name: selectedUser?.name || "",
+                    username: (selectedUser as any)?.username || "",
+                    email: selectedUser?.email || "",
+                }}
+                onCancel={handleFormCancel}
+                onSubmit={handleUserFormSubmit}
+            />}
             {(mode === "createTeam" || mode === "updateTeam") && <TeamForm team={selectedTeam}/>}
 
             {mode === "deleteMember" && (
@@ -126,7 +184,7 @@ function RouteComponent() {
                     <Button variant="outline" onClick={() => setMode(null)}>
                       Annuler
                     </Button>
-                    <Button variant="destructive">
+                    <Button variant="destructive" type={"button"} onClick={handleUserFormDelete}>
                       Confirmer
                     </Button>
                   </DialogFooter>

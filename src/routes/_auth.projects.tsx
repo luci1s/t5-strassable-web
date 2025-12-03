@@ -1,6 +1,5 @@
 // src/routes/projects.tsx
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
-import NavigationMenu from "@/components/navigation-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
@@ -97,8 +96,6 @@ function ProjectsPage() {
 
   return (
     <>
-      <NavigationMenu />
-
       <div className="flex w-full p-4 gap-4">
         {/* ------- LISTE ------- */}
         <div className="w-1/2 border rounded-md p-4">
