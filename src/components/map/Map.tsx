@@ -1,7 +1,7 @@
 import {MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 import type {Course, Area, Geometry} from "@/types/geometry";
 import MapClickEvent from "./MapclickEvent";
@@ -14,7 +14,7 @@ import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import type {InterestPoint} from "@/api";
 
 interface MapProps {
-  newPosition: LatLngTuple | null;
+  searchPosition: LatLngTuple | null;
   drawingMode: string | null;
   selectedMode: string | null;
   course: Course;
@@ -38,8 +38,8 @@ interface MapProps {
 }
 
 export default function Map({
-  newPosition,
-  drawingMode, selectedMode,
+  searchPosition,
+  drawingMode,
   course, setCourse,
   area, setArea,
   pointList,
@@ -51,15 +51,7 @@ export default function Map({
   newPointPosition, setNewPointPosition,
   editedPoint,
 }: MapProps) {
-  const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  console.log(selectedMode);
-
-  useEffect(() => {
-    if (newPosition) {
-      setMarkerPosition(newPosition);
-    }
-  }, [newPosition]);
 
   const maxDisplayBounds: LatLngBoundsExpression = [
     [48.511071957473185, 7.66312274969549],
@@ -138,8 +130,6 @@ export default function Map({
       if (drawingMode == 'createPoint') {
         addInterestPoint(position);
       }
-    } else {
-      setMarkerPosition(position);
     }
   };
 
@@ -247,10 +237,10 @@ export default function Map({
         minZoom={12} maxZoom={22} maxNativeZoom={19}
       />
       <MapScreenshotButton getCourseAndAreaBounds={getCourseAndAreaBounds} maxBounds={maxDisplayBounds}/>
-      <MapFlyTo newPosition={newPosition} />
+      <MapFlyTo newPosition={searchPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
-      { markerPosition && <Marker position={markerPosition}/> }
+      { searchPosition && <Marker position={searchPosition}/> }
 
       { drawingMode && <DrawingBar warning={warning} drawingMode={drawingMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate}  deleteGeometry={deleteGeometry} handleFinish={handleFinish}/>}
       { drawingMode && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }

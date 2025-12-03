@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_auth/mainPage")({
 });
 
 function App() {
-  const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
 
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
@@ -101,8 +101,7 @@ function App() {
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
         {/* Colonne gauche (1/4) */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
-          <SearchBar setNewPosition={setNewPosition} />
-
+          <SearchBar searchPosition={searchPosition} setSearchPosition={setSearchPosition} />
           <Separator className="bg-black" />
           <div className='flex justify-between items-center gap-2'>
             <Select onValueChange={setSelectedMode} disabled={drawingMode !== null || editedPoint != null}>
@@ -161,7 +160,7 @@ function App() {
         {/* Colonne droite (3/4) - Carte */}
         <div className="flex h-full w-3/4 p-4">
           <div className="h-full w-full">
-            <Map drawingMode={drawingMode} selectedMode={selectedMode} newPosition={newPosition}
+            <Map drawingMode={drawingMode} selectedMode={selectedMode} searchPosition={searchPosition}
                  course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
                  undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
                  handleCancel={handleCancel} handleValidate={handleValidate}  handleFinish={handleFinish}
