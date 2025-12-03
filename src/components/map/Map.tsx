@@ -11,11 +11,11 @@ import {renderToString} from "react-dom/server";
 import L from "leaflet";
 import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
-import type {InterestPoint} from "@/api/openapi-generator";
+import type {InterestPoint} from "@/api";
 
 interface MapProps {
   newPosition: LatLngTuple | null;
-  isDrawing: boolean;
+  drawingMode: string | null;
   selectedMode: string | null;
   course: Course;
   setCourse: (course: Course) => void;
@@ -35,11 +35,12 @@ interface MapProps {
   newPointPosition: LatLngTuple | null;
   setNewPointPosition: (point: LatLngTuple) => void;
   editedPoint: InterestPoint | null;
+  setDrawingMode: (mode: string | null) => void;
 }
 
 export default function Map({
   newPosition,
-  isDrawing, selectedMode,
+  drawingMode, selectedMode,
   course, setCourse,
   area, setArea,
   pointList,
@@ -49,10 +50,12 @@ export default function Map({
   handleCancel, handleValidate, handleFinish,
   deleteGeometry,
   newPointPosition, setNewPointPosition,
-  editedPoint
+  editedPoint,
+  setDrawingMode
 }: MapProps) {
   const [markerPosition, setMarkerPosition] = useState<LatLngTuple | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  console.log(selectedMode);
 
   useEffect(() => {
     if (newPosition) {
@@ -127,14 +130,14 @@ export default function Map({
 
 
   const handleMapClick = (position: LatLngTuple) => {
-    if (isDrawing) {
-      if (selectedMode == 'parcours') {
+    if (drawingMode) {
+      if (drawingMode == 'course') {
         addPointToGeometry(course, setCourse, position);
       }
-      if (selectedMode == 'zone') {
+      if (drawingMode == 'area') {
         addPointToGeometry(area, setArea, position);
       }
-      if (selectedMode == 'point') {
+      if (drawingMode == 'createPoint') {
         addInterestPoint(position);
       }
     } else {
@@ -168,10 +171,10 @@ export default function Map({
   }
 
   const handleUndo = () => {
-    if (selectedMode == 'parcours') {
+    if (drawingMode == 'course') {
       undoAction(course, setCourse);
     }
-    if (selectedMode == 'zone') {
+    if (drawingMode == 'area') {
       undoAction(area, setArea);
     }
   }
@@ -185,10 +188,10 @@ export default function Map({
   }
 
   const handleRedo = () => {
-    if (selectedMode == 'parcours') {
+    if (drawingMode == 'course') {
       redoAction(course, setCourse);
     }
-    if (selectedMode == 'zone') {
+    if (drawingMode == 'area') {
       redoAction(area, setArea);
     }
   }
@@ -228,7 +231,12 @@ export default function Map({
 
   const handleSelectPoint = (point: InterestPoint) => {
     if (!newPointPosition && !editedPoint) {
-      setSelectedPoint(point);
+      if (selectedPoint?.id === point.id) {
+        setSelectedPoint(null);
+      } else {
+        setSelectedPoint(point);
+        setDrawingMode('editPoint');
+      }
     }
   }
 
@@ -247,8 +255,8 @@ export default function Map({
 
       { markerPosition && <Marker position={markerPosition}/> }
 
-      { isDrawing && <DrawingBar warning={warning} selectedMode={selectedMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate}  deleteGeometry={deleteGeometry} handleFinish={handleFinish}/>}
-      { isDrawing && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
+      { drawingMode && <DrawingBar warning={warning} drawingMode={drawingMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate}  deleteGeometry={deleteGeometry} handleFinish={handleFinish}/>}
+      { drawingMode && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
 
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
       { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }

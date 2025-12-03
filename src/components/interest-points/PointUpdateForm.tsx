@@ -6,15 +6,16 @@ import {equipmentTypeLabels} from "@/data/equipment.ts";
 import {Button} from "@/components/ui/button.tsx";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {useRef, useState} from "react";
-import type {InterestPoint, UpdateInterestPointDto} from "@/api/openapi-generator";
+import type {InterestPoint, UpdateInterestPointDto} from "@/api";
 import {api} from "@/lib/api.ts";
 
 interface PointUpdateFormProps {
     editedPoint: InterestPoint;
     setEditedPoint: (point: InterestPoint | null) => void;
+    setDrawingMode: (mode: string | null) => void;
 }
 
-export default function PointUpdateForm({ editedPoint, setEditedPoint } : PointUpdateFormProps) {
+export default function PointUpdateForm({ editedPoint, setEditedPoint, setDrawingMode } : PointUpdateFormProps) {
     const queryClient = useQueryClient();
     const [blockType, setBlockType] = useState<string>(editedPoint.blockType);
     const formRef = useRef<HTMLFormElement>(null);
@@ -28,8 +29,14 @@ export default function PointUpdateForm({ editedPoint, setEditedPoint } : PointU
             formRef.current?.reset();
             setBlockType('');
             setEditedPoint(null);
+            setDrawingMode(null);
         }
     });
+
+    const handleCancel = () => {
+        setEditedPoint(null);
+        setDrawingMode(null);
+    };
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -47,7 +54,7 @@ export default function PointUpdateForm({ editedPoint, setEditedPoint } : PointU
         <Card className='flex flex-col gap-2 py-4 shadow-xl border-0'>
             <CardTitle className='bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center'>Modification d'un point d'intérêt</CardTitle>
             <CardContent className='px-4 py-1'>
-                <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
+                <form ref={formRef} onSubmit={handleSubmit} className='flex flex-col gap-4'>
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Titre</Label>
                         <Input defaultValue={editedPoint.title} name='title' id="title" type="text" required className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all'/>
@@ -70,7 +77,7 @@ export default function PointUpdateForm({ editedPoint, setEditedPoint } : PointU
                         <Input defaultValue={editedPoint.comment} name='comment' id="comment" type="text" required className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all'/>
                     </div>
                     <div className='flex justify-center gap-2'>
-                        <Button onClick={ () => setEditedPoint(null) }  className='w-1/2 cursor-pointer'>Annuler</Button>
+                        <Button type='button' onClick={handleCancel} className='w-1/2 cursor-pointer'>Annuler</Button>
                         <Button type='submit' className='w-1/2 cursor-pointer'>Valider</Button>
                     </div>
                 </form>

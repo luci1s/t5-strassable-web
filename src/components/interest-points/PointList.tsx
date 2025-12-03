@@ -12,14 +12,20 @@ interface PointListProps {
     selectedPoint: InterestPoint | null;
     setSelectedPoint: (point: InterestPoint) => void;
     setEditedPoint: (point: InterestPoint | null) => void;
+    setDrawingMode: (mode: string) => void;
 }
 
-export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint } : PointListProps) {
+export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint, setDrawingMode } : PointListProps) {
     const [openId, setOpenId] = useState<string | null>(null);
 
     const handleSelectButton = (point: InterestPoint) => {
         setSelectedPoint(point);
         setOpenId(null);
+    }
+
+    const handleEdit = (point: InterestPoint) => {
+        setEditedPoint(point);
+        setDrawingMode('editPoint');
     }
 
     return (
@@ -67,7 +73,7 @@ export default function PointList({ pointList, selectedPoint, setSelectedPoint, 
                                                         <p className='text-xs text-gray-500 font-semibold uppercase'>Créé le</p>
                                                         <p className='text-sm text-gray-800'>{new Date(point.createdAt).toLocaleDateString('fr-FR')}</p>
                                                     </div>
-                                                    <Button className='cursor-pointer' onClick={() => { setEditedPoint(point); }}> <Pencil/> Edit </Button>
+                                                    <Button className='cursor-pointer' onClick={() => { handleEdit(point); }}> <Pencil/> Edit </Button>
                                                 </div>
                                             </CollapsibleContent>
                                         )}

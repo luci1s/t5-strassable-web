@@ -44,18 +44,19 @@ function App() {
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
-  const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
+  const [drawingMode, setDrawingMode] = useState<string | null>(null);
+
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
   const deleteGeometry = () => {
-    if (selectedMode == 'parcours') {
+    if (selectedMode == 'course') {
       setCourse([]);
       setSavedCourse([]);
     }
-    if (selectedMode == 'zone') {
+    if (selectedMode == 'area') {
       setArea([]);
       setSavedArea([]);
     }
@@ -66,7 +67,7 @@ function App() {
     setUndoStack([]);
     setSavedCourse(course);
     setSavedArea(area);
-    setIsDrawing(false);
+    setDrawingMode(null);
   };
 
   const handleCancel = () => {
@@ -74,116 +75,103 @@ function App() {
     setUndoStack([]);
     setCourse(savedCourse);
     setArea(savedArea);
-    setIsDrawing(false);
+    setDrawingMode(null);
   };
 
   const handleFinish = () => {
-    setIsDrawing(false);
+    setDrawingMode(null);
     setNewPointPosition(null);
   }
+
+  const handleButtonClick = () => {
+    if (selectedMode === 'point') {
+      setDrawingMode('createPoint');
+    } else if (selectedMode === 'course') {
+      setDrawingMode('course');
+    } else if (selectedMode === 'area') {
+      setDrawingMode('area');
+    }
+  };
 
   function exportExcel() {
     console.log("FUNCTION : Exporting to Excel");
   }
-  function saveProject() {
-    console.log("FUNCTION : Saving Project");
-  }
 
   return (
-    <>
-      {/* Titre centré */}
-      <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
-        Dessinez votre parcours
-      </h1>
-
-      {/* Conteneur principal qui prend tout l'espace restant */}
-      <div className="flex h-[calc(100vh-160px)] w-full flex-row">
+      <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
         {/* Colonne gauche (1/4) */}
-        <div className="flex w-1/4 flex-col gap-2 p-4">
+        <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           <SearchBar setNewPosition={setNewPosition} />
-          {/* ------------------Buttons Export---------------------------------------- */}
 
-          {/* ------------------Draw Mode Select---------------------------------------- */}
           <Separator className="bg-black" />
           <div className='flex justify-between items-center gap-2'>
-            <Select onValueChange={setSelectedMode} disabled={isDrawing || editedPoint != null}>
+            <Select onValueChange={setSelectedMode} disabled={drawingMode !== null || editedPoint != null}>
               <SelectTrigger className="w-3/4">
                 <SelectValue placeholder="Mode"/>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="parcours">Parcours</SelectItem>
-                <SelectItem value="zone">Zone</SelectItem>
+                <SelectItem value="course">Parcours</SelectItem>
+                <SelectItem value="area">Zone</SelectItem>
                 <SelectItem value="point">Points d'intérêts</SelectItem>
               </SelectContent>
             </Select>
-            <Button disabled={!selectedMode || isDrawing || editedPoint != null} className='cursor-pointer w-1/4' onClick={() => { setIsDrawing(true); }}>
-              { isDrawing ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
+            <Button disabled={!selectedMode || drawingMode !== null || editedPoint != null} className='cursor-pointer w-1/4' onClick={handleButtonClick}>
+              { drawingMode !== null ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
             </Button>
           </div>
-
-          {/* -------------------- FIN Draw Mode Select-------------------------------------- */}
-
-          {/* ------------------Interest-Point List---------------------------------------- */}
 
           { selectedMode == 'point' &&
               <>
                 <Separator className="bg-black" />
                 <div className='flex-1 min-h-0 overflow-auto'>
-                  { newPointPosition ?
-                      <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition}/>
-                      : editedPoint ?
-                          <PointUpdateForm editedPoint={editedPoint} setEditedPoint={setEditedPoint}/>
-                          : <PointList pointList={pointList} selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint} setEditedPoint={setEditedPoint}/>
-                  }
+                  { newPointPosition ? (
+                      <PointCreationForm latitude={newPointPosition[0]} longitude={newPointPosition[1]} setNewPointPosition={setNewPointPosition} setDrawingMode={setDrawingMode}/>
+                  ) : editedPoint ? (
+                      <PointUpdateForm editedPoint={editedPoint} setEditedPoint={setEditedPoint} setDrawingMode={setDrawingMode}/>
+                  ) : (
+                      <PointList pointList={pointList} selectedPoint={selectedPoint}
+                                 setSelectedPoint={setSelectedPoint} setEditedPoint={setEditedPoint}
+                                 setDrawingMode={setDrawingMode}
+                      />
+                  )}
                 </div>
               </>
           }
 
-          {/* -------------------- Outlet -------------------------------------- */}
           <Separator className="bg-black mt-auto" />
           <Outlet />
 
-          {/* -------------------- Fin Outlet -------------------------------------- */}
+          <div className='flex items-center justify-center gap-1'>
+            <Button
+                className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
+                onClick={triggerScreenshot}
+            >
+              <FileDown /> Exporter en PDF
+            </Button>
 
-          {/* --------------------  Boutons -------------------------------------- */}
-          <Button
-              className="bg-yellow-400 hover:bg-yellow-300 cursor-pointer"
-              onClick={saveProject}
-          >
-            <FileDown /> Sauvegarder le projet
-          </Button>
-
-          <Button
-              className="bg-blue-600 hover:bg-blue-500 cursor-pointer"
-              onClick={triggerScreenshot}
-          >
-            <FileDown /> Exporter en PDF
-          </Button>
-
-          <Button
-              className="bg-green-600 hover:bg-green-500 cursor-pointer"
-              onClick={exportExcel}
-          >
-            <FileDown /> Exporter en Excel
-          </Button>
-          {/* -------------------- FIN Boutons -------------------------------------- */}
+            <Button
+                className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
+                onClick={exportExcel}
+            >
+              <FileDown /> Exporter en Excel
+            </Button>
+          </div>
         </div>
 
-        {/* CARTE Colonne droite (3/4) */}
-        <div className="flex w-3/4 items-center justify-center p-4">
-          {/* Carré responsive qui reste un vrai carré */}
-          <Map isDrawing={isDrawing} selectedMode={selectedMode} newPosition={newPosition}
-               course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
-               undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
-               handleCancel={handleCancel} handleValidate={handleValidate}  handleFinish={handleFinish}
-               deleteGeometry={deleteGeometry}
-               selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
-               newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
-               editedPoint={editedPoint}
-          />
-          {" "}
+        {/* Colonne droite (3/4) - Carte */}
+        <div className="flex h-full w-3/4 p-4">
+          <div className="h-full w-full">
+            <Map drawingMode={drawingMode} selectedMode={selectedMode} newPosition={newPosition}
+                 course={course} setCourse={setCourse} area={area} setArea={setArea} pointList={pointList}
+                 undoStack={undoStack} setUndoStack={setUndoStack} redoStack={redoStack} setRedoStack={setRedoStack}
+                 handleCancel={handleCancel} handleValidate={handleValidate}  handleFinish={handleFinish}
+                 deleteGeometry={deleteGeometry}
+                 selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
+                 newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
+                 editedPoint={editedPoint} setDrawingMode={setDrawingMode}
+            />
+          </div>
         </div>
       </div>
-    </>
   );
 }

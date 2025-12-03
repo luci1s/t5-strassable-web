@@ -9,7 +9,7 @@ import {Button} from "@/components/ui/button.tsx";
 
 interface DrawingMessageProps {
     warning: string | null;
-    selectedMode: string | null;
+    drawingMode: string | null;
     undoStack: Course[];
     redoStack: Course[];
     handleUndo: () => void;
@@ -22,7 +22,7 @@ interface DrawingMessageProps {
 
 export default function DrawingBar({
     warning,
-    selectedMode,
+    drawingMode,
     undoStack,
     redoStack,
     handleUndo,
@@ -44,18 +44,18 @@ export default function DrawingBar({
     return (
         <div ref={containerRef} className='w-3/4 flex gap-2 justify-between items-center absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-white/90 px-4 py-2 rounded-lg shadow-md'>
             <div className='flex items-center'>
-                { (selectedMode == 'parcours' || selectedMode == 'zone') &&
+                { (drawingMode == 'course' || drawingMode == 'area') &&
                     <UndoRedoButtons undoStack={undoStack} redoStack={redoStack} handleUndo={handleUndo} handleRedo={handleRedo}/>
                 }
-                { (selectedMode == 'parcours' || selectedMode == 'zone') &&
+                { (drawingMode == 'course' || drawingMode == 'area') &&
                     <DeleteButton deleteFunction={deleteGeometry}/>
                 }
             </div>
-            <DrawingMessage warning={warning} selectedMode={selectedMode}/>
-            { (selectedMode == 'parcours' || selectedMode == 'zone') &&
+            <DrawingMessage warning={warning} drawingMode={drawingMode}/>
+            { (drawingMode == 'course' || drawingMode == 'area') &&
                 <CancelValidButtons handleCancel={handleCancel} handleValidate={handleValidate}/>
             }
-            { (selectedMode == 'point') &&
+            { (drawingMode == 'createPoint' || drawingMode == 'editPoint') &&
                 <Button className='cursor-pointer' onClick={handleFinish}>Terminé</Button>
             }
         </div>
