@@ -2,8 +2,9 @@ import {Card, CardContent, CardTitle} from "@/components/ui/card.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {Input} from "@/components/ui/input.tsx";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import type {CreateInterestPointDto} from "@/api/openapi-generator";
+import type {CreateInterestPointDto} from "@/api";
 import {api} from "@/lib/api.ts";
+
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {equipmentTypeLabels} from "@/data/equipment.ts";
 import {useRef, useState} from "react";
@@ -23,7 +24,8 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
 
     const createPointMutation = useMutation({
         mutationFn: (pointDto: CreateInterestPointDto) => {
-            return api.interestPoint.interestPointControllerCreateV1('d78dlua9attszpkdk0up3v9p', pointDto);
+            console.log(pointDto);
+            return api.interestPoint.interestPointControllerCreateV1('a1pmpw5yqxppvn5xoab6riu4', pointDto);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projects']});

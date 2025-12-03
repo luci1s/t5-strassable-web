@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@/lib/api";
 
-export const Route = createFileRoute("/projects/$projectId")({
+export const Route = createFileRoute("/_auth/projects/$projectId")({
   component: ProjectDetailsPage,
 });
 

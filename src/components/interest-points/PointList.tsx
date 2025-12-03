@@ -1,6 +1,6 @@
 import {Card, CardContent, CardTitle} from "@/components/ui/card.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import type {InterestPoint} from "@/api/openapi-generator";
+import type {InterestPoint} from "@/api";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import { useState } from "react";
 import {Collapsible} from "@/components/ui/collapsible.tsx";

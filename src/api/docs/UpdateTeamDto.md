@@ -1,18 +1,18 @@
-# CreateProjectDto
+# UpdateTeamDto
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **string** |  | [default to undefined]
+**name** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { CreateProjectDto } from './api';
+import { UpdateTeamDto } from './api';
 
-const instance: CreateProjectDto = {
+const instance: UpdateTeamDto = {
     name,
 };
 ```

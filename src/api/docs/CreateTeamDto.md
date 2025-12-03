@@ -1,20 +1,20 @@
-# PickTypeClass
+# CreateTeamDto
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **string** |  | [default to undefined]
+**members** | [**Array&lt;CreateMemberDto&gt;**](CreateMemberDto.md) |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { PickTypeClass } from './api';
+import { CreateTeamDto } from './api';
 
-const instance: PickTypeClass = {
-    id,
+const instance: CreateTeamDto = {
+    members,
     name,
 };
 ```
