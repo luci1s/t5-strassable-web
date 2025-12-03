@@ -1,15 +1,38 @@
 import {Marker} from "react-leaflet";
+import L, {type LatLngTuple, type Marker as LeafletMarker} from "leaflet";
 import type {InterestPoint} from "@/api";
-import L from "leaflet";
 import {renderToString} from "react-dom/server";
+import {useMemo, useRef, useState } from "react";
 
 interface InterestPointMarkerProps {
-    point: InterestPoint
+    point: InterestPoint,
+    editedPoint: InterestPoint | null,
+    setEditedPoint: (point: InterestPoint) => void,
     selectedPoint: InterestPoint | null
     handleSelectPoint: (point: InterestPoint) => void
+    drawingMode: string | null,
 }
 
-export default function InterestPointMarker({ point, selectedPoint, handleSelectPoint } : InterestPointMarkerProps) {
+export default function InterestPointMarker({ point, selectedPoint, handleSelectPoint, drawingMode, editedPoint, setEditedPoint } : InterestPointMarkerProps) {
+    const [position, setPosition] = useState<LatLngTuple>([point.latitude, point.longitude])
+    const markerRef = useRef<LeafletMarker>(null);
+    const eventHandlers = useMemo(
+        () => ({
+            click: () => {
+                handleSelectPoint(point);
+            },
+            dragend() {
+                const marker = markerRef.current
+                console.log(editedPoint);
+                if (marker != null && editedPoint) {
+                    setEditedPoint({...editedPoint, latitude: marker.getLatLng().lat, longitude: marker.getLatLng().lng});
+                    setPosition([marker.getLatLng().lat, marker.getLatLng().lng]);
+                }
+            }
+        }),
+        [editedPoint, handleSelectPoint, point, setEditedPoint],
+    );
+
     const arePointsEqual = (p1: InterestPoint, p2: InterestPoint | null): boolean => {
         if (!p2) return false;
         const tolerance = 0.000001;
@@ -33,10 +56,12 @@ export default function InterestPointMarker({ point, selectedPoint, handleSelect
 
     return (
         <Marker
+            ref={markerRef}
+            draggable={drawingMode == 'editPoint'}
             key={point.id}
-            position={[point.latitude, point.longitude]}
+            position={position}
             icon={getPointIcon(point)}
-            eventHandlers={{ click: () => { handleSelectPoint(point); }}}
+            eventHandlers={eventHandlers}
         />
     )
 }

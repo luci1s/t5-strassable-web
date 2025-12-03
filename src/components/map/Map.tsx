@@ -36,6 +36,7 @@ interface MapProps {
   newPointPosition: LatLngTuple | null;
   setNewPointPosition: (point: LatLngTuple) => void;
   editedPoint: InterestPoint | null;
+  setEditedPoint: (point: InterestPoint | null) => void;
 }
 
 export default function Map({
@@ -50,7 +51,7 @@ export default function Map({
   handleCancel, handleValidate, handleFinish,
   deleteGeometry,
   newPointPosition, setNewPointPosition,
-  editedPoint,
+  editedPoint, setEditedPoint
 }: MapProps) {
   const [warning, setWarning] = useState<string | null>(null);
 
@@ -232,7 +233,7 @@ export default function Map({
 
       {
         pointList.length > 0 && pointList.map((point) => (
-            <InterestPointMarker point={point} selectedPoint={selectedPoint} handleSelectPoint={handleSelectPoint}/>
+            <InterestPointMarker point={point} selectedPoint={selectedPoint} handleSelectPoint={handleSelectPoint} drawingMode={drawingMode} editedPoint={editedPoint} setEditedPoint={setEditedPoint}/>
         ))
       }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }

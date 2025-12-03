@@ -118,7 +118,10 @@ function App() {
               { drawingMode !== null ? 'Dessin...' : selectedMode == 'point' ? 'Ajouter' : 'Dessiner' }
             </Button>
           </div>
-
+          <Button
+              className="bg-pink-600 hover:bg-pink-500 cursor-pointer w-1/2"
+              onClick={() => { console.log(editedPoint) }}
+          > Log </Button>
           { selectedMode == 'point' &&
               <>
                 <Separator className="bg-black" />
@@ -167,7 +170,7 @@ function App() {
                  deleteGeometry={deleteGeometry}
                  selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
                  newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
-                 editedPoint={editedPoint}
+                 editedPoint={editedPoint} setEditedPoint={setEditedPoint}
             />
           </div>
         </div>
