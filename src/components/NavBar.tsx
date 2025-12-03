@@ -23,7 +23,6 @@ import { useMatchRoute } from "@tanstack/react-router";
 */
 const navigationLinks = [
   { href: "/mainPage", label: "Editeur" },
-  { href: "/app-connect", label: "Sync avec le téphone" },
   { href: "/projectsList", label: "Gestion des projets" },
   { href: "/peopleList", label: "Gestion du personnel" },
 ];
