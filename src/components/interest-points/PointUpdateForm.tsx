@@ -22,7 +22,7 @@ export default function PointUpdateForm({ editedPoint, setEditedPoint, setDrawin
 
     const createPointMutation = useMutation({
         mutationFn: (pointDto: UpdateInterestPointDto) => {
-            return api.interestPoint.interestPointControllerUpdateV1('d78dlua9attszpkdk0up3v9p', editedPoint.id, pointDto);
+            return api.interestPoint.interestPointControllerUpdateV1('a1pmpw5yqxppvn5xoab6riu4', editedPoint.id, pointDto);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projects']});

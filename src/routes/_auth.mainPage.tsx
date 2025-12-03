@@ -168,7 +168,7 @@ function App() {
                  deleteGeometry={deleteGeometry}
                  selectedPoint={selectedPoint} setSelectedPoint={setSelectedPoint}
                  newPointPosition={newPointPosition} setNewPointPosition={setNewPointPosition}
-                 editedPoint={editedPoint} setDrawingMode={setDrawingMode}
+                 editedPoint={editedPoint}
             />
           </div>
         </div>
