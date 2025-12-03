@@ -4,12 +4,14 @@ import {CardContent, CardFooter} from "@/components/ui/card.tsx";
 import {Label} from "@/components/ui/label.tsx";
 import {useEffect, useState} from "react";
 import type { Team } from "@/api";
+import { MemberMultiSelect } from "./MemberMultiSelect";
 interface TeamFormProps {
     team?: Team | null;
 }
 
 export default function TeamForm({ team }: TeamFormProps) {
     const [teamName, setTeamName] = useState("");
+    const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
 
     useEffect(() => {
         if (team) {
@@ -36,6 +38,14 @@ export default function TeamForm({ team }: TeamFormProps) {
                             value={teamName}
                             onChange={(e) => setTeamName(e.target.value)}
                             required
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label>Membres</Label>
+                        <MemberMultiSelect
+                            value={selectedMembers}
+                            onChange={setSelectedMembers}
                         />
                     </div>
                 </CardContent>
