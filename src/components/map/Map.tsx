@@ -12,6 +12,7 @@ import L from "leaflet";
 import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import type {InterestPoint} from "@/api";
+import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -76,28 +77,6 @@ export default function Map({
       className: '',
       iconSize: [24, 24],
       iconAnchor: [12, 12]
-    });
-  }
-
-  const arePointsEqual = (p1: InterestPoint, p2: InterestPoint | null): boolean => {
-    if (!p2) return false;
-    const tolerance = 0.000001;
-    return Math.abs(p1.latitude - p2.latitude) < tolerance &&
-        Math.abs(p1.longitude - p2.longitude) < tolerance;
-  }
-
-  const getPointIcon = (point: InterestPoint) => {
-    // console.log(point);
-    return L.divIcon({
-      html: renderToString(
-          <div className="relative flex items-center justify-center">
-            <span className={`h-6 w-6 rounded-full  shadow-lg border-2 border-white ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
-            <span className={`absolute -bottom-1 h-2 w-2 rotate-45  ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
-          </div>
-      ),
-      className: "",
-      iconSize: [24, 24],
-      iconAnchor: [12, 20],
     });
   }
 
@@ -253,7 +232,7 @@ export default function Map({
 
       {
         pointList.length > 0 && pointList.map((point) => (
-            <Marker key={point.id} position={[point.latitude, point.longitude]} icon={getPointIcon(point)} eventHandlers={{ click: () => { handleSelectPoint(point); }}}/>
+            <InterestPointMarker point={point} selectedPoint={selectedPoint} handleSelectPoint={handleSelectPoint}/>
         ))
       }
       { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
