@@ -7,7 +7,11 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 
-export default function NavigationMenu() {
+type NavigationMenuProps = {
+  projectId: string,
+}
+
+export default function NavigationMenu({ projectId }: NavigationMenuProps) {
   return (
     <NavigationMenuBase className="text-muted-foreground px-2 rounded">
       <NavigationMenuList>
@@ -19,7 +23,7 @@ export default function NavigationMenu() {
 
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/app-connect">Se connecter avec le téléphone</Link>
+            <Link to="/projects/$projectId/app-connect" params={{projectId}}>Se connecter avec le téléphone</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
 

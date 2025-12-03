@@ -3,11 +3,10 @@ import {
   BookOpenIcon,
   Layers2Icon,
   LogOutIcon,
-  PinIcon,
+  PinIcon, UserIcon,
   UserPenIcon,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,32 +17,34 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-/* TODO: 
-- Replace with own UserMenu options
-- Account infos lié au user et non en dur  */
+import {authClient} from "@/lib/auth-client.ts";
+import {useAuth} from "@/providers/auth.tsx";
 
 export default function UserMenu() {
-  const handleLogout = () => {
-    console.log("logout pressed");
+  const { user } = useAuth();
+
+  const handleLogout = async () => {
+    const signOut = await authClient.signOut();
+
+    if (signOut.data?.success) {
+      window.location.reload();
+    }
   };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button className="h-auto p-0 hover:bg-transparent" variant="ghost">
-          <Avatar>
-            <AvatarImage alt="Profile image" src="/origin/avatar.jpg" />
-            <AvatarFallback>KK</AvatarFallback>
-          </Avatar>
+            <UserIcon aria-hidden="true" className="opacity-60" size={16} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-w-64">
         <DropdownMenuLabel className="flex min-w-0 flex-col">
           <span className="truncate font-medium text-foreground text-sm">
-            Keith Kennedy
+            {user?.name}
           </span>
           <span className="truncate font-normal text-muted-foreground text-xs">
-            k.kennedy@coss.com
+            {user?.email}
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

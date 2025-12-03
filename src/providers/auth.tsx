@@ -2,7 +2,12 @@ import * as React from 'react'
 import {authClient} from "@/lib/auth-client.ts";
 
 export interface AuthContext {
-    isAuthenticated: boolean
+    isAuthenticated: boolean,
+    user: {
+        id: string,
+        email: string,
+        name: string,
+    } | null,
 }
 
 const AuthContext = React.createContext<AuthContext | null>(null)
@@ -11,13 +16,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = authClient.useSession();
 
     if (session?.isPending) {
-        return <div>Loading...</div>;
+        return;
     }
 
     const isAuthenticated = !!session?.data?.session;
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated }}>
+        <AuthContext.Provider value={{ isAuthenticated, user: session?.data?.user || null }}>
             {children}
         </AuthContext.Provider>
     )
