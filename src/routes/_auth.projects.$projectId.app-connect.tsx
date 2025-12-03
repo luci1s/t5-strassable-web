@@ -1,24 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import NavigationMenu from "@/components/navigation-menu";
 import {useEffect, useState} from "react";
-import {io} from "socket.io-client";
 import QRCode from "react-qr-code";
 import type {SetupTransfer, WsResponse} from "@/types/socket-events.ts";
+import {connectSocket} from "@/stores/socket.ts";
 
 export const Route = createFileRoute("/_auth/projects/$projectId/app-connect")({
   component: AppConnectPage,
 });
 
 function AppConnectPage() {
-  const socket = io('ws://localhost:80', {
-      withCredentials: true,
-  });
   const { projectId } = Route.useParams();
-
   const [qrData, setQrData] = useState<string|null>(null);
   const [type, setType] = useState<'APP_TO_SOFTWARE'|'SOFTWARE_TO_APP'|null>(null);
   const [canStart, setCanStart] = useState<boolean>(false);
   const [transferId, setTransferId] = useState<string|null>(null);
+  const socket = connectSocket();
 
   const handleSetup = (type: 'APP_TO_SOFTWARE'|'SOFTWARE_TO_APP') => {
       setType(type);
@@ -86,10 +83,6 @@ function AppConnectPage() {
               <button
                   onClick={() => handleStart()}
                   type="button"
-                  className="
-                      bg-blue-600 text-white font-medium px-6 py-3
-                      rounded-xl shadow hover:bg-blue-700 transition
-                  "
                   disabled={!canStart}
               >
                   Commencer {type === 'SOFTWARE_TO_APP' ? 'l\'envoi' : 'la réception'}
