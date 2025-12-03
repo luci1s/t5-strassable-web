@@ -6,10 +6,5 @@ export const Route = createFileRoute("/_auth/")({
 });
 
 function RouteComponent() {
-  return (
-    <div>
-      <NavBar />
-      Hello "/index2"!
-    </div>
-  );
+  return <div>Hello "/index2"!</div>;
 }

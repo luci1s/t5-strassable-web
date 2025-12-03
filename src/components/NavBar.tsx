@@ -14,21 +14,60 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useMatchRoute } from "@tanstack/react-router";
+import {
+  useMatches,
+  useMatchRoute,
+  useParams,
+  useRouteContext,
+} from "@tanstack/react-router";
 
 // Navigation links array to be used in both desktop and mobile menus
 /* TODO: 
 - Modifier UserMenu options etc. 
 - ✅ Replace with own navigation links 
 */
-const navigationLinks = [
-  { href: "/mainPage", label: "Editeur" },
-  { href: "/projectsList", label: "Gestion des projets" },
-  { href: "/peopleList", label: "Gestion du personnel" },
-];
+
+const NAVBAR_LINKS = {
+  default: [
+    { href: "/dashboard/projects", label: "Gestion des projets" },
+    { href: "/dashboard/people", label: "Gestion du personnel" },
+  ],
+  editor: [
+    { href: "/editor/$projectId", label: "Editeur" },
+    { href: "/editor/$projectId/app-connect", label: "Synchroniser le Mobile" },
+  ],
+};
 
 export default function NavBar() {
   const matchRoute = useMatchRoute();
+  const matches = useMatches();
+
+  // --- Récupère projectId si la route enfant est /editor/:projectId
+  const editorMatch = matches.find(
+    (m) => m.route.path === "/_auth/editor/$projectId"
+  );
+  const projectId = editorMatch?.params?.projectId;
+
+  // Trouver navbarMode depuis les routes actives
+  const navbarMode =
+    [...matches].reverse().find((m) => m.context?.navbarMode)?.context
+      ?.navbarMode ?? "default";
+
+  // Récupération des liens
+  const baseLinks =
+    NAVBAR_LINKS[navbarMode as keyof typeof NAVBAR_LINKS] ??
+    NAVBAR_LINKS.default;
+
+  // --- Transformer dynamiquement les URLs ---
+  const navigationLinks = baseLinks.map((link) => {
+    if (projectId) {
+      return {
+        ...link,
+        href: link.href.replace("$projectId", projectId),
+      };
+    }
+    return link;
+  });
   return (
       <header className="border-b px-4 md:px-6 bg-background">
       <div className="flex h-16 items-center justify-between gap-4">

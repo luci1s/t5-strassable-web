@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { SelectScrollable } from "@/components/SelectScrollable";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,17 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-function DetailPanel({ itemId }: { itemId: string }) {
+export const Route = createFileRoute("/_auth/editor/$projectId/$itemId")({
+  component: () => {
+    const { itemId } = Route.useParams();
+    return <PoIOutlet itemId={itemId} />;
+  },
+});
+
+function PoIOutlet({ itemId }: { itemId: string }) {
   const [selectedEquipmentType, setselectedEquipmentType] =
     useState<string>("None");
   const [value, setValue] = useState<number | undefined>();
@@ -30,7 +38,6 @@ function DetailPanel({ itemId }: { itemId: string }) {
     <ScrollArea className="rounded-lg border shadow dark:bg-neutral-900">
       <div className="flex flex-col gap-4 p-4">
         <h1 className="mb-2 text-2xl font-bold">Détails de l’item {itemId}</h1>
-
         <h2 className="mb-2 text-xl font-bold">Type d'équipement</h2>
         <Select onValueChange={setselectedEquipmentType}>
           <SelectTrigger>
@@ -42,9 +49,11 @@ function DetailPanel({ itemId }: { itemId: string }) {
             <SelectItem value="Obstacles">Obstacles</SelectItem>
           </SelectContent>
         </Select>
-
         <Separator />
-
+        <h2 className="mb-2 text-xl font-bold">Heure de pose</h2>
+        <SelectScrollable /> <Separator />
+        <h2 className="mb-2 text-xl font-bold">Heure de retrait</h2>
+        <SelectScrollable /> <Separator />
         <h2 className="mb-2 text-xl font-bold">Quantité</h2>
         <Input
           type="number"
@@ -52,9 +61,7 @@ function DetailPanel({ itemId }: { itemId: string }) {
           onChange={(e) => setValue(Math.max(0, Number(e.target.value)))}
           placeholder="2"
         />
-
         <Separator />
-
         <h2 className="mb-2 text-xl font-bold">Commentaire</h2>
         <Textarea
           value={comment}
@@ -64,7 +71,6 @@ function DetailPanel({ itemId }: { itemId: string }) {
           placeholder="Type your message here."
           defaultValue={comment}
         />
-
         <h2 className="mb-2 text-xl font-bold">Images</h2>
         <AspectRatio ratio={16 / 9}>
           <iframe
@@ -73,9 +79,7 @@ function DetailPanel({ itemId }: { itemId: string }) {
             allowFullScreen
           ></iframe>
         </AspectRatio>
-
         <Separator />
-
         <Button className="bg-green-400" onClick={functionConfirm}>
           Confirmer
         </Button>
@@ -83,10 +87,3 @@ function DetailPanel({ itemId }: { itemId: string }) {
     </ScrollArea>
   );
 }
-
-export const Route = createFileRoute("/_auth/second/$itemId")({
-  component: () => {
-    const { itemId } = Route.useParams();
-    return <DetailPanel itemId={itemId} />;
-  },
-});

@@ -1,27 +1,36 @@
-import { ListViewer } from "@/components/ListViewer";
-import { Button } from "@/components/ui/button";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+// src/routes/projects.tsx
+import {
+  createFileRoute,
+  Outlet,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Project } from "@/types/project";
+
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ProjectList } from "@/components/projects/ProjectList";
+import { ProjectForm } from "@/components/projects/ProjectForm";
+
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ProjectForm } from "@/components/projects/ProjectForm";
-import NavBar from "@/components/NavBar";
 
-export const Route = createFileRoute("/_auth/projectsList")({
-  component: RouteComponent,
+import type { Project } from "@/types/project";
+import NavBar from "@/components/NavBar";
+import { ListViewer } from "@/components/ListViewer";
+
+export const Route = createFileRoute("/_auth/dashboard/projects")({
+  component: ProjectsPage,
 });
 
-// Page qui affiche les Lists pour le mode PROJETS
-function RouteComponent() {
+function ProjectsPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const navigate = useNavigate({ from: "/projects" });
 
   // ----------------------------------------------
   // LOAD PROJECTS
@@ -43,6 +52,7 @@ function RouteComponent() {
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
+  getProjectsQuery;
 
   const updateProject = useMutation({
     mutationFn: (payload: { id: string; data: { name: string } }) =>
@@ -98,44 +108,46 @@ function RouteComponent() {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-full p-4  h-screen">
-      <NavBar />
-      <h1 className="text-2xl font-bold">Projets</h1>
+    <>
+      <div className="flex flex-col gap-4 w-full p-4  h-screen">
+        <h1 className="text-2xl font-bold">Projets</h1>
+        <ListViewer
+          items={getProjectsQuery.data || []}
+          getId={(p) => p.id}
+          getLabel={(p) => p.name}
+          filters={["All", "Team A", "Team B"]}
+          title="Projets"
+          onAdd={openCreateForm}
+          onEdit={(p) =>
+            router.navigate({
+              to: `/editor/$projectId`,
+              params: { projectId: p.id },
+            })
+          }
+          onDelete={(p) => console.log("Delete", p)}
+        />
 
-      <Link to="/peopleList">
-        <Button> Gérer le personnel</Button>
-      </Link>
-      <ListViewer
-        items={getProjectsQuery.data || []}
-        getId={(p) => p.id}
-        getLabel={(p) => p.name}
-        filters={["All", "Team A", "Team B"]}
-        title="Projets"
-        onAdd={openCreateForm}
-        onEdit={(p) => console.log("Edit", p)}
-        onDelete={(p) => console.log("Delete", p)}
-      />
+        {/* ------- MODALE ------- */}
+        <Dialog
+          open={mode !== null}
+          onOpenChange={(v) => !v && handleFormCancel()}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {mode === "create" ? "Créer un projet" : "Modifier un projet"}
+              </DialogTitle>
+            </DialogHeader>
 
-      {/* ------- MODALE ------- */}
-      <Dialog
-        open={mode !== null}
-        onOpenChange={(v) => !v && handleFormCancel()}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {mode === "create" ? "Créer un projet" : "Modifier un projet"}
-            </DialogTitle>
-          </DialogHeader>
-
-          <ProjectForm
-            mode={mode === "create" ? "create" : "edit"}
-            initialName={selectedProject?.name}
-            onCancel={handleFormCancel}
-            onSubmit={handleFormSubmit}
-          />
-        </DialogContent>
-      </Dialog>
-    </div>
+            <ProjectForm
+              mode={mode === "create" ? "create" : "edit"}
+              initialName={selectedProject?.name}
+              onCancel={handleFormCancel}
+              onSubmit={handleFormSubmit}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+    </>
   );
 }

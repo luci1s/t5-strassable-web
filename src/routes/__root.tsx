@@ -1,8 +1,10 @@
-import {Outlet, createRootRouteWithContext} from '@tanstack/react-router'
-import type {AuthContext} from "@/providers/auth.tsx";
+import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
+import type { AuthContext } from "@/providers/auth.tsx";
+import type { NavbarMode } from "@/types/navbarmode";
 
 interface RouterContexts {
-    auth: AuthContext
+  auth: AuthContext;
+  navbarMode?: NavbarMode;
 }
 
 export const Route = createRootRouteWithContext<RouterContexts>()({
@@ -11,4 +13,4 @@ export const Route = createRootRouteWithContext<RouterContexts>()({
       <Outlet />
     </>
   ),
-})
+});

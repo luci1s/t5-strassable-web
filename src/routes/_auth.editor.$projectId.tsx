@@ -23,12 +23,15 @@ import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
 import NavBar from "@/components/NavBar";
 
-export const Route = createFileRoute("/_auth/mainPage")({
-  component: App,
+export const Route = createFileRoute("/_auth/editor/$projectId")({
+  component: EditorPage,
+  context: () => ({ navbarMode: "editor" }),
 });
 
-function App() {
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
+function EditorPage() {
+  const { projectId } = Route.useParams();
+
+  const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
 
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
@@ -104,9 +107,20 @@ function App() {
   function exportExcel() {
     console.log("FUNCTION : Exporting to Excel");
   }
+  function saveProject() {
+    console.log("FUNCTION : Saving Project");
+  }
+  console.log("Current projectId : " + projectId);
 
   return (
-      <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
+    <>
+      {/* Titre centré */}
+      <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
+        Éditeur du projet : {projectId}
+      </h1>
+
+      {/* Conteneur principal qui prend tout l'espace restant */}
+      <div className="flex h-[calc(100vh-160px)] w-full flex-row">
         {/* Colonne gauche (1/4) */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           <SearchBar searchPosition={searchPosition} setSearchPosition={setSearchPosition} />
