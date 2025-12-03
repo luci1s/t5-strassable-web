@@ -1,0 +1,69 @@
+version: '3.9'
+
+services:
+  # API NestJS
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    container_name: nidhoggr_api
+    restart: unless-stopped
+    env_file:
+      - ../api/.env
+    ports:
+      - "8000:8000"
+    command: ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+    networks:
+      - app-network
+
+  # Application web Tanstack Router
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web-tanstack
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    depends_on:
+      - api
+      - tileserver
+      - nominatim
+    networks:
+      - app-network
+
+  # Serveur de tuiles de carte (MapTiler)
+  tileserver:
+    image: maptiler/tileserver-gl
+    container_name: tileserver-gl
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./osm-2020-02-10-v3.11_france_strasbourg.mbtiles:/data/osm-2020-02-10-v3.11_france_strasbourg.mbtiles:ro
+    command: --file /data/osm-2020-02-10-v3.11_france_strasbourg.mbtiles
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Service de recherche géographique (Nominatim)
+  nominatim:
+    image: mediagis/nominatim:5.2
+    container_name: nominatim-search
+    ports:
+      - "8081:8080"
+    environment:
+      - PBF_URL=https://download.geofabrik.de/europe/france/alsace-latest.osm.pbf
+    volumes:
+      - nominatim-data:/nominatim/data
+    restart: unless-stopped
+    networks:
+      - app-network
+    shm_size: 1gb
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  nominatim-data:
+    driver: local
