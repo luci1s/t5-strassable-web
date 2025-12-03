@@ -38,7 +38,6 @@ Ce projet utilise Docker et Docker Compose pour lancer plusieurs services.
 - Docker Desktop installé
 - Docker Compose installé
 - Le fichier `osm-2020-02-10-v3.11_france_strasbourg.mbtiles` doit être présent à la racine du projet
-- Un fichier `.env` dans le dossier `../api/` avec les variables d'environnement requises (voir section Configuration)
 
 ## Utilisation
 
