@@ -1,8 +1,6 @@
 // src/routes/projects.tsx
 import {
   createFileRoute,
-  Outlet,
-  useNavigate,
   useRouter,
 } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,7 +8,7 @@ import { api } from "@/lib/api";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ProjectList } from "@/components/projects/ProjectList";
+import { ListViewer } from "@/components/ListViewer";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 
 import {
@@ -21,8 +19,6 @@ import {
 } from "@/components/ui/dialog";
 
 import type { Project } from "@/types/project";
-import NavBar from "@/components/NavBar";
-import { ListViewer } from "@/components/ListViewer";
 
 export const Route = createFileRoute("/_auth/dashboard/projects")({
   component: ProjectsPage,
@@ -44,25 +40,36 @@ function ProjectsPage() {
   });
 
   // ----------------------------------------------
+  // LOAD TEAMS (pour ProjectForm)
+  // ----------------------------------------------
+  const getTeamsQuery = useQuery({
+    queryKey: ["getTeams"],
+    queryFn: async () => {
+      const res = await api.team.teamControllerFindAllV1();
+      return res.data;
+    },
+  });
+
+  // ----------------------------------------------
   // MUTATIONS
   // ----------------------------------------------
 
   const createProject = useMutation({
     mutationFn: (data: { name: string; teamIds: string[] }) =>
       api.project.projectControllerCreateV1(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getProjects"] }),
   });
-  getProjectsQuery;
 
   const updateProject = useMutation({
-    mutationFn: (payload: { id: string; data: { name: string } }) =>
+    mutationFn: (payload: { id: string; data: { name: string; teamIds: string[] } }) =>
       api.project.projectControllerUpdateV1(payload.id, payload.data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getProjects"] }),
   });
 
   const deleteProject = useMutation({
-    mutationFn: (id: string) => api.project.projectControllerRemoveV1(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
+    mutationFn: (id: string) =>
+      api.project.projectControllerRemoveV1(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getProjects"] }),
   });
 
   // ----------------------------------------------
@@ -73,7 +80,6 @@ function ProjectsPage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const openCreateForm = () => {
-    console.log("Add Project");
     setSelectedProject(null);
     setMode("create");
   };
@@ -103,51 +109,51 @@ function ProjectsPage() {
     }
   };
 
-  if (getProjectsQuery.isLoading) {
+  if (getProjectsQuery.isLoading || getTeamsQuery.isLoading) {
     return <div>Loading...</div>;
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-4 w-full p-4  h-screen">
-        <h1 className="text-2xl font-bold">Projets</h1>
-        <ListViewer
-          items={getProjectsQuery.data || []}
-          getId={(p) => p.id}
-          getLabel={(p) => p.name}
-          filters={["All", "Team A", "Team B"]}
-          title="Projets"
-          onAdd={openCreateForm}
-          onEdit={(p) =>
-            router.navigate({
-              to: `/editor/$projectId/map`,
-              params: { projectId: p.id },
-            })
-          }
-          onDelete={(p) => console.log("Delete", p)}
-        />
+    <div className="flex flex-col gap-4 w-full p-4 h-screen">
+      <h1 className="text-2xl font-bold">Projets</h1>
 
-        {/* ------- MODALE ------- */}
-        <Dialog
-          open={mode !== null}
-          onOpenChange={(v) => !v && handleFormCancel()}
-        >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {mode === "create" ? "Créer un projet" : "Modifier un projet"}
-              </DialogTitle>
-            </DialogHeader>
+      <ListViewer
+        items={getProjectsQuery.data || []}
+        getId={(p) => p.id}
+        getLabel={(p) => p.name}
+        title="Projets"
+        filters={["All"]}
+        onAdd={openCreateForm}
+        onEdit={(p) =>
+          router.navigate({
+            to: `/editor/$projectId/map`,
+            params: { projectId: p.id },
+          })
+        }
+        onDelete={(p) => handleDelete(p)}
+      />
 
-            <ProjectForm
-              mode={mode === "create" ? "create" : "edit"}
-              initialName={selectedProject?.name}
-              onCancel={handleFormCancel}
-              onSubmit={handleFormSubmit}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
-    </>
+      {/* ------- MODALE ------- */}
+      <Dialog
+        open={mode !== null}
+        onOpenChange={(v) => !v && handleFormCancel()}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {mode === "create" ? "Créer un projet" : "Modifier un projet"}
+            </DialogTitle>
+          </DialogHeader>
+
+          <ProjectForm
+            mode={mode === "create" ? "create" : "edit"}
+            initialName={selectedProject?.name}
+            teams={getTeamsQuery.data || []}
+            onCancel={handleFormCancel}
+            onSubmit={handleFormSubmit}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
