@@ -87,7 +87,10 @@ function AppConnectPage() {
             <NavigationMenuList className="gap-6">
               {/* Lien Map */}
               <NavigationMenuItem>
-                <NavigationMenuLink href={mapUrl}>
+                <NavigationMenuLink
+                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  href={mapUrl}
+                >
                   <MapIcon
                     aria-hidden="true"
                     className="text-muted-foreground/80"
@@ -99,7 +102,10 @@ function AppConnectPage() {
 
               {/* Lien Sync */}
               <NavigationMenuItem>
-                <NavigationMenuLink href={syncUrl}>
+                <NavigationMenuLink
+                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  href={syncUrl}
+                >
                   <WifiSyncIcon
                     aria-hidden="true"
                     className="text-muted-foreground/80"

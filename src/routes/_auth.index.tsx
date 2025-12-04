@@ -1,15 +1,13 @@
 import NavBar from "@/components/NavBar";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_auth/")({
+  loader: () => {
+    redirect({ to: "/login" });
+  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  return (
-    <div>
-      <NavBar />
-      Hello "/index2"!
-    </div>
-  );
+  return <div>Hello "/index2"!</div>;
 }
