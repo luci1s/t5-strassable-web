@@ -25,7 +25,6 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
 
     const createPointMutation = useMutation({
         mutationFn: (pointDto: CreateInterestPointDto) => {
-            console.log(pointDto);
             return api.interestPoint.interestPointControllerCreateV1('a1pmpw5yqxppvn5xoab6riu4', pointDto);
         },
         onSuccess: () => {
@@ -50,7 +49,7 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
             blockType: blockType,
             comment: formData.get('comment') as string,
             latitude: latitude,
-            longitude: longitude
+            longitude: longitude,
         });
     }
 
@@ -66,7 +65,7 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Type d'équipement</Label>
                         <Select value={blockType} onValueChange={setBlockType}>
-                            <SelectTrigger className="w-full border-gray-300 focus:border-blue-500 fo,c112us:ring-2 focus:ring-blue-200 transition-all">
+                            <SelectTrigger className="w-full border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
                                 <SelectValue placeholder="Sélectionner un type"/>
                             </SelectTrigger>
                             <SelectContent className='max-h-[300px] z-[1000]'>
@@ -75,6 +74,20 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
                                 ))}
                             </SelectContent>
                         </Select>
+                    </div>
+                    <div className='flex flex-col gap-2'>
+                        <Label className='text-sm font-semibold text-gray-700'>Date et heure prévues de pose</Label>
+                        <div className='flex items-center justify-center gap-2'>
+                            <Input name='installDate' id="installDate" type="date" className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all w-1/2'/>
+                            <Input name='installTime' id="installTime" type="time" className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all w-1/2'/>
+                        </div>
+                    </div>
+                    <div className='flex flex-col gap-2'>
+                        <Label className='text-sm font-semibold text-gray-700'>Date et heure prévues de dépose</Label>
+                        <div className='flex items-center justify-center gap-2'>
+                            <Input name='removalDate' id="removalDate" type="date" className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all w-1/2'/>
+                            <Input name='removalTime' id="removalTime" type="time" className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all w-1/2'/>
+                        </div>
                     </div>
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Commentaire</Label>
