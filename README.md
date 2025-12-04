@@ -48,10 +48,10 @@ routes/
 ├── login.tsx           # Route publique de login
 ├── _auth.tsx           # Layout protégé par authentification
 └── _auth.*.tsx         # Routes enfants protégées
-├── _auth.index.tsx     
+├── _auth.index.tsx
 ├── _auth.mainPage.$itemId.tsx
 ├── _auth.mainPage.tsx    # page principale pour modifier un projet
-├── _auth.map.tsx       
+├── _auth.map.tsx
 ├── _auth.peopleList.tsx
 ├── _auth.projects.$projectId.app-connect.tsx
 ├── _auth.projects.$projectId.tsx
@@ -63,10 +63,10 @@ routes/
 ```
 
 **Convention de nommage :**
+
 - `_` = Layout (s'affiche avec ses enfants)
 - `$` = Paramètre dynamique (`$projectId`)
 - `.` = Séparateur de chemin
-
 
 #### **`/components`** - Organisation des Composants
 
@@ -88,6 +88,7 @@ components/
 ```
 
 **Bonnes pratiques :**
+
 - Un composant par fichier
 - Nommage en PascalCase
 - Dossier par fonctionnalité métier
@@ -112,12 +113,14 @@ lib/
 ## Commits (Conventional Commits)
 
 ```
+
 feat: nouvelle fonctionnalité
 fix: correction d'un bug
 chore: tâches internes
 style: formatage
 refactor: refactorisation sans changement fonctionnel
-```
+
+````
 
 ---
 
@@ -127,7 +130,7 @@ refactor: refactorisation sans changement fonctionnel
 
    ```bash
    git checkout -b feature/nouvelle-fonction
-   ```
+````
 
 2. Développe la fonctionnalité
 3. Exécute les tests

@@ -1,27 +1,4 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import SearchBar from "@/components/SearchBar";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import Map from "@/components/map/Map";
-import { useState } from "react";
-import type { LatLngTuple } from "leaflet";
-import type { Course, Geometry, Area } from "@/types/geometry";
-import { FileDown } from "lucide-react";
-import { useMapStore } from "@/stores/mapStore.ts";
-import type { InterestPoint } from "@/api";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api.ts";
-import PointCreationForm from "@/components/interest-points/PointCreationForm";
-import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
-import PointList from "@/components/interest-points/PointList.tsx";
-import NavBar from "@/components/NavBar";
 
 export const Route = createFileRoute("/_auth/editor/$projectId")({
   component: EditorPage,

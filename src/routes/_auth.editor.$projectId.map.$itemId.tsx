@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-export const Route = createFileRoute("/_auth/editor/$projectId/$itemId")({
+export const Route = createFileRoute("/_auth/editor/$projectId/map/$itemId")({
   component: () => {
     const { itemId } = Route.useParams();
     return <PoIOutlet itemId={itemId} />;

@@ -33,7 +33,7 @@ const NAVBAR_LINKS = {
     { href: "/dashboard/people", label: "Gestion du personnel" },
   ],
   editor: [
-    { href: "/editor/$projectId", label: "Editeur" },
+    { href: "/editor/$projectId/map", label: "Map Editor" },
     { href: "/editor/$projectId/app-connect", label: "Synchroniser le Mobile" },
   ],
 };
@@ -42,12 +42,7 @@ export default function NavBar() {
   const matchRoute = useMatchRoute();
   const matches = useMatches();
 
-  // --- Récupère projectId si la route enfant est /editor/:projectId
-  const editorMatch = matches.find(
-    (m) => m.route.path === "/_auth/editor/$projectId"
-  );
-  const projectId = editorMatch?.params?.projectId;
-
+  // TODO: Feature avoir une
   // Trouver navbarMode depuis les routes actives
   const navbarMode =
     [...matches].reverse().find((m) => m.context?.navbarMode)?.context
@@ -60,14 +55,16 @@ export default function NavBar() {
 
   // --- Transformer dynamiquement les URLs ---
   const navigationLinks = baseLinks.map((link) => {
-    if (projectId) {
+    /*  if (projectId) {
       return {
         ...link,
         href: link.href.replace("$projectId", projectId),
       };
-    }
+    } */
+    console.log("Lien : " + link.href);
     return link;
   });
+
   return (
       <header className="border-b px-4 md:px-6 bg-background">
       <div className="flex h-16 items-center justify-between gap-4">

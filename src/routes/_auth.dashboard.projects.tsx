@@ -120,7 +120,7 @@ function ProjectsPage() {
           onAdd={openCreateForm}
           onEdit={(p) =>
             router.navigate({
-              to: `/editor/$projectId`,
+              to: `/editor/$projectId/map`,
               params: { projectId: p.id },
             })
           }
