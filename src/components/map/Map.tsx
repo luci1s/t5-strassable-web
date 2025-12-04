@@ -228,7 +228,7 @@ export default function Map({
   }
 
   return (
-    <MapContainer maxBounds={maxDisplayBounds} className="h-full w-full rounded-xl" center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
+    <MapContainer maxBounds={maxDisplayBounds} className="h-full w-full rounded-xl" style={{ zIndex: 0 }} center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
       scrollWheelZoom={true}
     >
       <TileLayer
