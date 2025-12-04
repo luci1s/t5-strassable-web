@@ -49,6 +49,7 @@ function ProjectsPage() {
 
   const createProject = useMutation({
     mutationFn: (data: { name: string; teamIds: string[] }) =>
+    mutationFn: (data: { name: string; teamIds: string[] }) =>
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
@@ -92,6 +93,7 @@ function ProjectsPage() {
     setSelectedProject(null);
   };
 
+  const handleFormSubmit = (data: { name: string; teamIds: string[] }) => {
   const handleFormSubmit = (data: { name: string; teamIds: string[] }) => {
     if (mode === "create") {
       createProject.mutate(data, { onSuccess: handleFormCancel });
