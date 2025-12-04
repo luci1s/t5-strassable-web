@@ -6,10 +6,9 @@ import {useMapStore} from "@/stores/mapStore.ts";
 
 interface MapScreenshotButtonProps {
     getCourseAndAreaBounds: () => LatLngBoundsExpression | null
-    maxBounds: LatLngBoundsExpression
 }
 
-export default function MapScreenshotButton({ getCourseAndAreaBounds } : MapScreenshotButtonProps): null {
+export default function MapScreenshotEvent({ getCourseAndAreaBounds } : MapScreenshotButtonProps): null {
     const map = useMap();
     const [printer, setPrinter] = useState<any>(null);
     const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);

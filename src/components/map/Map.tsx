@@ -4,17 +4,17 @@ import "leaflet-geosearch/dist/geosearch.css";
 import {useState} from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 import type {Course, Area, Geometry} from "@/types/geometry";
-import MapClickEvent from "./MapclickEvent";
-import MapFlyTo from "./MapFlyTo";
+import MapClickEvent from "./events/MapclickEvent.tsx";
+import MapFlyTo from "./events/MapFlyTo.tsx";
 import {X} from "lucide-react";
 import {renderToString} from "react-dom/server";
 import L from "leaflet";
-import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import type {InterestPoint} from "@/api";
 import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
 import {useQuery} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
+import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -236,7 +236,7 @@ export default function Map({
         url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
         minZoom={12} maxZoom={22} maxNativeZoom={19}
       />
-      <MapScreenshotButton getCourseAndAreaBounds={getCourseAndAreaBounds} maxBounds={maxDisplayBounds}/>
+      <MapScreenshotEvent getCourseAndAreaBounds={getCourseAndAreaBounds}/>
       <MapFlyTo newPosition={searchPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
