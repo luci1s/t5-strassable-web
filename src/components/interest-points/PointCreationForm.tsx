@@ -15,9 +15,10 @@ interface PointCreationFormProps {
     latitude: number,
     longitude: number,
     setNewPointPosition: (position: LatLngTuple | null) => void;
+    setDrawingMode: (mode: string | null) => void;
 }
 
-export default function PointCreationForm({ latitude, longitude, setNewPointPosition } : PointCreationFormProps) {
+export default function PointCreationForm({ latitude, longitude, setNewPointPosition, setDrawingMode } : PointCreationFormProps) {
     const queryClient = useQueryClient();
     const [blockType, setBlockType] = useState<string>('');
     const formRef = useRef<HTMLFormElement>(null);
@@ -29,12 +30,17 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projects']});
-
             formRef.current?.reset();
             setBlockType('');
             setNewPointPosition(null);
+            setDrawingMode(null);
         }
     });
+
+    const handleCancel = () => {
+        setNewPointPosition(null);
+        setDrawingMode(null);
+    };
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -52,7 +58,7 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
         <Card className='flex flex-col gap-2 py-4 shadow-xl border-0'>
             <CardTitle className='bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center'>Création d'un point d'intérêt</CardTitle>
             <CardContent className='px-4 py-1'>
-                <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
+                <form ref={formRef} onSubmit={handleSubmit} className='flex flex-col gap-4'>
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Titre</Label>
                         <Input name='title' id="title" type="text" required className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all'/>
@@ -60,7 +66,7 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
                     <div className='flex flex-col gap-2'>
                         <Label className='text-sm font-semibold text-gray-700'>Type d'équipement</Label>
                         <Select value={blockType} onValueChange={setBlockType}>
-                            <SelectTrigger className="w-full border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+                            <SelectTrigger className="w-full border-gray-300 focus:border-blue-500 fo,c112us:ring-2 focus:ring-blue-200 transition-all">
                                 <SelectValue placeholder="Sélectionner un type"/>
                             </SelectTrigger>
                             <SelectContent className='max-h-[300px] z-[1000]'>
@@ -74,7 +80,10 @@ export default function PointCreationForm({ latitude, longitude, setNewPointPosi
                         <Label className='text-sm font-semibold text-gray-700'>Commentaire</Label>
                         <Input name='comment' id="comment" type="text" required className='border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all'/>
                     </div>
-                    <Button type='submit' className='cursor-pointer'>Créer le point</Button>
+                    <div className='flex justify-center gap-2'>
+                        <Button type='button' onClick={handleCancel} className='w-1/2 cursor-pointer'>Annuler</Button>
+                        <Button type='submit' className='w-1/2 cursor-pointer'>Créer le point</Button>
+                    </div>
                 </form>
             </CardContent>
         </Card>

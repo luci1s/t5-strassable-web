@@ -12,6 +12,9 @@ export const Route = createFileRoute("/_auth")({
       });
     }
   },
+  context: () => ({
+    navbarMode: "default",
+  }),
   component: AuthLayout,
 });
 

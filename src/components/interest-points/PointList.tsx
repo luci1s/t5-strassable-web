@@ -5,21 +5,44 @@ import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import { useState } from "react";
 import {Collapsible} from "@/components/ui/collapsible.tsx";
 import {CollapsibleContent, CollapsibleTrigger} from "@radix-ui/react-collapsible";
-import {ChevronDown, ChevronUp, Pencil} from "lucide-react";
+import {ChevronDown, ChevronUp, Pencil, Trash2} from "lucide-react";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {api} from "@/lib/api.ts";
 
 interface PointListProps {
     pointList: InterestPoint[];
     selectedPoint: InterestPoint | null;
-    setSelectedPoint: (point: InterestPoint) => void;
+    setSelectedPoint: (point: InterestPoint | null) => void;
     setEditedPoint: (point: InterestPoint | null) => void;
+    setDrawingMode: (mode: string) => void;
 }
 
-export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint } : PointListProps) {
+export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint, setDrawingMode } : PointListProps) {
+    const queryClient = useQueryClient();
     const [openId, setOpenId] = useState<string | null>(null);
+
+    const deleteSelectedPointMutation = useMutation({
+        mutationFn: () => {
+            return api.interestPoint.interestPointControllerRemoveV1('a1pmpw5yqxppvn5xoab6riu4', selectedPoint!.id);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projects']});
+            setSelectedPoint(null);
+        }
+    })
 
     const handleSelectButton = (point: InterestPoint) => {
         setSelectedPoint(point);
         setOpenId(null);
+    }
+
+    const handleEdit = (point: InterestPoint) => {
+        setEditedPoint(point);
+        setDrawingMode('editPoint');
+    }
+
+    const handleDelete = () => {
+        deleteSelectedPointMutation.mutate();
     }
 
     return (
@@ -67,7 +90,10 @@ export default function PointList({ pointList, selectedPoint, setSelectedPoint, 
                                                         <p className='text-xs text-gray-500 font-semibold uppercase'>Créé le</p>
                                                         <p className='text-sm text-gray-800'>{new Date(point.createdAt).toLocaleDateString('fr-FR')}</p>
                                                     </div>
-                                                    <Button className='cursor-pointer' onClick={() => { setEditedPoint(point); }}> <Pencil/> Edit </Button>
+                                                    <div className='flex justify-center items-center gap-2'>
+                                                        <Button className='cursor-pointer w-1/2' onClick={() => { handleDelete(); }}> <Trash2/> Remove </Button>
+                                                        <Button className='cursor-pointer w-1/2' onClick={() => { handleEdit(point); }}> <Pencil/> Edit </Button>
+                                                    </div>
                                                 </div>
                                             </CollapsibleContent>
                                         )}

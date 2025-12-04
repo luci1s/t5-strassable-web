@@ -2,10 +2,20 @@ import {CircleAlert, MapPin, SquareDashedMousePointer, Waypoints} from "lucide-r
 
 interface DrawingMessageProps {
     warning: string | null;
-    selectedMode: string | null;
+    drawingMode: string | null;
 }
 
-export default function DrawingMessage({ warning, selectedMode } : DrawingMessageProps) {
+export default function DrawingMessage({ warning, drawingMode } : DrawingMessageProps) {
+    const getModeLabel = () => {
+        switch (drawingMode) {
+            case 'course': return 'Parcours';
+            case 'area': return 'Zone';
+            case 'createPoint': return 'Création point';
+            case 'editPoint': return 'Édition point';
+            default: return drawingMode;
+        }
+    };
+
     return (
         <div className="flex flex-col items-center">
             {
@@ -16,10 +26,10 @@ export default function DrawingMessage({ warning, selectedMode } : DrawingMessag
                     </div>
                     :
                     <div className='flex gap-2 items-center'>
-                        { selectedMode == 'parcours' && <Waypoints size={20} />}
-                        { selectedMode == 'zone' && <SquareDashedMousePointer />}
-                        { selectedMode == 'point' && <MapPin />}
-                        <p className="text-sm">Mode {selectedMode}</p>
+                        { drawingMode == 'course' && <Waypoints size={20} />}
+                        { drawingMode == 'area' && <SquareDashedMousePointer />}
+                        { (drawingMode == 'createPoint' || drawingMode == 'editPoint') && <MapPin />}
+                        <p className="text-sm">Mode {getModeLabel()}</p>
                     </div>
             }
         </div>
