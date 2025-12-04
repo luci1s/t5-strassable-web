@@ -6,7 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **title** | **string** |  | [default to undefined]
-**blockType** | **string** |  | [default to undefined]
+**securityElementType** | **object** |  | [default to undefined]
+**securityElementCount** | **number** |  | [default to undefined]
+**setAt** | **string** |  | [optional] [default to undefined]
+**unsetAt** | **string** |  | [optional] [default to undefined]
 **comment** | **string** |  | [optional] [default to undefined]
 **latitude** | **number** |  | [default to undefined]
 **longitude** | **number** |  | [default to undefined]
@@ -18,7 +21,10 @@ import { CreateInterestPointDto } from './api';
 
 const instance: CreateInterestPointDto = {
     title,
-    blockType,
+    securityElementType,
+    securityElementCount,
+    setAt,
+    unsetAt,
     comment,
     latitude,
     longitude,

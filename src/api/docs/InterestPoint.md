@@ -8,7 +8,10 @@ Name | Type | Description | Notes
 **id** | **string** |  | [default to undefined]
 **projectId** | **string** |  | [default to undefined]
 **title** | **string** |  | [default to undefined]
-**blockType** | **string** |  | [default to undefined]
+**securityElementType** | [**SecurityElementType**](SecurityElementType.md) |  | [default to undefined]
+**securityElementCount** | **number** |  | [default to undefined]
+**setAt** | **string** |  | [optional] [default to undefined]
+**unsetAt** | **string** |  | [optional] [default to undefined]
 **comment** | **string** |  | [optional] [default to undefined]
 **latitude** | **number** |  | [default to undefined]
 **longitude** | **number** |  | [default to undefined]
@@ -24,7 +27,10 @@ const instance: InterestPoint = {
     id,
     projectId,
     title,
-    blockType,
+    securityElementType,
+    securityElementCount,
+    setAt,
+    unsetAt,
     comment,
     latitude,
     longitude,
