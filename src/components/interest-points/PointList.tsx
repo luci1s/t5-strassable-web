@@ -15,15 +15,16 @@ interface PointListProps {
     setSelectedPoint: (point: InterestPoint | null) => void;
     setEditedPoint: (point: InterestPoint | null) => void;
     setDrawingMode: (mode: string) => void;
+    projectId: string
 }
 
-export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint, setDrawingMode } : PointListProps) {
+export default function PointList({ pointList, selectedPoint, setSelectedPoint, setEditedPoint, setDrawingMode, projectId } : PointListProps) {
     const queryClient = useQueryClient();
     const [openId, setOpenId] = useState<string | null>(null);
 
     const deleteSelectedPointMutation = useMutation({
         mutationFn: () => {
-            return api.interestPoint.interestPointControllerRemoveV1('a1pmpw5yqxppvn5xoab6riu4', selectedPoint!.id);
+            return api.interestPoint.interestPointControllerRemoveV1(projectId, selectedPoint!.id);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projects']});

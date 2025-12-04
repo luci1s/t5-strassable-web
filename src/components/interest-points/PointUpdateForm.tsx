@@ -13,16 +13,17 @@ interface PointUpdateFormProps {
     editedPoint: InterestPoint;
     setEditedPoint: (point: InterestPoint | null) => void;
     setDrawingMode: (mode: string | null) => void;
+    projectId: string
 }
 
-export default function PointUpdateForm({ editedPoint, setEditedPoint, setDrawingMode } : PointUpdateFormProps) {
+export default function PointUpdateForm({ editedPoint, setEditedPoint, setDrawingMode, projectId } : PointUpdateFormProps) {
     const queryClient = useQueryClient();
     const [blockType, setBlockType] = useState<string>(editedPoint.blockType);
     const formRef = useRef<HTMLFormElement>(null);
 
     const createPointMutation = useMutation({
         mutationFn: (pointDto: UpdateInterestPointDto) => {
-            return api.interestPoint.interestPointControllerUpdateV1('a1pmpw5yqxppvn5xoab6riu4', editedPoint.id, pointDto);
+            return api.interestPoint.interestPointControllerUpdateV1(projectId, editedPoint.id, pointDto);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projects']});

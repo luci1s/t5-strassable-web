@@ -16,16 +16,17 @@ interface PointCreationFormProps {
     longitude: number,
     setNewPointPosition: (position: LatLngTuple | null) => void;
     setDrawingMode: (mode: string | null) => void;
+    projectId: string
 }
 
-export default function PointCreationForm({ latitude, longitude, setNewPointPosition, setDrawingMode } : PointCreationFormProps) {
+export default function PointCreationForm({ latitude, longitude, setNewPointPosition, setDrawingMode, projectId } : PointCreationFormProps) {
     const queryClient = useQueryClient();
     const [blockType, setBlockType] = useState<string>('');
     const formRef = useRef<HTMLFormElement>(null);
 
     const createPointMutation = useMutation({
         mutationFn: (pointDto: CreateInterestPointDto) => {
-            return api.interestPoint.interestPointControllerCreateV1('a1pmpw5yqxppvn5xoab6riu4', pointDto);
+            return api.interestPoint.interestPointControllerCreateV1(projectId, pointDto);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projects']});

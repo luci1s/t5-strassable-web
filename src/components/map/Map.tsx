@@ -39,6 +39,7 @@ interface MapProps {
   setNewPointPosition: (point: LatLngTuple) => void;
   editedPoint: InterestPoint | null;
   setEditedPoint: (point: InterestPoint | null) => void;
+  projectId: string
 }
 
 export default function Map({
@@ -53,12 +54,12 @@ export default function Map({
   handleCancel, handleValidate, handleFinish,
   deleteGeometry,
   newPointPosition, setNewPointPosition,
-  editedPoint, setEditedPoint
+  editedPoint, setEditedPoint, projectId
 }: MapProps) {
   const [warning, setWarning] = useState<string | null>(null);
   const { data: editedPointData } = useQuery({
     queryKey: ['editedPoint', editedPoint?.id],
-    queryFn: () => api.interestPoint.interestPointControllerFindOneV1('a1pmpw5yqxppvn5xoab6riu4', editedPoint!.id),
+    queryFn: () => api.interestPoint.interestPointControllerFindOneV1(projectId, editedPoint!.id),
     enabled: editedPoint !== null
   });
 
