@@ -3,6 +3,7 @@ import L, {type LatLngTuple, type Marker as LeafletMarker} from "leaflet";
 import type {InterestPoint} from "@/api";
 import {renderToString} from "react-dom/server";
 import {useMemo, useRef, useState } from "react";
+import {Move} from "lucide-react";
 
 interface InterestPointMarkerProps {
     point: InterestPoint,
@@ -16,6 +17,8 @@ interface InterestPointMarkerProps {
 export default function InterestPointMarker({ point, selectedPoint, handleSelectPoint, drawingMode, editedPoint, setEditedPoint } : InterestPointMarkerProps) {
     const [position, setPosition] = useState<LatLngTuple>([point.latitude, point.longitude])
     const markerRef = useRef<LeafletMarker>(null);
+    const isEditable = drawingMode === 'editPoint' && point.id === editedPoint?.id;
+
     const eventHandlers = useMemo(
         () => ({
             click: () => {
@@ -40,27 +43,34 @@ export default function InterestPointMarker({ point, selectedPoint, handleSelect
             Math.abs(p1.longitude - p2.longitude) < tolerance;
     }
 
-    const getPointIcon = (point: InterestPoint) => {
+    const getPointIcon = () => {
         return L.divIcon({
             html: renderToString(
-                <div className="relative flex items-center justify-center">
-                    <span className={`h-6 w-6 rounded-full  shadow-lg border-2 border-white ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
-                    <span className={`absolute -bottom-1 h-2 w-2 rotate-45  ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
+                <div className="relative flex flex-col items-center">
+                    <div className="relative flex items-center justify-center z-10">
+                        <span className={`h-6 w-6 rounded-full shadow-lg border-2 border-white ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
+                        <span className={`absolute -bottom-1 h-2 w-2 rotate-45 ${arePointsEqual(point, selectedPoint) ? 'bg-red-500' : 'bg-gray-500'}`} />
+                    </div>
+                    {isEditable && (
+                        <div className="-mt-2 relative z-0">
+                            <Move className="h-6 w-6 text-blue-600 drop-shadow-md" strokeWidth={2.5} />
+                        </div>
+                    )}
                 </div>
             ),
             className: "",
-            iconSize: [24, 24],
-            iconAnchor: [12, 20],
+            iconSize: [32, isEditable ? 42 : 28],
+            iconAnchor: [16, isEditable ? 28 : 24],
         });
     }
 
     return (
         <Marker
             ref={markerRef}
-            draggable={drawingMode == 'editPoint'}
+            draggable={isEditable}
             key={point.id}
             position={position}
-            icon={getPointIcon(point)}
+            icon={getPointIcon()}
             eventHandlers={eventHandlers}
         />
     )
