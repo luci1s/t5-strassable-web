@@ -17,7 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import { z } from "zod";
 
-const fallback = "/projectsList" as const;
+const fallback = "/dashboard/projects" as const;
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({

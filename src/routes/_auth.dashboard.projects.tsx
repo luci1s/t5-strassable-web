@@ -93,63 +93,61 @@ function ProjectsPage() {
   };
 
   const handleFormSubmit = (data: { name: string; teamIds: string[] }) => {
-    const handleFormSubmit = (data: { name: string; teamIds: string[] }) => {
-      if (mode === "create") {
-        createProject.mutate(data, { onSuccess: handleFormCancel });
-      } else if (mode === "edit" && selectedProject) {
-        updateProject.mutate(
-          { id: selectedProject.id, data },
-          { onSuccess: handleFormCancel }
-        );
-      }
-    };
-
-    if (getProjectsQuery.isLoading) {
-      return <div>Loading...</div>;
+    if (mode === "create") {
+      createProject.mutate(data, { onSuccess: handleFormCancel });
+    } else if (mode === "edit" && selectedProject) {
+      updateProject.mutate(
+        { id: selectedProject.id, data },
+        { onSuccess: handleFormCancel }
+      );
     }
-
-    return (
-      <>
-        <div className="flex flex-col gap-4 w-full p-4  h-screen">
-          <h1 className="text-2xl font-bold">Projets</h1>
-          <ListViewer
-            items={getProjectsQuery.data || []}
-            getId={(p) => p.id}
-            getLabel={(p) => p.name}
-            filters={["All", "Team A", "Team B"]}
-            title="Projets"
-            onAdd={openCreateForm}
-            onEdit={(p) =>
-              router.navigate({
-                to: `/editor/$projectId/map`,
-                params: { projectId: p.id },
-              })
-            }
-            onDelete={(p) => console.log("Delete", p)}
-          />
-
-          {/* ------- MODALE ------- */}
-          <Dialog
-            open={mode !== null}
-            onOpenChange={(v) => !v && handleFormCancel()}
-          >
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>
-                  {mode === "create" ? "Créer un projet" : "Modifier un projet"}
-                </DialogTitle>
-              </DialogHeader>
-
-              <ProjectForm
-                mode={mode === "create" ? "create" : "edit"}
-                initialName={selectedProject?.name}
-                onCancel={handleFormCancel}
-                onSubmit={handleFormSubmit}
-              />
-            </DialogContent>
-          </Dialog>
-        </div>
-      </>
-    );
   };
+
+  if (getProjectsQuery.isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-4 w-full p-4  h-screen">
+        <h1 className="text-2xl font-bold">Projets</h1>
+        <ListViewer
+          items={getProjectsQuery.data || []}
+          getId={(p) => p.id}
+          getLabel={(p) => p.name}
+          filters={["All", "Team A", "Team B"]}
+          title="Projets"
+          onAdd={openCreateForm}
+          onEdit={(p) =>
+            router.navigate({
+              to: `/editor/$projectId/map`,
+              params: { projectId: p.id },
+            })
+          }
+          onDelete={(p) => console.log("Delete", p)}
+        />
+
+        {/* ------- MODALE ------- */}
+        <Dialog
+          open={mode !== null}
+          onOpenChange={(v) => !v && handleFormCancel()}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {mode === "create" ? "Créer un projet" : "Modifier un projet"}
+              </DialogTitle>
+            </DialogHeader>
+
+            <ProjectForm
+              mode={mode === "create" ? "create" : "edit"}
+              initialName={selectedProject?.name}
+              onCancel={handleFormCancel}
+              onSubmit={handleFormSubmit}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+    </>
+  );
 }
