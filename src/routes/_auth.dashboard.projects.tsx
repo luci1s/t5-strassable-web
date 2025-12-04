@@ -1,5 +1,10 @@
 // src/routes/projects.tsx
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
@@ -16,20 +21,22 @@ import {
 } from "@/components/ui/dialog";
 
 import type { Project } from "@/types/project";
+import NavBar from "@/components/NavBar";
+import { ListViewer } from "@/components/ListViewer";
 
-export const Route = createFileRoute("/_auth/projects")({
+export const Route = createFileRoute("/_auth/dashboard/projects")({
   component: ProjectsPage,
 });
 
 function ProjectsPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const navigate = useNavigate({ from: "/projects" });
 
   // ----------------------------------------------
   // LOAD PROJECTS
   // ----------------------------------------------
-  const { data: projects = [], isLoading } = useQuery({
-    queryKey: ["projects"],
+  const getProjectsQuery = useQuery({
+    queryKey: ["getProjects"],
     queryFn: async () => {
       const res = await api.project.projectControllerFindAllV1();
       return res.data;
@@ -41,10 +48,11 @@ function ProjectsPage() {
   // ----------------------------------------------
 
   const createProject = useMutation({
-    mutationFn: (data: { name: string }) =>
+    mutationFn: (data: { name: string; teamIds: string[] }) =>
       api.project.projectControllerCreateV1(data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
+  getProjectsQuery;
 
   const updateProject = useMutation({
     mutationFn: (payload: { id: string; data: { name: string } }) =>
@@ -65,6 +73,7 @@ function ProjectsPage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const openCreateForm = () => {
+    console.log("Add Project");
     setSelectedProject(null);
     setMode("create");
   };
@@ -83,7 +92,7 @@ function ProjectsPage() {
     setSelectedProject(null);
   };
 
-  const handleFormSubmit = (data: { name: string }) => {
+  const handleFormSubmit = (data: { name: string; teamIds: string[] }) => {
     if (mode === "create") {
       createProject.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "edit" && selectedProject) {
@@ -94,59 +103,51 @@ function ProjectsPage() {
     }
   };
 
+  if (getProjectsQuery.isLoading) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <>
-      <div className="flex w-full p-4 gap-4">
-        {/* ------- LISTE ------- */}
-        <div className="w-1/2 border rounded-md p-4">
-          <header className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-semibold">Gestion des projets</h1>
-            <Button onClick={openCreateForm}>Ajouter</Button>
-          </header>
+      <div className="flex flex-col gap-4 w-full p-4  h-screen">
+        <h1 className="text-2xl font-bold">Projets</h1>
+        <ListViewer
+          items={getProjectsQuery.data || []}
+          getId={(p) => p.id}
+          getLabel={(p) => p.name}
+          filters={["All", "Team A", "Team B"]}
+          title="Projets"
+          onAdd={openCreateForm}
+          onEdit={(p) =>
+            router.navigate({
+              to: `/editor/$projectId/map`,
+              params: { projectId: p.id },
+            })
+          }
+          onDelete={(p) => console.log("Delete", p)}
+        />
 
-          {isLoading ? (
-            <p>Chargement…</p>
-          ) : (
-            <ProjectList
-              projects={projects}
-              onEdit={openEditForm}
-              onDelete={handleDelete}
-              onSelect={(p) =>
-                navigate({
-                  to: "/projects/$projectId",
-                  params: { projectId: p.id },
-                })
-              }
+        {/* ------- MODALE ------- */}
+        <Dialog
+          open={mode !== null}
+          onOpenChange={(v) => !v && handleFormCancel()}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {mode === "create" ? "Créer un projet" : "Modifier un projet"}
+              </DialogTitle>
+            </DialogHeader>
+
+            <ProjectForm
+              mode={mode === "create" ? "create" : "edit"}
+              initialName={selectedProject?.name}
+              onCancel={handleFormCancel}
+              onSubmit={handleFormSubmit}
             />
-          )}
-        </div>
-
-        {/* ------- DÉTAIL ------- */}
-        <div className="w-1/2 border rounded-md p-4 min-h-[300px]">
-          <Outlet />
-        </div>
+          </DialogContent>
+        </Dialog>
       </div>
-
-      {/* ------- MODALE ------- */}
-      <Dialog
-        open={mode !== null}
-        onOpenChange={(v) => !v && handleFormCancel()}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {mode === "create" ? "Créer un projet" : "Modifier un projet"}
-            </DialogTitle>
-          </DialogHeader>
-
-          <ProjectForm
-            mode={mode === "create" ? "create" : "edit"}
-            initialName={selectedProject?.name}
-            onCancel={handleFormCancel}
-            onSubmit={handleFormSubmit}
-          />
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

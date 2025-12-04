@@ -5,11 +5,14 @@ import type { RawResult } from "leaflet-geosearch/lib/providers/openStreetMapPro
 import type { LatLngTuple } from "leaflet";
 
 interface SearchBarProps {
-  searchPosition: LatLngTuple | null
+  searchPosition: LatLngTuple | null;
   setSearchPosition: (search: LatLngTuple | null) => void;
 }
 
-export default function SearchBar({ setSearchPosition, searchPosition }: SearchBarProps) {
+export default function SearchBar({
+  setSearchPosition,
+  searchPosition,
+}: SearchBarProps) {
   const [search, setSearch] = useState<string>("");
   const [searchResults, setSearchResults] =
     useState<SearchResult<RawResult>[]>();
@@ -26,7 +29,7 @@ export default function SearchBar({ setSearchPosition, searchPosition }: SearchB
     const searchResults = await provider.search({ query: search });
 
     const filteredSearchResults = searchResults.filter((searchResult) =>
-      searchResult.raw.display_name.includes("Strasbourg"),
+      searchResult.raw.display_name.includes("Strasbourg")
     );
 
     setSearchResults(filteredSearchResults);
@@ -49,21 +52,21 @@ export default function SearchBar({ setSearchPosition, searchPosition }: SearchB
           placeholder="Entrez une adresse"
           type="text"
         />
-        {
-          searchPosition ?
-              <button
-                className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
-                onClick={() => setSearchPosition(null) }
-              >
-                Annuler
-              </button> :
-                <button
-                    className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
-                    type="submit"
-                >
-                Rechercher
-              </button>
-        }
+        {searchPosition ? (
+          <button
+            className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
+            onClick={() => setSearchPosition(null)}
+          >
+            Annuler
+          </button>
+        ) : (
+          <button
+            className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
+            type="submit"
+          >
+            Rechercher
+          </button>
+        )}
       </form>
       {searchResults && searchResults.length > 0 && (
         <div className="absolute top-full z-50 mt-1 max-h-96 w-full overflow-y-auto rounded-lg border-2 border-gray-300 bg-white shadow-lg">
