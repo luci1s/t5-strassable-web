@@ -13,6 +13,8 @@ import MapScreenshotButton from "@/components/MapScreenshotButton.tsx";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import type {InterestPoint} from "@/api";
 import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
+import {useQuery} from "@tanstack/react-query";
+import {api} from "@/lib/api.ts";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -54,6 +56,11 @@ export default function Map({
   editedPoint, setEditedPoint
 }: MapProps) {
   const [warning, setWarning] = useState<string | null>(null);
+  const { data: editedPointData } = useQuery({
+    queryKey: ['editedPoint', editedPoint?.id],
+    queryFn: () => api.interestPoint.interestPointControllerFindOneV1('a1pmpw5yqxppvn5xoab6riu4', editedPoint!.id),
+    enabled: editedPoint !== null
+  });
 
   const maxDisplayBounds: LatLngBoundsExpression = [
     [48.511071957473185, 7.66312274969549],
@@ -174,6 +181,19 @@ export default function Map({
     }
   }
 
+  function handleResetEditedPointPosition() {
+    console.log(editedPoint);
+    console.log(editedPointData?.data.latitude);
+    console.log(editedPointData?.data.longitude);
+    if (editedPoint && editedPointData?.data.latitude && editedPointData?.data.longitude) {
+      setEditedPoint({
+        ...editedPoint,
+        latitude: editedPointData.data.latitude,
+        longitude: editedPointData.data.longitude
+      });
+    }
+  }
+
   const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
     const allPoints = [...course, ...area];
 
@@ -222,7 +242,15 @@ export default function Map({
 
       { searchPosition && <Marker position={searchPosition}/> }
 
-      { drawingMode && <DrawingBar warning={warning} drawingMode={drawingMode} redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo} handleCancel={handleCancel} handleValidate={handleValidate}  deleteGeometry={deleteGeometry} handleFinish={handleFinish}/>}
+      { drawingMode &&
+          <DrawingBar
+              warning={warning} drawingMode={drawingMode}
+              redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo}
+              handleCancel={handleCancel} handleValidate={handleValidate} handleFinish={handleFinish}
+              deleteGeometry={deleteGeometry} handleResetEditedPointPosition={handleResetEditedPointPosition}
+          />
+      }
+
       { drawingMode && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
 
       { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }

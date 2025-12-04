@@ -1,8 +1,8 @@
 import {Marker} from "react-leaflet";
-import L, {type LatLngTuple, type Marker as LeafletMarker} from "leaflet";
+import L, {type Marker as LeafletMarker} from "leaflet";
 import type {InterestPoint} from "@/api";
 import {renderToString} from "react-dom/server";
-import {useMemo, useRef, useState } from "react";
+import {useMemo, useRef } from "react";
 import {Move} from "lucide-react";
 
 interface InterestPointMarkerProps {
@@ -15,7 +15,6 @@ interface InterestPointMarkerProps {
 }
 
 export default function InterestPointMarker({ point, selectedPoint, handleSelectPoint, drawingMode, editedPoint, setEditedPoint } : InterestPointMarkerProps) {
-    const [position, setPosition] = useState<LatLngTuple>([point.latitude, point.longitude])
     const markerRef = useRef<LeafletMarker>(null);
     const isEditable = drawingMode === 'editPoint' && point.id === editedPoint?.id;
 
@@ -26,10 +25,8 @@ export default function InterestPointMarker({ point, selectedPoint, handleSelect
             },
             dragend() {
                 const marker = markerRef.current
-                console.log(editedPoint);
                 if (marker != null && editedPoint) {
                     setEditedPoint({...editedPoint, latitude: marker.getLatLng().lat, longitude: marker.getLatLng().lng});
-                    setPosition([marker.getLatLng().lat, marker.getLatLng().lng]);
                 }
             }
         }),
@@ -69,7 +66,7 @@ export default function InterestPointMarker({ point, selectedPoint, handleSelect
             ref={markerRef}
             draggable={isEditable}
             key={point.id}
-            position={position}
+            position={isEditable ? [editedPoint.latitude, editedPoint.longitude] : [point.latitude, point.longitude]}
             icon={getPointIcon()}
             eventHandlers={eventHandlers}
         />

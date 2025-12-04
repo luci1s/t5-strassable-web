@@ -18,6 +18,7 @@ interface DrawingMessageProps {
     handleValidate: () => void;
     handleFinish: () => void;
     deleteGeometry: () => void;
+    handleResetEditedPointPosition: () => void
 }
 
 export default function DrawingBar({
@@ -30,7 +31,8 @@ export default function DrawingBar({
     handleValidate,
     handleCancel,
     handleFinish,
-    deleteGeometry
+    deleteGeometry,
+    handleResetEditedPointPosition
 } : DrawingMessageProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -50,14 +52,17 @@ export default function DrawingBar({
                 { (drawingMode == 'course' || drawingMode == 'area') &&
                     <DeleteButton deleteFunction={deleteGeometry}/>
                 }
+                { drawingMode == 'editPoint' &&   <Button className='cursor-pointer' onClick={() => { handleResetEditedPointPosition() }}>Réinitialiser</Button>}
             </div>
             <DrawingMessage warning={warning} drawingMode={drawingMode}/>
-            { (drawingMode == 'course' || drawingMode == 'area') &&
-                <CancelValidButtons handleCancel={handleCancel} handleValidate={handleValidate}/>
-            }
-            { (drawingMode == 'createPoint' || drawingMode == 'editPoint') &&
-                <Button className='cursor-pointer' onClick={handleFinish}>Terminé</Button>
-            }
+            <div>
+                { (drawingMode == 'course' || drawingMode == 'area') &&
+                    <CancelValidButtons handleCancel={handleCancel} handleValidate={handleValidate}/>
+                }
+                { (drawingMode == 'createPoint') &&
+                    <Button className='cursor-pointer' onClick={handleFinish}>Terminé</Button>
+                }
+            </div>
         </div>
     )
 }
