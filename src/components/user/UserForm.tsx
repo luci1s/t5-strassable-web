@@ -7,14 +7,12 @@ import {type FormEvent, useState} from "react";
 type UserFormProps = {
     mode: "create" | "edit";
     initialState: { name: string, username: string, email: string } | null;
-    onCancel: () => void;
     onSubmit: (data: { name: string, username: string, email: string, password: string }) => void;
 };
 
 export default function UserForm({
     mode,
     initialState,
-    onCancel,
     onSubmit,
 }: UserFormProps) {
     const [name, setName] = useState<string>(initialState?.name || "");
@@ -78,9 +76,6 @@ export default function UserForm({
                 </CardContent>
 
                 <CardFooter>
-                    <Button type="button" variant="outline" onClick={onCancel}>
-                        Annuler
-                    </Button>
                     <Button
                         type="submit"
                         className="w-full"

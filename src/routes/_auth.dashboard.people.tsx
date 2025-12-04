@@ -1,6 +1,6 @@
 import { ListViewer } from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client.ts";
 import { api } from "@/lib/api.ts";
@@ -16,7 +16,6 @@ import UserForm from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
 import type { Team } from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
-import NavBar from "@/components/NavBar";
 
 export const Route = createFileRoute("/_auth/dashboard/people")({
   component: RouteComponent,
@@ -223,7 +222,6 @@ function RouteComponent() {
                       email: selectedUser?.email || "",
                     }
               }
-              onCancel={handleFormCancel}
               onSubmit={handleUserFormSubmit}
             />
           )}
