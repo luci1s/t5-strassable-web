@@ -54,7 +54,7 @@ export default function NavBar() {
     NAVBAR_LINKS.default;
 
   // --- Transformer dynamiquement les URLs ---
-  const navigationLinks = baseLinks.map((link) => {
+  const navigationLinks = NAVBAR_LINKS.default.map((link) => {
     /*  if (projectId) {
       return {
         ...link,

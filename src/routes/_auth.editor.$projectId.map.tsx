@@ -9,11 +9,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
 import type { Course, Geometry, Area } from "@/types/geometry";
-import { FileDown } from "lucide-react";
+import { FileDown, MapIcon, WifiSyncIcon } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +28,7 @@ import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
 import NavBar from "@/components/NavBar";
+import InnerNavBar from "@/components/InnerNavBar";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -29,7 +36,6 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
-
   const [newPosition, setNewPosition] = useState<LatLngTuple | null>(null);
 
   const [savedCourse, setSavedCourse] = useState<Course>([]);
@@ -100,13 +106,44 @@ function RouteComponent() {
   }
   console.log("Current projectId : " + projectId);
 
+  const mapUrl = `/editor/${projectId}/map`;
+  const syncUrl = `/editor/${projectId}/app-connect`;
+
   return (
     <>
-      {/* Titre centré */}
-      <h1 className="mt-4 mb-4 text-center text-5xl font-bold uppercase">
-        Éditeur du projet : {projectId}
-      </h1>
+      {/* InnerNAvBar */}
+      <header className="border-b px-4 md:px-6">
+        <div className="flex h-16 items-center justify-center">
+          {/* Menu centré */}
+          <NavigationMenu>
+            <NavigationMenuList className="gap-6">
+              {/* Lien Map */}
+              <NavigationMenuItem>
+                <NavigationMenuLink href={mapUrl}>
+                  <MapIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Map</span>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
 
+              {/* Lien Sync */}
+              <NavigationMenuItem>
+                <NavigationMenuLink href={syncUrl}>
+                  <WifiSyncIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Sync avec le mobile</span>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
+        </div>
+      </header>
       {/* Conteneur principal qui prend tout l'espace restant */}
       <div className="flex h-[calc(100vh-160px)] w-full flex-row">
         {/* Colonne gauche (1/4) */}

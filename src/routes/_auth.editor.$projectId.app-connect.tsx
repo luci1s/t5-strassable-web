@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import NavigationMenu from "@/components/navigation-menu";
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import QRCode from "react-qr-code";
 import type { SetupTransfer, WsResponse } from "@/types/socket-events.ts";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
+import { MapIcon, WifiSyncIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/app-connect")({
   component: AppConnectPage,
@@ -67,9 +73,45 @@ function AppConnectPage() {
     };
   }, []);
 
+  console.log("Current projectId : " + projectId);
+
+  const mapUrl = `/editor/${projectId}/map`;
+  const syncUrl = `/editor/${projectId}/app-connect`;
   return (
     <>
-      <NavigationMenu projectId={projectId} />
+      {/* InnerNAvBar */}
+      <header className="border-b px-4 md:px-6">
+        <div className="flex h-16 items-center justify-center">
+          {/* Menu centré */}
+          <NavigationMenu>
+            <NavigationMenuList className="gap-6">
+              {/* Lien Map */}
+              <NavigationMenuItem>
+                <NavigationMenuLink href={mapUrl}>
+                  <MapIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Map</span>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+
+              {/* Lien Sync */}
+              <NavigationMenuItem>
+                <NavigationMenuLink href={syncUrl}>
+                  <WifiSyncIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Sync avec le mobile</span>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
+        </div>
+      </header>
 
       <div className="flex flex-col items-center w-full mt-10 gap-6">
         {/*/!* Title *!/*/}
