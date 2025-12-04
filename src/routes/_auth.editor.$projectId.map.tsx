@@ -27,14 +27,13 @@ import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
-import NavBar from "@/components/NavBar";
-import InnerNavBar from "@/components/InnerNavBar";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  const { projectId } = Route.useParams();
   const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
     null
   );
@@ -48,7 +47,7 @@ function RouteComponent() {
     queryKey: ["projects"],
     queryFn: () =>
       api.interestPoint.interestPointControllerFindAllV1(
-        "a1pmpw5yqxppvn5xoab6riu4"
+        projectId
       ),
   });
   const pointList: InterestPoint[] = pointListData?.data ?? [];
@@ -113,8 +112,6 @@ function RouteComponent() {
   function exportExcel() {
     console.log("FUNCTION : Exporting to Excel");
   }
-
-  const { projectId } = Route.useParams();
 
   console.log("Current projectId : " + projectId);
 
@@ -210,12 +207,14 @@ function RouteComponent() {
                     longitude={newPointPosition[1]}
                     setNewPointPosition={setNewPointPosition}
                     setDrawingMode={setDrawingMode}
+                    projectId={projectId}
                   />
                 ) : editedPoint ? (
                   <PointUpdateForm
                     editedPoint={editedPoint}
                     setEditedPoint={setEditedPoint}
                     setDrawingMode={setDrawingMode}
+                    projectId={projectId}
                   />
                 ) : (
                   <PointList
@@ -224,6 +223,7 @@ function RouteComponent() {
                     setSelectedPoint={setSelectedPoint}
                     setEditedPoint={setEditedPoint}
                     setDrawingMode={setDrawingMode}
+                    projectId={projectId}
                   />
                 )}
               </div>
@@ -276,6 +276,7 @@ function RouteComponent() {
               setNewPointPosition={setNewPointPosition}
               editedPoint={editedPoint}
               setEditedPoint={setEditedPoint}
+              projectId={projectId}
             />
           </div>
         </div>

@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **string** |  | [optional] [default to undefined]
 **teamIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
+**date** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -16,6 +17,7 @@ import { UpdateProjectDto } from './api';
 const instance: UpdateProjectDto = {
     name,
     teamIds,
+    date,
 };
 ```
 

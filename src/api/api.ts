@@ -37,7 +37,10 @@ export type CreateGeometryDtoTypeEnum = typeof CreateGeometryDtoTypeEnum[keyof t
 
 export interface CreateInterestPointDto {
     'title': string;
-    'blockType': string;
+    'securityElementType': object;
+    'securityElementCount': number;
+    'setAt'?: string;
+    'unsetAt'?: string;
     'comment'?: string;
     'latitude': number;
     'longitude': number;
@@ -53,6 +56,7 @@ export interface CreatePointDto {
 export interface CreateProjectDto {
     'name': string;
     'teamIds': Array<string>;
+    'date'?: string;
 }
 export interface CreateTeamDto {
     'members': Array<CreateMemberDto>;
@@ -75,17 +79,23 @@ export const GeometryType = {
 
 export type GeometryType = typeof GeometryType[keyof typeof GeometryType];
 
+
 export interface InterestPoint {
     'id': string;
     'projectId': string;
     'title': string;
-    'blockType': string;
+    'securityElementType': SecurityElementType;
+    'securityElementCount': number;
+    'setAt'?: string;
+    'unsetAt'?: string;
     'comment'?: string;
     'latitude': number;
     'longitude': number;
     'createdAt': string;
     'updatedAt': string;
 }
+
+
 export interface IntersectionTeamOmitTypeClass {
     'id': string;
     'name': string;
@@ -111,9 +121,24 @@ export interface Point {
 export interface Project {
     'id': string;
     'name': string;
+    'date'?: string;
     'createdAt': string;
     'updatedAt': string;
 }
+
+export const SecurityElementType = {
+    ReinforcedConcreteGuardrails: 'REINFORCED_CONCRETE_GUARDRAILS',
+    ConcreteBlocks: 'CONCRETE_BLOCKS',
+    VaubanBarriers: 'VAUBAN_BARRIERS',
+    HerasBarriers: 'HERAS_BARRIERS',
+    Obstacles: 'OBSTACLES',
+    BlockingVehicle: 'BLOCKING_VEHICLE',
+    Other: 'OTHER'
+} as const;
+
+export type SecurityElementType = typeof SecurityElementType[keyof typeof SecurityElementType];
+
+
 export interface Team {
     'id': string;
     'name': string;
@@ -133,7 +158,10 @@ export type UpdateGeometryDtoTypeEnum = typeof UpdateGeometryDtoTypeEnum[keyof t
 
 export interface UpdateInterestPointDto {
     'title'?: string;
-    'blockType'?: string;
+    'securityElementType'?: object;
+    'securityElementCount'?: number;
+    'setAt'?: string;
+    'unsetAt'?: string;
     'comment'?: string;
     'latitude'?: number;
     'longitude'?: number;
@@ -146,6 +174,7 @@ export interface UpdatePointDto {
 export interface UpdateProjectDto {
     'name'?: string;
     'teamIds'?: Array<string>;
+    'date'?: string;
 }
 export interface UpdateTeamDto {
     'name'?: string;
@@ -169,8 +198,8 @@ export interface User {
 
 
 export const UserRole = {
-    Admin: 'ADMIN',
-    User: 'USER'
+    Admin: 'admin',
+    User: 'user'
 } as const;
 
 export type UserRole = typeof UserRole[keyof typeof UserRole];

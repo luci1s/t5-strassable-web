@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **string** |  | [default to undefined]
 **teamIds** | **Array&lt;string&gt;** |  | [default to undefined]
+**date** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -16,6 +17,7 @@ import { CreateProjectDto } from './api';
 const instance: CreateProjectDto = {
     name,
     teamIds,
+    date,
 };
 ```
 
