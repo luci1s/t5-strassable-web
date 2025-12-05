@@ -34,27 +34,21 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
-    null
-  );
 
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
 
   const { data: pointListData } = useQuery({
-    queryKey: ["projects"],
+    queryKey: ["interestPoints", projectId],
     queryFn: () =>
-      api.interestPoint.interestPointControllerFindAllV1(
-        projectId
-      ),
+      api.interestPoint.interestPointControllerFindAllV1(projectId),
   });
   const pointList: InterestPoint[] = pointListData?.data ?? [];
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
-    null
-  );
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
     null
   );
@@ -109,24 +103,15 @@ function RouteComponent() {
     }
   };
 
-  function exportExcel() {
-    console.log("FUNCTION : Exporting to Excel");
-  }
-
-  console.log("Current projectId : " + projectId);
-
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
 
   return (
     <>
-      {/* InnerNAvBar */}
       <header className="border-b px-4 md:px-6">
         <div className="flex h-16 items-center justify-center">
-          {/* Menu centré */}
           <NavigationMenu>
             <NavigationMenuList className="gap-6">
-              {/* Lien Map */}
               <NavigationMenuItem>
                 <NavigationMenuLink
                   className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
@@ -141,7 +126,6 @@ function RouteComponent() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
 
-              {/* Lien Sync */}
               <NavigationMenuItem>
                 <NavigationMenuLink
                   className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
@@ -159,15 +143,15 @@ function RouteComponent() {
           </NavigationMenu>
         </div>
       </header>
-      {/* Conteneur principal qui prend tout l'espace restant */}
+
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
-        {/* Colonne gauche (1/4) */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           <SearchBar
             searchPosition={searchPosition}
             setSearchPosition={setSearchPosition}
           />
           <Separator className="bg-black" />
+
           <div className="flex justify-between items-center gap-2">
             <Select
               onValueChange={setSelectedMode}
@@ -179,25 +163,26 @@ function RouteComponent() {
               <SelectContent>
                 <SelectItem value="course">Parcours</SelectItem>
                 <SelectItem value="area">Zone</SelectItem>
-                <SelectItem value="point">Points d'intérêts</SelectItem>
+                <SelectItem value="point">Points d&apos;intérêt</SelectItem>
               </SelectContent>
             </Select>
+
             <Button
               disabled={
                 !selectedMode || drawingMode !== null || editedPoint != null
               }
-              className="cursor-pointer w-1/4"
               onClick={handleButtonClick}
+              className="cursor-pointer w-1/4"
             >
               {drawingMode !== null
                 ? "Dessin..."
-                : selectedMode == "point"
-                  ? "Ajouter"
-                  : "Dessiner"}
+                : selectedMode === "point"
+                ? "Ajouter"
+                : "Dessiner"}
             </Button>
           </div>
 
-          {selectedMode == "point" && (
+          {selectedMode === "point" && (
             <>
               <Separator className="bg-black" />
               <div className="flex-1 min-h-0 overflow-auto">
@@ -233,52 +218,49 @@ function RouteComponent() {
           <Separator className="bg-black mt-auto" />
           <Outlet />
 
-          <div className="flex items-center justify-center gap-1">
+          <div className="flex items-center justify-center gap-1 mt-2">
             <Button
               className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
               onClick={triggerScreenshot}
             >
-              <FileDown /> Exporter en PDF
+              <FileDown /> PDF
             </Button>
 
             <Button
               className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
-              onClick={exportExcel}
+              onClick={() => console.log("Export Excel")}
             >
-              <FileDown /> Exporter en Excel
+              <FileDown /> Excel
             </Button>
           </div>
         </div>
 
-        {/* Colonne droite (3/4) - Carte */}
         <div className="flex h-full w-3/4 p-4">
-          <div className="h-full w-full">
-            <Map
-              drawingMode={drawingMode}
-              selectedMode={selectedMode}
-              searchPosition={searchPosition}
-              course={course}
-              setCourse={setCourse}
-              area={area}
-              setArea={setArea}
-              pointList={pointList}
-              undoStack={undoStack}
-              setUndoStack={setUndoStack}
-              redoStack={redoStack}
-              setRedoStack={setRedoStack}
-              handleCancel={handleCancel}
-              handleValidate={handleValidate}
-              handleFinish={handleFinish}
-              deleteGeometry={deleteGeometry}
-              selectedPoint={selectedPoint}
-              setSelectedPoint={setSelectedPoint}
-              newPointPosition={newPointPosition}
-              setNewPointPosition={setNewPointPosition}
-              editedPoint={editedPoint}
-              setEditedPoint={setEditedPoint}
-              projectId={projectId}
-            />
-          </div>
+          <Map
+            drawingMode={drawingMode}
+            selectedMode={selectedMode}
+            searchPosition={searchPosition}
+            course={course}
+            setCourse={setCourse}
+            area={area}
+            setArea={setArea}
+            pointList={pointList}
+            undoStack={undoStack}
+            setUndoStack={setUndoStack}
+            redoStack={redoStack}
+            setRedoStack={setRedoStack}
+            handleCancel={handleCancel}
+            handleValidate={handleValidate}
+            handleFinish={handleFinish}
+            deleteGeometry={deleteGeometry}
+            selectedPoint={selectedPoint}
+            setSelectedPoint={setSelectedPoint}
+            newPointPosition={newPointPosition}
+            setNewPointPosition={setNewPointPosition}
+            editedPoint={editedPoint}
+            setEditedPoint={setEditedPoint}
+            projectId={projectId}
+          />
         </div>
       </div>
     </>
