@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { NavigationMenu } from "@/components/ui/navigation-menu";
 import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
@@ -74,106 +74,62 @@ function AppConnectPage() {
 
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
-  return (
-    <>
-      {/* InnerNAvBar */}
-      <header className="border-b px-4 md:px-6">
-        <div className="flex h-16 items-center justify-center">
-          {/* Menu centré */}
-          <NavigationMenu>
-            <NavigationMenuList className="gap-6">
-              {/* Lien Map */}
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className="flex flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
-                  href={mapUrl}
-                >
-                  <MapIcon
-                    aria-hidden="true"
-                    className="text-muted-foreground/80"
-                    size={16}
-                  />
-                  <span>Map</span>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
 
-              {/* Lien Sync */}
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
-                  href={syncUrl}
-                >
-                  <WifiSyncIcon
-                    aria-hidden="true"
-                    className="text-muted-foreground/80"
-                    size={16}
-                  />
-                  <span>Sync avec le mobile</span>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-        </div>
-      </header>
+  return (
+    <div className="px-4 py-10">
+      {/* Navigation  */}
+      <Button variant={"outline"}>
+        <Link to={mapUrl}>Retour à l'éditeur</Link>
+      </Button>
 
       <div className="flex flex-col items-center w-full mt-10 gap-6">
-        {/*/!* Title *!/*/}
+        {/* Title */}
         <h1 className="text-3xl font-bold text-gray-800">
           Connexion à l’application
         </h1>
 
-        {
-          /*/!* QR Code Card *!/*/ type !== null && qrData !== null && (
-            <div className="bg-white shadow-xl rounded-2xl p-6 flex flex-col items-center">
-              <QRCode
-                size={256}
-                value={qrData}
-                viewBox={`0 0 256 256`}
-                className="rounded-lg mb-4"
-              />
-              <Button
-                variant="outline"
-                disabled={!canStart}
-                onClick={handleStart}
-                className="
-                    bg-blue-600 text-white font-medium px-6 py-3
-                    rounded-xl shadow hover:bg-blue-700 transition
-                  "
-              >
-                Commencer{" "}
-                {type === "SOFTWARE_TO_APP" ? "l'envoi" : "la réception"}
-              </Button>
-            </div>
-          )
-        }
+        {/* QR Code */}
+        {type !== null && qrData !== null && (
+          <div className="bg-white shadow-xl rounded-2xl p-6 flex flex-col items-center">
+            <QRCode
+              size={256}
+              value={qrData}
+              viewBox={`0 0 256 256`}
+              className="rounded-lg mb-4"
+            />
+            <Button disabled={!canStart} onClick={handleStart}>
+              Commencer{" "}
+              {type === "SOFTWARE_TO_APP" ? "l'envoi" : "la réception"}
+            </Button>
+          </div>
+        )}
 
-        {
-          /*/!* Buttons *!/*/ type === null && (
-            <div className="flex gap-4 mt-4">
-              <button
-                onClick={() => handleSetup("SOFTWARE_TO_APP")}
-                type="button"
-                className="
+        {/* Buttons */}
+        {type === null && (
+          <div className="flex gap-4 mt-4">
+            <Button
+              onClick={() => handleSetup("SOFTWARE_TO_APP")}
+              type="button"
+              className="
                     bg-blue-600 text-white font-medium px-6 py-3
                     rounded-xl shadow hover:bg-blue-700 transition
                   "
-              >
-                Envoyer
-              </button>
-              <button
-                onClick={() => handleSetup("APP_TO_SOFTWARE")}
-                type="button"
-                className="
+            >
+              Envoyer
+            </Button>
+            <Button
+              onClick={() => handleSetup("APP_TO_SOFTWARE")}
+              type="button"
+              className="
                     bg-green-600 text-white font-medium px-6 py-3
                     rounded-xl shadow hover:bg-green-700 transition
                   "
-              >
-                Recevoir
-              </button>
-            </div>
-          )
-        }
+            >
+              Recevoir
+            </Button>
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }

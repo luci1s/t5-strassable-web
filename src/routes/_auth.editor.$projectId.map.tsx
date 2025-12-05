@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -110,52 +110,24 @@ function RouteComponent() {
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
 
+  const projectName = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => api.project.projectControllerFindOneV1(projectId),
+  }).data?.data.name;
+
   return (
     <>
-      <header className="border-b px-4 md:px-6">
-        <div className="flex h-16 items-center justify-center">
-          <NavigationMenu>
-            <NavigationMenuList className="gap-6">
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className="flex flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
-                  href={mapUrl}
-                >
-                  <MapIcon
-                    aria-hidden="true"
-                    className="text-muted-foreground/80"
-                    size={16}
-                  />
-                  <span>Map</span>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
-                  href={syncUrl}
-                >
-                  <WifiSyncIcon
-                    aria-hidden="true"
-                    className="text-muted-foreground/80"
-                    size={16}
-                  />
-                  <span>Sync avec le mobile</span>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-        </div>
-      </header>
-
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
+        {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
+          <h1 className="text-2xl font-bold truncate">
+            Project : {projectName}
+          </h1>
+          <Separator className="m-1" />
           <SearchBar
             searchPosition={searchPosition}
             setSearchPosition={setSearchPosition}
           />
-          <Separator className="bg-black" />
-
           <div className="flex justify-between items-center gap-2">
             <Select
               onValueChange={setSelectedMode}
@@ -185,60 +157,67 @@ function RouteComponent() {
                   : "Dessiner"}
             </Button>
           </div>
+          <Separator className="m-1" />
 
-          {selectedMode === "point" && (
-            <>
-              <Separator className="bg-black" />
-              <div className="flex-1 min-h-0 overflow-auto">
-                {newPointPosition ? (
-                  <PointCreationForm
-                    latitude={newPointPosition[0]}
-                    longitude={newPointPosition[1]}
-                    setNewPointPosition={setNewPointPosition}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                  />
-                ) : editedPoint ? (
-                  <PointUpdateForm
-                    editedPoint={editedPoint}
-                    setEditedPoint={setEditedPoint}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                  />
-                ) : (
-                  <PointList
-                    pointList={pointList}
-                    selectedPoint={selectedPoint}
-                    setSelectedPoint={setSelectedPoint}
-                    setEditedPoint={setEditedPoint}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                  />
-                )}
-              </div>
-            </>
-          )}
-
+          <>
+            {/* Tu avais besoin du "selectedMode === "point" &&"" pcq je l'ai enlevé ? */}
+            <div className="flex-1 min-h-0 overflow-auto">
+              {newPointPosition ? (
+                <PointCreationForm
+                  latitude={newPointPosition[0]}
+                  longitude={newPointPosition[1]}
+                  setNewPointPosition={setNewPointPosition}
+                  setDrawingMode={setDrawingMode}
+                  projectId={projectId}
+                />
+              ) : editedPoint ? (
+                <PointUpdateForm
+                  editedPoint={editedPoint}
+                  setEditedPoint={setEditedPoint}
+                  setDrawingMode={setDrawingMode}
+                  projectId={projectId}
+                />
+              ) : (
+                <PointList
+                  pointList={pointList}
+                  selectedPoint={selectedPoint}
+                  setSelectedPoint={setSelectedPoint}
+                  setEditedPoint={setEditedPoint}
+                  setDrawingMode={setDrawingMode}
+                  projectId={projectId}
+                />
+              )}
+            </div>
+          </>
           <Separator className="bg-black mt-auto" />
+          {/* Outlet */}
           <Outlet />
+          {/* Les bouttons */}
+          <>
+            <div className="flex items-center justify-center gap-1 mt-2">
+              <Button
+                className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
+                onClick={triggerScreenshot}
+              >
+                <FileDown /> PDF
+              </Button>
 
-          <div className="flex items-center justify-center gap-1 mt-2">
-            <Button
-              className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
-              onClick={triggerScreenshot}
-            >
-              <FileDown /> PDF
-            </Button>
+              <Button
+                className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
+                onClick={() => console.log("Export Excel")}
+              >
+                <FileDown /> Excel
+              </Button>
+            </div>
 
-            <Button
-              className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
-              onClick={() => console.log("Export Excel")}
-            >
-              <FileDown /> Excel
+            <Button variant={"outline"}>
+              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
             </Button>
-          </div>
+          </>
         </div>
 
+        {/* Map side */}
+        <Separator orientation="vertical" className="bg-black" />
         <div className="flex h-full w-3/4 p-4">
           <Map
             drawingMode={drawingMode}

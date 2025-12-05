@@ -99,7 +99,7 @@ function RouteComponent() {
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4 mb-4">
               <div className="space-y-2">
-                <Label htmlFor="email-login">Nom d'utilisateur</Label>
+                <Label htmlFor="email-login">Email</Label>
                 <Input
                   id="email-login"
                   type="text"
