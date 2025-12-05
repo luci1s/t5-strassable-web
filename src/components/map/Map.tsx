@@ -1,19 +1,19 @@
-import {MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer} from "react-leaflet";
+import { MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
-import {useState} from "react";
+import { useEffect, useState } from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type {Course, Area, Geometry} from "@/types/geometry";
+import type { Course, Area, Geometry } from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
-import {X} from "lucide-react";
-import {renderToString} from "react-dom/server";
+import { X } from "lucide-react";
+import { renderToString } from "react-dom/server";
 import L from "leaflet";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
-import type {InterestPoint} from "@/api";
+import type { InterestPoint } from "@/api";
 import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
-import {useQuery} from "@tanstack/react-query";
-import {api} from "@/lib/api.ts";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api.ts";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
 
 interface MapProps {
@@ -39,28 +39,141 @@ interface MapProps {
   setNewPointPosition: (point: LatLngTuple) => void;
   editedPoint: InterestPoint | null;
   setEditedPoint: (point: InterestPoint | null) => void;
-  projectId: string
+  projectId: string;
+}
+
+// forme minimale de ce que renvoie /geometries pour ce qui nous intéresse ici
+interface ApiGeometrySummary {
+  id: string;
+  type: "AREA" | "ROUTE";
+}
+
+// forme minimale de ce que renvoie /points
+interface ApiPoint {
+  latitude: number;
+  longitude: number;
+  rank: number;
+}
+
+interface CreateGeometryPayload {
+  type: "AREA" | "ROUTE";
+  geometry: Geometry;
 }
 
 export default function Map({
   searchPosition,
   drawingMode,
-  course, setCourse,
-  area, setArea,
+  course,
+  setCourse,
+  area,
+  setArea,
   pointList,
-  selectedPoint, setSelectedPoint,
-  undoStack, setUndoStack,
-  redoStack, setRedoStack,
-  handleCancel, handleValidate, handleFinish,
+  selectedPoint,
+  setSelectedPoint,
+  undoStack,
+  setUndoStack,
+  redoStack,
+  setRedoStack,
+  handleCancel,
+  handleValidate,
+  handleFinish,
   deleteGeometry,
-  newPointPosition, setNewPointPosition,
-  editedPoint, setEditedPoint, projectId
+  newPointPosition,
+  setNewPointPosition,
+  editedPoint,
+  setEditedPoint,
+  projectId,
 }: MapProps) {
   const [warning, setWarning] = useState<string | null>(null);
+
+  const showWarning = (message: string) => {
+    setWarning(message);
+    setTimeout(() => {
+      setWarning(null);
+    }, 2000);
+  };
+
+  /**
+   * Récupération du point d’intérêt édité (déjà existant dans ton code)
+   */
   const { data: editedPointData } = useQuery({
-    queryKey: ['editedPoint', editedPoint?.id],
-    queryFn: () => api.interestPoint.interestPointControllerFindOneV1(projectId, editedPoint!.id),
-    enabled: editedPoint !== null
+    queryKey: ["editedPoint", editedPoint?.id],
+    queryFn: () =>
+      api.interestPoint.interestPointControllerFindOneV1(projectId, editedPoint!.id),
+    enabled: editedPoint !== null,
+  });
+
+  /**
+   * Récupération des géométries existantes du projet (AREA / ROUTE)
+   */
+  const { data: geometriesResponse } = useQuery({
+    queryKey: ["geometries", projectId],
+    queryFn: () => api.geometry.geometryControllerFindAllV1(projectId),
+  });
+
+  const geometries: ApiGeometrySummary[] = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
+
+  const areaGeometry = geometries.find((g) => g.type === "AREA") ?? null;
+  const routeGeometry = geometries.find((g) => g.type === "ROUTE") ?? null;
+
+  /**
+   * Récupération des points pour chaque géométrie existante
+   * - Si une AREA existe ⇒ on charge ses points dans `area`
+   * - Si une ROUTE existe ⇒ on charge ses points dans `course`
+   */
+
+  const { data: areaPointsResponse } = useQuery({
+    queryKey: ["geometryPoints", projectId, areaGeometry?.id],
+    queryFn: () =>
+      api.point.pointControllerFindAllV1(projectId, areaGeometry!.id),
+    enabled: !!areaGeometry,
+  });
+
+  const { data: routePointsResponse } = useQuery({
+    queryKey: ["geometryPoints", projectId, routeGeometry?.id],
+    queryFn: () =>
+      api.point.pointControllerFindAllV1(projectId, routeGeometry!.id),
+    enabled: !!routeGeometry,
+  });
+
+  useEffect(() => {
+    if (areaPointsResponse?.data) {
+      const points = (areaPointsResponse.data as ApiPoint[])
+        .slice()
+        .sort((a, b) => a.rank - b.rank)
+        .map((p) => [p.latitude, p.longitude] as LatLngTuple);
+
+      setArea(points);
+    }
+  }, [areaPointsResponse, setArea]);
+
+  useEffect(() => {
+    if (routePointsResponse?.data) {
+      const points = (routePointsResponse.data as ApiPoint[])
+        .slice()
+        .sort((a, b) => a.rank - b.rank)
+        .map((p) => [p.latitude, p.longitude] as LatLngTuple);
+
+      setCourse(points);
+    }
+  }, [routePointsResponse, setCourse]);
+
+  /**
+   * Mutation : création d’une géométrie (AREA / ROUTE) + ses points
+   */
+  const createGeometryMutation = useMutation({
+    mutationFn: async ({ type, geometry }: CreateGeometryPayload) => {
+      const pointsDto = geometry.map(([lat, lng], index) => ({
+        latitude: lat,
+        longitude: lng,
+        rank: index,
+      }));
+
+      return api.geometry.geometryControllerCreateV1(projectId, {
+        type,
+        points: pointsDto,
+      });
+    },
   });
 
   const maxDisplayBounds: LatLngBoundsExpression = [
@@ -83,22 +196,22 @@ export default function Map({
   function getCrossIcon(color: string) {
     return L.divIcon({
       html: renderToString(<X size={24} color={color} strokeWidth={3} />),
-      className: '',
+      className: "",
       iconSize: [24, 24],
-      iconAnchor: [12, 12]
+      iconAnchor: [12, 12],
     });
   }
 
   const getNewPointIcon = () => {
     return L.divIcon({
       html: renderToString(
-          <div className="relative flex items-center justify-center animate-pulse">
-            <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
-            <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
-          <span className="h-2 w-2 rounded-full bg-white" />
-        </span>
-            <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
-          </div>
+        <div className="relative flex items-center justify-center animate-pulse">
+          <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
+          <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+            <span className="h-2 w-2 rounded-full bg-white" />
+          </span>
+          <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+        </div>,
       ),
       className: "",
       iconSize: [32, 32],
@@ -106,31 +219,31 @@ export default function Map({
     });
   };
 
-
   const handleMapClick = (position: LatLngTuple) => {
     if (drawingMode) {
-      if (drawingMode == 'course') {
+      if (drawingMode === "course") {
         addPointToGeometry(course, setCourse, position);
       }
-      if (drawingMode == 'area') {
+      if (drawingMode === "area") {
         addPointToGeometry(area, setArea, position);
       }
-      if (drawingMode == 'createPoint') {
+      if (drawingMode === "createPoint") {
         addInterestPoint(position);
       }
     }
   };
 
-  function addPointToGeometry(geometry: Geometry, setGeometry: (geometry: Geometry) => void, position: LatLngTuple) {
+  function addPointToGeometry(
+    geometry: Geometry,
+    setGeometry: (geometry: Geometry) => void,
+    position: LatLngTuple,
+  ) {
     if (isPositionInDrawBounds(position)) {
       setUndoStack([...undoStack, geometry]);
       setRedoStack([]);
       setGeometry([...geometry, position]);
     } else {
-      setWarning("Hors zone");
-      setTimeout(() => {
-        setWarning(null);
-      }, 2000);
+      showWarning("Hors zone");
     }
   }
 
@@ -139,23 +252,20 @@ export default function Map({
       setSelectedPoint(null);
       setNewPointPosition(position);
     } else {
-      setWarning("Hors zone");
-      setTimeout(() => {
-        setWarning(null);
-      }, 2000);
+      showWarning("Hors zone");
     }
   }
 
   const handleUndo = () => {
-    if (drawingMode == 'course') {
+    if (drawingMode === "course") {
       undoAction(course, setCourse);
     }
-    if (drawingMode == 'area') {
+    if (drawingMode === "area") {
       undoAction(area, setArea);
     }
-  }
+  };
 
-  function undoAction (geometry: Geometry, setGeometry: (geometry: Geometry) => void) {
+  function undoAction(geometry: Geometry, setGeometry: (geometry: Geometry) => void) {
     setRedoStack([...redoStack, geometry]);
     const undoGeometry = undoStack.pop();
     if (undoGeometry) {
@@ -164,15 +274,15 @@ export default function Map({
   }
 
   const handleRedo = () => {
-    if (drawingMode == 'course') {
+    if (drawingMode === "course") {
       redoAction(course, setCourse);
     }
-    if (drawingMode == 'area') {
+    if (drawingMode === "area") {
       redoAction(area, setArea);
     }
-  }
+  };
 
-  function redoAction(geometry: Geometry, setGeometry: (geometry: Geometry) => void){
+  function redoAction(geometry: Geometry, setGeometry: (geometry: Geometry) => void) {
     if (geometry) {
       setUndoStack([...undoStack, geometry]);
       const redoGeometry = redoStack.pop();
@@ -183,14 +293,11 @@ export default function Map({
   }
 
   function handleResetEditedPointPosition() {
-    console.log(editedPoint);
-    console.log(editedPointData?.data.latitude);
-    console.log(editedPointData?.data.longitude);
     if (editedPoint && editedPointData?.data.latitude && editedPointData?.data.longitude) {
       setEditedPoint({
         ...editedPoint,
         latitude: editedPointData.data.latitude,
-        longitude: editedPointData.data.longitude
+        longitude: editedPointData.data.longitude,
       });
     }
   }
@@ -226,46 +333,125 @@ export default function Map({
         setSelectedPoint(point);
       }
     }
-  }
+  };
+
+  /**
+   * Validation : crée la géométrie côté backend si possible,
+   * puis appelle le callback parent `handleValidate`.
+   *
+   * - On interdit la création d’une AREA si une AREA existe déjà.
+   * - On interdit la création d’une ROUTE si une ROUTE existe déjà.
+   */
+  const handleValidateInternal = async () => {
+    if (!drawingMode) {
+      handleValidate();
+      return;
+    }
+
+    try {
+      if (drawingMode === "course") {
+        if (routeGeometry) {
+          showWarning("Une géométrie de parcours existe déjà pour ce projet.");
+          return;
+        }
+
+        if (course.length > 0) {
+          await createGeometryMutation.mutateAsync({
+            type: "ROUTE",
+            geometry: course,
+          });
+        }
+      } else if (drawingMode === "area") {
+        if (areaGeometry) {
+          showWarning("Une zone de sécurité existe déjà pour ce projet.");
+          return;
+        }
+
+        if (area.length > 0) {
+          await createGeometryMutation.mutateAsync({
+            type: "AREA",
+            geometry: area,
+          });
+        }
+      }
+
+      handleValidate();
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement de la géométrie", error);
+      showWarning("Erreur lors de l'enregistrement de la géométrie.");
+    }
+  };
 
   return (
-    <MapContainer maxBounds={maxDisplayBounds} className="h-full w-full rounded-xl" style={{ zIndex: 0 }} center={[48.583726, 7.759735]} zoom={14}  maxZoom={22}
+    <MapContainer
+      maxBounds={maxDisplayBounds}
+      className="h-full w-full rounded-xl"
+      style={{ zIndex: 0 }}
+      center={[48.583726, 7.759735]}
+      zoom={14}
+      maxZoom={22}
       scrollWheelZoom={true}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
-        minZoom={12} maxZoom={22} maxNativeZoom={19}
+        minZoom={12}
+        maxZoom={22}
+        maxNativeZoom={19}
       />
-      <MapScreenshotEvent getCourseAndAreaBounds={getCourseAndAreaBounds}/>
+      <MapScreenshotEvent getCourseAndAreaBounds={getCourseAndAreaBounds} />
       <MapFlyTo newPosition={searchPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
-      { searchPosition && <Marker position={searchPosition}/> }
+      {searchPosition && <Marker position={searchPosition} />}
 
-      { drawingMode &&
-          <DrawingBar
-              warning={warning} drawingMode={drawingMode}
-              redoStack={redoStack} undoStack={undoStack} handleUndo={handleUndo} handleRedo={handleRedo}
-              handleCancel={handleCancel} handleValidate={handleValidate} handleFinish={handleFinish}
-              deleteGeometry={deleteGeometry} handleResetEditedPointPosition={handleResetEditedPointPosition}
+      {drawingMode && (
+        <DrawingBar
+          warning={warning}
+          drawingMode={drawingMode}
+          redoStack={redoStack}
+          undoStack={undoStack}
+          handleUndo={handleUndo}
+          handleRedo={handleRedo}
+          handleCancel={handleCancel}
+          handleValidate={handleValidateInternal}
+          handleFinish={handleFinish}
+          deleteGeometry={deleteGeometry}
+          handleResetEditedPointPosition={handleResetEditedPointPosition}
+        />
+      )}
+
+      {drawingMode && (
+        <Rectangle
+          bounds={maxDrawBounds}
+          pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }}
+        />
+      )}
+
+      {course.length > 0 && course[0] && (
+        <Marker position={course[0]} icon={getCrossIcon("blue")} />
+      )}
+      {course.length > 0 && course[course.length - 1] && (
+        <Marker position={course[course.length - 1]} icon={getCrossIcon("red")} />
+      )}
+      {course.length > 0 && <Polyline pathOptions={{ color: "black" }} positions={course} />}
+
+      {newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} />}
+
+      {pointList.length > 0 &&
+        pointList.map((point) => (
+          <InterestPointMarker
+            key={point.id}
+            point={point}
+            selectedPoint={selectedPoint}
+            handleSelectPoint={handleSelectPoint}
+            drawingMode={drawingMode}
+            editedPoint={editedPoint}
+            setEditedPoint={setEditedPoint}
           />
-      }
+        ))}
 
-      { drawingMode && <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", fillOpacity: 0, weight: 2 }} /> }
-
-      { course.length > 0 && course[0] && <Marker position={course[0]} icon={getCrossIcon('blue')} /> }
-      { course.length > 0 && course[course.length - 1] && <Marker position={course[course.length - 1]} icon={getCrossIcon('red')} /> }
-      { course.length > 0 && ( <Polyline pathOptions={{ color: "black" }} positions={course} /> ) }
-
-      { newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()}/> }
-
-      {
-        pointList.length > 0 && pointList.map((point) => (
-            <InterestPointMarker point={point} selectedPoint={selectedPoint} handleSelectPoint={handleSelectPoint} drawingMode={drawingMode} editedPoint={editedPoint} setEditedPoint={setEditedPoint}/>
-        ))
-      }
-      { area.length > 0 && ( <Polygon pathOptions={{ color: "black" }} positions={area} /> ) }
+      {area.length > 0 && <Polygon pathOptions={{ color: "black" }} positions={area} />}
     </MapContainer>
   );
 }

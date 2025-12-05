@@ -309,7 +309,6 @@ function RouteComponent() {
           {(mode === "createTeam" || mode === "updateTeam") && (
             <TeamForm
               team={selectedTeam}
-              onCancel={handleFormCancel}
               onSubmit={handleTeamFormSubmit}
             />
           )}

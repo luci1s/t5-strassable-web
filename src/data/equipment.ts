@@ -1,12 +1,13 @@
-// src/data/securityEquipment.ts
 
+// MAPPER DIRECTEMENT SUR L’ENUM PRISMA
 export enum EquipmentType {
-    GBA = 'GBA',
-    BLOC_BETON = 'BLOC_BETON',
-    BARRIERE_VAUBAN = 'BARRIERE_VAUBAN',
-    BARRIERE_HERAS = 'BARRIERE_HERAS',
-    OBSTACLE = 'OBSTACLE',
-    ENGIN_BLOCAGE = 'ENGIN_BLOCAGE'
+    REINFORCED_CONCRETE_GUARDRAILS = 'REINFORCED_CONCRETE_GUARDRAILS',
+    CONCRETE_BLOCKS = 'CONCRETE_BLOCKS',
+    VAUBAN_BARRIERS = 'VAUBAN_BARRIERS',
+    HERAS_BARRIERS = 'HERAS_BARRIERS',
+    OBSTACLES = 'OBSTACLES',
+    BLOCKING_VEHICLE = 'BLOCKING_VEHICLE',
+    OTHER = 'OTHER'
 }
 
 export interface SecurityEquipment {
@@ -22,146 +23,115 @@ export interface SecurityEquipment {
     variants?: string[];
 }
 
+// REMPLACER LES TYPES PAR LES ENUM PRISMA CORRESPONDANTS
 export const securityEquipments: SecurityEquipment[] = [
     {
         id: 'gba-2m',
-        type: EquipmentType.GBA,
+        type: EquipmentType.REINFORCED_CONCRETE_GUARDRAILS,
         label: 'GBA 2m',
         description: 'Glissière béton armé',
-        dimensions: {
-            width: 0.6,
-            length: 2,
-        }
+        dimensions: { width: 0.6, length: 2 }
     },
     {
         id: 'gba-1m',
-        type: EquipmentType.GBA,
+        type: EquipmentType.REINFORCED_CONCRETE_GUARDRAILS,
         label: 'GBA 1m',
         description: 'Glissière béton armé',
-        dimensions: {
-            width: 0.6,
-            length: 1,
-        }
+        dimensions: { width: 0.6, length: 1 }
     },
     {
         id: 'bloc-petit',
-        type: EquipmentType.BLOC_BETON,
+        type: EquipmentType.CONCRETE_BLOCKS,
         label: 'Bloc béton 1m',
         description: 'Bloc de béton',
-        dimensions: {
-            width: 0.6,
-            height: 0.6,
-            length: 1
-        }
+        dimensions: { width: 0.6, height: 0.6, length: 1 }
     },
     {
         id: 'bloc-grand',
-        type: EquipmentType.BLOC_BETON,
+        type: EquipmentType.CONCRETE_BLOCKS,
         label: 'Bloc béton 2,5m',
         description: 'Bloc de béton',
-        dimensions: {
-            width: 0.6,
-            height: 0.6,
-            length: 2.5
-        }
+        dimensions: { width: 0.6, height: 0.6, length: 2.5 }
     },
     {
         id: 'barriere-vauban',
-        type: EquipmentType.BARRIERE_VAUBAN,
+        type: EquipmentType.VAUBAN_BARRIERS,
         label: 'Barrière Vauban',
         description: 'Barrière de délimitation',
-        dimensions: {
-            length: 2
-        }
+        dimensions: { length: 2 }
     },
     {
         id: 'barriere-heras',
-        type: EquipmentType.BARRIERE_HERAS,
+        type: EquipmentType.HERAS_BARRIERS,
         label: 'Barrière Héras',
-        description: 'Délimitation de surface d\'accueil de personnes',
-        dimensions: {
-            length: 3.5
-        },
-        variants: ['Standard', 'Avec voile d\'occultation']
+        description: 'Délimitation de surface d’accueil',
+        dimensions: { length: 3.5 },
+        variants: ['Standard', 'Avec voile d’occultation']
     },
     {
         id: 'obstacle-standard',
-        type: EquipmentType.OBSTACLE,
+        type: EquipmentType.OBSTACLES,
         label: 'Obstacle standard',
-        description: 'Module d\'obstacle',
-        dimensions: {
-            width: 0.95
-        }
+        description: 'Module d’obstacle',
+        dimensions: { width: 0.95 }
     },
     {
         id: 'obstacle-extremite',
-        type: EquipmentType.OBSTACLE,
+        type: EquipmentType.OBSTACLES,
         label: 'Obstacle extrémité',
-        description: 'Module d\'obstacle extrémité',
-        dimensions: {
-            width: 1.05
-        }
+        description: 'Module d’obstacle extrémité',
+        dimensions: { width: 1.05 }
     },
     {
         id: 'engin-8m',
-        type: EquipmentType.ENGIN_BLOCAGE,
+        type: EquipmentType.BLOCKING_VEHICLE,
         label: 'Engin de blocage 8m',
         description: 'Engins routiers pour bloquer les rues',
-        dimensions: {
-            length: 8
-        }
+        dimensions: { length: 8 }
     },
     {
         id: 'engin-935m',
-        type: EquipmentType.ENGIN_BLOCAGE,
+        type: EquipmentType.BLOCKING_VEHICLE,
         label: 'Engin de blocage 9,35m',
         description: 'Engins routiers pour bloquer les rues',
-        dimensions: {
-            length: 9.35
-        }
+        dimensions: { length: 9.35 }
     },
     {
         id: 'engin-95m',
-        type: EquipmentType.ENGIN_BLOCAGE,
+        type: EquipmentType.BLOCKING_VEHICLE,
         label: 'Engin de blocage 9,5m',
         description: 'Engins routiers pour bloquer les rues',
-        dimensions: {
-            length: 9.5
-        }
+        dimensions: { length: 9.5 }
     },
     {
         id: 'engin-11m',
-        type: EquipmentType.ENGIN_BLOCAGE,
+        type: EquipmentType.BLOCKING_VEHICLE,
         label: 'Engin de blocage 11m',
         description: 'Engins routiers pour bloquer les rues',
-        dimensions: {
-            length: 11
-        }
+        dimensions: { length: 11 }
     },
     {
         id: 'engin-16m',
-        type: EquipmentType.ENGIN_BLOCAGE,
+        type: EquipmentType.BLOCKING_VEHICLE,
         label: 'Engin de blocage 16m',
         description: 'Engins routiers pour bloquer les rues',
-        dimensions: {
-            length: 16
-        }
+        dimensions: { length: 16 }
     }
 ];
 
+// LABELS MIS À JOUR POUR PRENDRE EN COMPTE LES VALEURS PRISMA
 export const equipmentTypeLabels: Record<EquipmentType, string> = {
-    [EquipmentType.GBA]: 'Glissières béton armé (GBA)',
-    [EquipmentType.BLOC_BETON]: 'Blocs de béton',
-    [EquipmentType.BARRIERE_VAUBAN]: 'Barrières Vauban',
-    [EquipmentType.BARRIERE_HERAS]: 'Barrières Héras',
-    [EquipmentType.OBSTACLE]: 'Obstacles',
-    [EquipmentType.ENGIN_BLOCAGE]: 'Engins de blocage'
+    [EquipmentType.REINFORCED_CONCRETE_GUARDRAILS]: 'Glissières béton armé (GBA)',
+    [EquipmentType.CONCRETE_BLOCKS]: 'Blocs de béton',
+    [EquipmentType.VAUBAN_BARRIERS]: 'Barrières Vauban',
+    [EquipmentType.HERAS_BARRIERS]: 'Barrières Héras',
+    [EquipmentType.OBSTACLES]: 'Obstacles',
+    [EquipmentType.BLOCKING_VEHICLE]: 'Engins de blocage',
+    [EquipmentType.OTHER]: 'Autre'
 };
 
-export const getEquipmentsByType = (type: EquipmentType): SecurityEquipment[] => {
-    return securityEquipments.filter(eq => eq.type === type);
-};
+export const getEquipmentsByType = (type: EquipmentType): SecurityEquipment[] =>
+    securityEquipments.filter(eq => eq.type === type);
 
-export const getEquipmentById = (id: string): SecurityEquipment | undefined => {
-    return securityEquipments.find(eq => eq.id === id);
-};
+export const getEquipmentById = (id: string): SecurityEquipment | undefined =>
+    securityEquipments.find(eq => eq.id === id);
