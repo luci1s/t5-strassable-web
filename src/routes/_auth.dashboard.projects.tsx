@@ -116,7 +116,6 @@ function ProjectsPage() {
   return (
     <div className="flex flex-col gap-4 w-full p-4 h-screen">
       <h1 className="text-2xl font-bold">Projets</h1>
-
       <ListViewer
         items={getProjectsQuery.data || []}
         getId={(p) => p.id}

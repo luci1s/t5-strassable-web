@@ -113,16 +113,30 @@ function RouteComponent() {
           <NavigationMenu>
             <NavigationMenuList className="gap-6">
               <NavigationMenuItem>
-                <NavigationMenuLink href={mapUrl}>
-                  <MapIcon className="text-muted-foreground/80" size={16} />
+                <NavigationMenuLink
+                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  href={mapUrl}
+                >
+                  <MapIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
                   <span>Map</span>
                 </NavigationMenuLink>
               </NavigationMenuItem>
 
               <NavigationMenuItem>
-                <NavigationMenuLink href={syncUrl}>
-                  <WifiSyncIcon className="text-muted-foreground/80" size={16} />
-                  <span>Sync mobile</span>
+                <NavigationMenuLink
+                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  href={syncUrl}
+                >
+                  <WifiSyncIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Sync avec le mobile</span>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             </NavigationMenuList>

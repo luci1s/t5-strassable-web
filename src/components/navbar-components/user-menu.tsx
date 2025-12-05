@@ -3,7 +3,8 @@ import {
   BookOpenIcon,
   Layers2Icon,
   LogOutIcon,
-  PinIcon, UserIcon,
+  PinIcon,
+  UserIcon,
   UserPenIcon,
 } from "lucide-react";
 
@@ -17,8 +18,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {authClient} from "@/lib/auth-client.ts";
-import {useAuth} from "@/providers/auth.tsx";
+import { authClient } from "@/lib/auth-client.ts";
+import { useAuth } from "@/providers/auth.tsx";
 
 export default function UserMenu() {
   const { user } = useAuth();
@@ -35,7 +36,7 @@ export default function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button className="h-auto p-0 hover:bg-transparent" variant="ghost">
-            <UserIcon aria-hidden="true" className="opacity-60" size={16} />
+          <UserIcon aria-hidden="true" className="opacity-60" size={16} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-w-64">
@@ -47,36 +48,13 @@ export default function UserMenu() {
             {user?.email}
           </span>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <BoltIcon aria-hidden="true" className="opacity-60" size={16} />
-            <span>Option 1</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Layers2Icon aria-hidden="true" className="opacity-60" size={16} />
-            <span>Option 2</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <BookOpenIcon aria-hidden="true" className="opacity-60" size={16} />
-            <span>Option 3</span>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <PinIcon aria-hidden="true" className="opacity-60" size={16} />
-            <span>Option 4</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <UserPenIcon aria-hidden="true" className="opacity-60" size={16} />
-            <span>Option 5</span>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
+
         <DropdownMenuSeparator />
         <DropdownMenuItem>
-          <LogOutIcon aria-hidden="true" className="opacity-60" size={16} />
-          <Button onClick={handleLogout}>Logout</Button>
+          <Button onClick={handleLogout}>
+            <LogOutIcon aria-hidden="true" className="opacity-60" size={16} />
+            Se déconnecter
+          </Button>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
