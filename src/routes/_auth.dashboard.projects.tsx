@@ -7,7 +7,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { ListViewer } from "@/components/ListViewer";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 
@@ -115,7 +114,6 @@ function ProjectsPage() {
 
   return (
     <div className="flex flex-col gap-4 w-full p-4 h-screen">
-      <h1 className="text-2xl font-bold">Projets</h1>
       <ListViewer
         items={getProjectsQuery.data || []}
         getId={(p) => p.id}
