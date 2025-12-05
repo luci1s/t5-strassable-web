@@ -188,6 +188,7 @@ export default function Map({
   function getCrossIcon(color: string) {
     return L.divIcon({
       html: renderToString(<X size={24} color={color} />),
+      className: '',
       iconSize: [24, 24],
       iconAnchor: [12, 12],
     });
