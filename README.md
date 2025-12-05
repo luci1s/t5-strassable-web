@@ -97,7 +97,11 @@ components/
 
 ```typescript
 lib/
-├── api.ts            # Configuration et instances API
+├── api.ts
+
+```
+
+# Configuration et instances API
 
 ---
 
@@ -112,15 +116,15 @@ lib/
 
 ## Commits (Conventional Commits)
 
-```
-
 feat: nouvelle fonctionnalité
-fix: correction d'un bug
-chore: tâches internes
-style: formatage
-refactor: refactorisation sans changement fonctionnel
 
-````
+fix: correction d'un bug
+
+chore: tâches internes
+
+style: formatage
+
+refactor: refactorisation sans changement fonctionnel
 
 ---
 
@@ -128,18 +132,18 @@ refactor: refactorisation sans changement fonctionnel
 
 1. Crée une branche :
 
-   ```bash
-   git checkout -b feature/nouvelle-fonction
-````
+```bash
+git checkout -b feature/nouvelle-fonction
+```
 
 2. Développe la fonctionnalité
 3. Exécute les tests
 4. Commit propre
 5. Push :
 
-   ```bash
-   git push origin feature/nouvelle-fonction
-   ```
+```bash
+git push origin feature/nouvelle-fonction
+```
 
 6. Ouvre une Pull Request vers `dev`
 

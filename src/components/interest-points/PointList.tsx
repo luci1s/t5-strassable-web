@@ -63,8 +63,7 @@ export default function PointList({
         <ScrollArea className="h-full">
           <div className="flex flex-col gap-2 pr-2">
             {pointList.map((point) => {
-              const isSelected =
-                selectedPoint?.id === point.id;
+              const isSelected = selectedPoint?.id === point.id;
               const isOpen = openId === point.id;
 
               const label =
@@ -72,12 +71,13 @@ export default function PointList({
                 point.securityElementType;
 
               return (
+                /*  TODO: à revoir
+                N'a pas l'air clean comme code + crée des prblm d'affichage avec les couleurs et le hover 
+                 */
                 <Collapsible
                   key={point.id}
                   open={isOpen}
-                  onOpenChange={(open) =>
-                    setOpenId(open ? point.id : null)
-                  }
+                  onOpenChange={(open) => setOpenId(open ? point.id : null)}
                   className={`border rounded-lg ${
                     isSelected
                       ? "bg-blue-600 text-white"
@@ -134,9 +134,7 @@ export default function PointList({
 
                         <div>
                           <p className="text-xs">Dépose</p>
-                          <p className="text-sm">
-                            {formatDate(point.unsetAt)}
-                          </p>
+                          <p className="text-sm">{formatDate(point.unsetAt)}</p>
                         </div>
 
                         {point.comment && (
@@ -149,6 +147,7 @@ export default function PointList({
                         <div className="flex gap-2 mt-2">
                           <Button
                             className="w-1/2"
+                            variant="destructive"
                             onClick={() => deleteMutation.mutate()}
                           >
                             <Trash2 /> Supprimer
