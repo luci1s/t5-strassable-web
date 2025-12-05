@@ -204,6 +204,7 @@ export default function Map({
           </span>
         </div>,
       ),
+      className : "",
       iconSize: [32, 32],
       iconAnchor: [16, 24],
     });
