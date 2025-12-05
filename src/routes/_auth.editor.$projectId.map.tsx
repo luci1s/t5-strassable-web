@@ -35,7 +35,9 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
+    null
+  );
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
   const [course, setCourse] = useState<Course>([]);
@@ -48,7 +50,9 @@ function RouteComponent() {
   });
   const pointList: InterestPoint[] = pointListData?.data ?? [];
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
+    null
+  );
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
     null
   );
@@ -114,7 +118,7 @@ function RouteComponent() {
             <NavigationMenuList className="gap-6">
               <NavigationMenuItem>
                 <NavigationMenuLink
-                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  className="flex flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
                   href={mapUrl}
                 >
                   <MapIcon
@@ -177,8 +181,8 @@ function RouteComponent() {
               {drawingMode !== null
                 ? "Dessin..."
                 : selectedMode === "point"
-                ? "Ajouter"
-                : "Dessiner"}
+                  ? "Ajouter"
+                  : "Dessiner"}
             </Button>
           </div>
 
