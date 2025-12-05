@@ -52,11 +52,10 @@ export function ProjectForm({
           onValueChange={(value) => setTeamIds([value])}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Affecter une Squad" />
+            <SelectValue placeholder="Affecter une équipe" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectLabel>Squad</SelectLabel>
               {teams.map((t) => (
                 <SelectItem key={t.id} value={t.id}>
                   {t.name}

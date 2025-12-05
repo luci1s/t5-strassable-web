@@ -14,12 +14,8 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover"
-
-const members = [
-    { id: "1", name: "membre1" },
-    { id: "2", name: "membre2" },
-    { id: "3", name: "membre3" },
-]
+import {useQuery} from "@tanstack/react-query";
+import {authClient} from "@/lib/auth-client.ts";
 
 interface MemberMultiSelectProps {
     value: string[];
@@ -29,12 +25,30 @@ interface MemberMultiSelectProps {
 export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
     const [open, setOpen] = useState(false);
 
+    const getUsersQuery = useQuery({
+        queryKey: ["getUsers"],
+        queryFn: async () =>
+            await authClient.admin.listUsers({
+                query: {
+                    sortBy: "name",
+                    sortDirection: "desc",
+                    filterField: "role",
+                    filterValue: "user",
+                    filterOperator: "eq",
+                },
+            }),
+    });
+
     const handleSelect = (memberId: string) => {
         const newValue = value.includes(memberId)
             ? value.filter(id => id !== memberId)
             : [...value, memberId];
         onChange(newValue);
     };
+
+    if (getUsersQuery.isLoading) {
+        return <div>Loading...</div>;
+    }
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -56,7 +70,7 @@ export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
                     <CommandInput placeholder="Rechercher un membre..." />
                     <CommandEmpty>Aucun membre trouvé.</CommandEmpty>
                     <CommandGroup>
-                        {members.map((membre) => (
+                        {getUsersQuery.data?.data?.users.map((membre) => (
                             <CommandItem
                                 key={membre.id}
                                 onSelect={() => handleSelect(membre.id)}

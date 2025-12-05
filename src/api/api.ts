@@ -59,8 +59,8 @@ export interface CreateProjectDto {
     'date'?: string;
 }
 export interface CreateTeamDto {
-    'members': Array<CreateMemberDto>;
     'name': string;
+    'members': Array<string>;
 }
 export interface Geometry {
     'id': string;
@@ -178,6 +178,7 @@ export interface UpdateProjectDto {
 }
 export interface UpdateTeamDto {
     'name'?: string;
+    'members'?: Array<string>;
 }
 export interface User {
     'id': string;
@@ -186,13 +187,12 @@ export interface User {
     'emailVerified': boolean;
     'image'?: string;
     'role': UserRole;
-    'username': string;
-    'displayUsername'?: string;
     'createdAt': string;
     'updatedAt': string;
     'banned'?: boolean;
     'banReason'?: string;
     'banExpires'?: string;
+    'isAnonymous'?: boolean;
 }
 
 
