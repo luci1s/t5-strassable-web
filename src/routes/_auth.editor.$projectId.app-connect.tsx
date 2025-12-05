@@ -42,6 +42,8 @@ function AppConnectPage() {
               const qrInfo = {
                   transferId: data.data?.transferId,
                   ip: data.data?.ip,
+                  portWs: data.data?.portWs,
+                  portHttp: data.data?.portHttp,
               };
               setQrData(JSON.stringify(qrInfo));
           } else {

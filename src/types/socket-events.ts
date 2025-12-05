@@ -7,4 +7,6 @@ export type WsResponse<TData> = {
 export type SetupTransfer = {
     transferId: string;
     ip: string;
+    portWs: number;
+    portHttp: number;
 };
