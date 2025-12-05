@@ -242,7 +242,7 @@ function RouteComponent() {
 
   return (
     <div className="w-full h-full p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 p-3 gap-4 h-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
         <div className="w-full h-full">
           <ListViewer
             title="Personnes"
