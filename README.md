@@ -147,7 +147,10 @@ refactor: refactorisation sans changement fonctionnel
 
 # 🧰 Variables d’environnement
 
-...
+```
+VITE_WEBSOCKET_PORT="your_api_http_port"
+VITE_HTTP_PORT="your_api_websocket_port"
+```
 
 ---
 

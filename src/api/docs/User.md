@@ -11,13 +11,12 @@ Name | Type | Description | Notes
 **emailVerified** | **boolean** |  | [default to undefined]
 **image** | **string** |  | [optional] [default to undefined]
 **role** | [**UserRole**](UserRole.md) |  | [default to undefined]
-**username** | **string** |  | [default to undefined]
-**displayUsername** | **string** |  | [optional] [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
 **banned** | **boolean** |  | [optional] [default to undefined]
 **banReason** | **string** |  | [optional] [default to undefined]
 **banExpires** | **string** |  | [optional] [default to undefined]
+**isAnonymous** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -31,13 +30,12 @@ const instance: User = {
     emailVerified,
     image,
     role,
-    username,
-    displayUsername,
     createdAt,
     updatedAt,
     banned,
     banReason,
     banExpires,
+    isAnonymous,
 };
 ```
 

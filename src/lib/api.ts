@@ -13,7 +13,7 @@ import axios from "axios";
  * 1. Global Axios instance
  */
 export const axiosInstance = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: `http://localhost:${import.meta.env.VITE_HTTP_PORT}`,
   timeout: 5000,
   withCredentials: true,
 });
@@ -21,9 +21,7 @@ export const axiosInstance = axios.create({
 /**
  * 2. OpenAPI Configuration using axios
  */
-const configuration = new Configuration({
-  basePath: "http://localhost:8000",
-});
+const configuration = new Configuration({});
 
 /**
  * 3. Instantiate all API clients with axios

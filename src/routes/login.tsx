@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import React, { useState } from "react";
 import { authClient } from "@/lib/auth-client.ts";
@@ -40,7 +39,6 @@ function RouteComponent() {
 
   const [fullname, setFullname] = useState("");
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const search = Route.useSearch();
@@ -49,8 +47,8 @@ function RouteComponent() {
     e.preventDefault();
     setIsLoading(true);
 
-    const { error } = await authClient.signIn.username({
-      username,
+    const { error } = await authClient.signIn.email({
+      email,
       password,
     });
 
@@ -70,7 +68,6 @@ function RouteComponent() {
     const { error } = await authClient.signUp.email({
       email,
       name: fullname,
-      username,
       password,
     });
 
@@ -102,14 +99,14 @@ function RouteComponent() {
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4 mb-4">
               <div className="space-y-2">
-                <Label htmlFor="username-login">Nom d'utilisateur</Label>
+                <Label htmlFor="email-login">Nom d'utilisateur</Label>
                 <Input
-                  id="username-login"
+                  id="email-login"
                   type="text"
-                  autoComplete="username"
+                  autoComplete="email"
                   required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
 
@@ -152,18 +149,6 @@ function RouteComponent() {
                   required
                   value={fullname}
                   onChange={(e) => setFullname(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="username-signup">Nom d'utilisateur</Label>
-                <Input
-                  id="username-signup"
-                  type="text"
-                  autoComplete="username"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
                 />
               </div>
 

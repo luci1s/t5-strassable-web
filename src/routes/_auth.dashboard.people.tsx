@@ -55,22 +55,15 @@ function RouteComponent() {
   const createUserMutation = useMutation({
     mutationFn: async ({
       name,
-      username,
       email,
-      password,
     }: {
       name: string;
-      username: string;
       email: string;
-      password: string;
     }) =>
       await authClient.admin.createUser({
         name,
         email,
-        password,
-        data: {
-          username,
-        },
+        password: "",
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
   });
@@ -78,17 +71,14 @@ function RouteComponent() {
   const updateUserMutation = useMutation({
     mutationFn: async ({
       name,
-      username,
       email,
     }: {
       name: string;
-      username: string;
       email: string;
     }) =>
       await authClient.admin.updateUser({
         userId: selectedUser!.id,
         data: {
-          username,
           name,
           email,
         },
@@ -176,15 +166,13 @@ function RouteComponent() {
 
   const handleUserFormSubmit = (data: {
     name: string;
-    username: string;
     email: string;
-    password: string;
   }) => {
     if (mode === "createMember") {
       createUserMutation.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "updateMember" && selectedUser) {
       updateUserMutation.mutate(
-        { name: data.name, username: data.username, email: data.email },
+        { name: data.name, email: data.email },
         { onSuccess: handleFormCancel }
       );
     }
@@ -206,13 +194,14 @@ function RouteComponent() {
     if (mode === "createTeam") {
       const dto: CreateTeamDto = {
         name: data.name,
-        members: data.memberIds.map((userId) => ({ userId })),
+        members: data.memberIds,
       };
 
       createTeamMutation.mutate(dto, { onSuccess: handleFormCancel });
     } else if (mode === "updateTeam" && selectedTeam) {
       const dto: UpdateTeamDto = {
         name: data.name,
+        members: data.memberIds,
       };
 
       updateTeamMutation.mutate(
@@ -297,11 +286,9 @@ function RouteComponent() {
                   ? null
                   : {
                       name: selectedUser?.name || "",
-                      username: (selectedUser as any)?.username || "",
                       email: selectedUser?.email || "",
                     }
               }
-              onCancel={handleFormCancel}
               onSubmit={handleUserFormSubmit}
             />
           )}
