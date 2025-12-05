@@ -301,7 +301,6 @@ function RouteComponent() {
                       email: selectedUser?.email || "",
                     }
               }
-              onCancel={handleFormCancel}
               onSubmit={handleUserFormSubmit}
             />
           )}
