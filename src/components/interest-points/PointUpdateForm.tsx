@@ -80,7 +80,6 @@ export default function PointUpdateForm({
     const dto: UpdateInterestPointDto = {
       title: form.get("title") as string,
       comment: (form.get("comment") as string) || undefined,
-
       securityElementType,
       securityElementCount: Number(form.get("securityElementCount") || 0),
 
@@ -90,12 +89,12 @@ export default function PointUpdateForm({
       setAt: buildDateTime(
         form.get("installDate") as string,
         form.get("installTime") as string
-      ),
+      )?.toISOString(),
 
       unsetAt: buildDateTime(
         form.get("removalDate") as string,
         form.get("removalTime") as string
-      ),
+      )?.toISOString(),
     };
 
     updateMutation.mutate(dto);
