@@ -6,8 +6,8 @@ import {type FormEvent, useState} from "react";
 
 type UserFormProps = {
     mode: "create" | "edit";
-    initialState: { name: string, username: string, email: string } | null;
-    onSubmit: (data: { name: string, username: string, email: string, password: string }) => void;
+    initialState: { name: string, email: string } | null;
+    onSubmit: (data: { name: string, email: string }) => void;
 };
 
 export default function UserForm({
@@ -16,13 +16,11 @@ export default function UserForm({
     onSubmit,
 }: UserFormProps) {
     const [name, setName] = useState<string>(initialState?.name || "");
-    const [username, setUsername] = useState<string>(initialState?.username || "");
     const [email, setEmail] = useState<string>(initialState?.email || "");
-    const [password, setPassword] = useState("");
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
-        onSubmit({ name, username, email, password });
+        onSubmit({ name, email });
     };
 
     return (
@@ -41,18 +39,6 @@ export default function UserForm({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="username-signup">Nom d'utilisateur</Label>
-                        <Input
-                            id="username-signup"
-                            type="text"
-                            autoComplete="username"
-                            required
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                        />
-                    </div>
-
-                    <div className="space-y-2">
                         <Label htmlFor="email-signup">Email</Label>
                         <Input
                             id="email-signup"
@@ -62,17 +48,6 @@ export default function UserForm({
                             onChange={(e) => setEmail(e.target.value)}
                         />
                     </div>
-
-
-                    {mode === "create" && <div className="space-y-2">
-                        <Label htmlFor="password-signup">Mot de passe</Label>
-                        <Input
-                            id="password-signup"
-                            type="password"
-                            required
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    </div>}
                 </CardContent>
 
                 <CardFooter>

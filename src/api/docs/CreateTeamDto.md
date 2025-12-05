@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**members** | [**Array&lt;CreateMemberDto&gt;**](CreateMemberDto.md) |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
+**members** | **Array&lt;string&gt;** |  | [default to undefined]
 
 ## Example
 
@@ -14,8 +14,8 @@ Name | Type | Description | Notes
 import { CreateTeamDto } from './api';
 
 const instance: CreateTeamDto = {
-    members,
     name,
+    members,
 };
 ```
 
