@@ -200,6 +200,7 @@ export default function Map({
         <div className="relative flex items-center justify-center animate-pulse">
           <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
           <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+            <span className="h-2 w-2 rounded-full bg-white" />
           </span>
         </div>,
       ),
