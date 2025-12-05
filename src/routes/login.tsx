@@ -32,12 +32,6 @@ export const Route = createFileRoute("/login")({
 });
 
 function RouteComponent() {
-  /* TODO: 
-  - Handle login
-  - Handle signup
-  - Redirect 
-  - Test*/
-
   const router = useRouter();
   const isAnyAdminQuery = useQuery({
     queryKey: ["isAnyAdmin"],
@@ -95,138 +89,115 @@ function RouteComponent() {
 
   return (
     <div className="flex justify-center items-center min-h-screen">
-      <Tabs defaultValue="login" className="w-[380px]">
-        <TabsList className="grid grid-cols-2">
-          <TabsTrigger value="login">Se Connecter</TabsTrigger>
-          {isAnyAdminQuery.data?.data.id ? null : (
-            <TabsTrigger value="signup">S'inscrire</TabsTrigger>
-          )}
-        </TabsList>
+      {isAnyAdminQuery.data?.data.id ? (
+        /* --- LOGIN --- */
+        <Card className="w-[380px]">
+          <CardHeader>
+            <CardTitle>Connexion</CardTitle>
+            <CardDescription>
+              Entrez vos informations pour accéder à votre compte.
+            </CardDescription>
+          </CardHeader>
 
-        {/* LOGIN */}
-        <TabsContent value="login">
-          <Card>
-            <CardHeader>
-              <CardTitle>Connexion</CardTitle>
-              <CardDescription>
-                Entrez vos informations pour accéder à votre compte.
-              </CardDescription>
-            </CardHeader>
+          <form onSubmit={handleLogin}>
+            <CardContent className="space-y-4 mb-4">
+              <div className="space-y-2">
+                <Label htmlFor="username-login">Nom d'utilisateur</Label>
+                <Input
+                  id="username-login"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </div>
 
-            <form onSubmit={handleLogin}>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="username-login">Nom d'utilisateur</Label>
-                  <Input
-                    id="username-login"
-                    type="text"
-                    autoComplete="username"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="password-login">Mot de passe</Label>
+                <Input
+                  id="password-login"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            </CardContent>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password-login">Mot de passe</Label>
-                  <Input
-                    id="password-login"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-              </CardContent>
+            <CardFooter>
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? "Connexion..." : "Se connecter"}
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+      ) : (
+        /* --- SIGNUP --- */
+        <Card className="w-[380px]">
+          <CardHeader>
+            <CardTitle>Inscription</CardTitle>
+            <CardDescription>
+              Créez un nouveau compte en quelques secondes.
+            </CardDescription>
+          </CardHeader>
 
-              <CardFooter>
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? "Connexion..." : "Se connecter"}
-                </Button>
-              </CardFooter>
-            </form>
-          </Card>
-        </TabsContent>
+          <form onSubmit={handleSignup}>
+            <CardContent className="space-y-4 mb-4">
+              <div className="space-y-2">
+                <Label htmlFor="name-signup">Nom</Label>
+                <Input
+                  id="name-signup"
+                  type="text"
+                  required
+                  value={fullname}
+                  onChange={(e) => setFullname(e.target.value)}
+                />
+              </div>
 
-        {
-          /* SIGNUP */
-          isAnyAdminQuery.data?.data.id ? null : (
-            <TabsContent value="signup">
-              <Card className="space-y-2">
-                <CardHeader>
-                  <CardTitle>Inscription</CardTitle>
-                  <CardDescription>
-                    Créez un nouveau compte en quelques secondes.
-                  </CardDescription>
-                </CardHeader>
+              <div className="space-y-2">
+                <Label htmlFor="username-signup">Nom d'utilisateur</Label>
+                <Input
+                  id="username-signup"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </div>
 
-                <form onSubmit={handleSignup}>
-                  <div className="space-y-4">
-                    <CardContent className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="name-signup">Nom</Label>
-                        <Input
-                          id="name-signup"
-                          type="text"
-                          required
-                          value={fullname}
-                          onChange={(e) => setFullname(e.target.value)}
-                        />
-                      </div>
+              <div className="space-y-2">
+                <Label htmlFor="email-signup">Email</Label>
+                <Input
+                  id="email-signup"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
 
-                      <div className="space-y-2">
-                        <Label htmlFor="username-signup">
-                          Nom d'utilisateur
-                        </Label>
-                        <Input
-                          id="username-signup"
-                          type="text"
-                          autoComplete="username"
-                          required
-                          value={username}
-                          onChange={(e) => setUsername(e.target.value)}
-                        />
-                      </div>
+              <div className="space-y-2">
+                <Label htmlFor="password-signup">Mot de passe</Label>
+                <Input
+                  id="password-signup"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            </CardContent>
 
-                      <div className="space-y-2">
-                        <Label htmlFor="email-signup">Email</Label>
-                        <Input
-                          id="email-signup"
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="password-signup">Mot de passe</Label>
-                        <Input
-                          id="password-signup"
-                          type="password"
-                          required
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                        />
-                      </div>
-                    </CardContent>
-
-                    <CardFooter>
-                      <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={isLoading}
-                      >
-                        {isLoading ? "Création..." : "Créer un compte"}
-                      </Button>
-                    </CardFooter>
-                  </div>
-                </form>
-              </Card>
-            </TabsContent>
-          )
-        }
-      </Tabs>
+            <CardFooter>
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? "Création..." : "Créer un compte"}
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+      )}
     </div>
   );
 }

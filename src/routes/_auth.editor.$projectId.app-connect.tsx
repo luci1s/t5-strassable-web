@@ -63,43 +63,49 @@ function AppConnectPage() {
       };
   }, []);
 
-    const mapUrl = `/editor/${projectId}/map`;
-    const syncUrl = `/editor/${projectId}/app-connect`;
-    return (
-      <>
-        {/* InnerNAvBar */}
-        <header className="border-b px-4 md:px-6">
-          <div className="flex h-16 items-center justify-center">
-            {/* Menu centré */}
-            <NavigationMenu>
-              <NavigationMenuList className="gap-6">
-                {/* Lien Map */}
-                <NavigationMenuItem>
-                  <NavigationMenuLink href={mapUrl}>
-                    <MapIcon
-                      aria-hidden="true"
-                      className="text-muted-foreground/80"
-                      size={16}
-                    />
-                    <span>Map</span>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
+  const mapUrl = `/editor/${projectId}/map`;
+  const syncUrl = `/editor/${projectId}/app-connect`;
+  return (
+    <>
+      {/* InnerNAvBar */}
+      <header className="border-b px-4 md:px-6">
+        <div className="flex h-16 items-center justify-center">
+          {/* Menu centré */}
+          <NavigationMenu>
+            <NavigationMenuList className="gap-6">
+              {/* Lien Map */}
+              <NavigationMenuItem>
+                <NavigationMenuLink
+                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  href={mapUrl}
+                >
+                  <MapIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Map</span>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
 
-                {/* Lien Sync */}
-                <NavigationMenuItem>
-                  <NavigationMenuLink href={syncUrl}>
-                    <WifiSyncIcon
-                      aria-hidden="true"
-                      className="text-muted-foreground/80"
-                      size={16}
-                    />
-                    <span>Sync avec le mobile</span>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-          </div>
-        </header>
+              {/* Lien Sync */}
+              <NavigationMenuItem>
+                <NavigationMenuLink
+                  className="flex-row items-center gap-2 py-1.5 font-medium text-foreground hover:text-primary"
+                  href={syncUrl}
+                >
+                  <WifiSyncIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground/80"
+                    size={16}
+                  />
+                  <span>Sync avec le mobile</span>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
+        </div>
+      </header>
 
         <div className="flex flex-col items-center w-full mt-10 gap-6">
 
