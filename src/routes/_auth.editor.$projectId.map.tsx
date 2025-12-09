@@ -9,17 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/components/ui/navigation-menu";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
 import type { Course, Geometry, Area } from "@/types/geometry";
-import { FileDown, MapIcon, WifiSyncIcon } from "lucide-react";
+import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
 import { useQuery } from "@tanstack/react-query";
