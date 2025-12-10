@@ -54,7 +54,7 @@ export default function SearchBar({
         />
         {searchPosition ? (
           <button
-            className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
+            className="h-10 rounded-lg bg-gray-500 hover:bg-gray-600 hover:cursor-pointer text-white p-2 px-4"
             onClick={() => setSearchPosition(null)}
           >
             Annuler
