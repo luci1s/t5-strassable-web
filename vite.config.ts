@@ -8,6 +8,7 @@ import { fileURLToPath, URL } from "node:url";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: '/web/',
   plugins: [
     devtools(),
     tanstackRouter({
@@ -23,3 +24,5 @@ export default defineConfig({
     },
   },
 });
+
+
