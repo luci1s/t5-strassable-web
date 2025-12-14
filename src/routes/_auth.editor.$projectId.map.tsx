@@ -127,29 +127,32 @@ function RouteComponent() {
               onValueChange={setSelectedMode}
               disabled={drawingMode !== null || editedPoint != null}
             >
-              <SelectTrigger className="w-3/4">
+              <SelectTrigger className={`${selectedMode == 'equipment' ? 'w-full' : 'w-3/4'}`}>
                 <SelectValue placeholder="Mode" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="course">Parcours</SelectItem>
                 <SelectItem value="area">Zone</SelectItem>
                 <SelectItem value="point">Points d&apos;intérêt</SelectItem>
+                <SelectItem value="equipment">Equipements</SelectItem>
               </SelectContent>
             </Select>
 
-            <Button
-              disabled={
-                !selectedMode || drawingMode !== null || editedPoint != null
-              }
-              onClick={handleButtonClick}
-              className="cursor-pointer w-1/4"
-            >
-              {drawingMode !== null
-                ? "Dessin..."
-                : selectedMode === "point"
-                  ? "Ajouter"
-                  : "Dessiner"}
-            </Button>
+            { selectedMode != "equipment" &&
+                <Button
+                    disabled={
+                        !selectedMode || drawingMode !== null || editedPoint != null
+                    }
+                    onClick={handleButtonClick}
+                    className="cursor-pointer w-1/4"
+                >
+                  {drawingMode !== null
+                      ? "Dessin..."
+                      : selectedMode === "point"
+                          ? "Ajouter"
+                          : "Dessiner"}
+                </Button>
+            }
           </div>
           <Separator className="m-1" />
           { selectedMode === "point" &&
