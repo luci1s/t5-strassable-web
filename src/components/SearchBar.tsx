@@ -3,6 +3,8 @@ import { OpenStreetMapProvider } from "leaflet-geosearch";
 import type { SearchResult } from "leaflet-geosearch/lib/providers/provider.js";
 import type { RawResult } from "leaflet-geosearch/lib/providers/openStreetMapProvider.js";
 import type { LatLngTuple } from "leaflet";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface SearchBarProps {
   searchPosition: LatLngTuple | null;
@@ -43,8 +45,8 @@ export default function SearchBar({
           handleSubmit(e, search);
         }}
       >
-        <input
-          className="h-10 flex-1 rounded-lg border-2 border-gray-300 p-2"
+        <Input
+          className="flex-1 border-2 border-gray-300 p-2"
           onChange={(e) => {
             setSearch(e.target.value);
           }}
@@ -53,26 +55,28 @@ export default function SearchBar({
           type="text"
         />
         {searchPosition ? (
-          <button
-            className="h-10 rounded-lg bg-gray-500 hover:bg-gray-600 hover:cursor-pointer text-white p-2 px-4"
+          <Button
+            variant={"outline"}
+            className=" hover:cursor-pointer"
             onClick={() => setSearchPosition(null)}
           >
             Annuler
-          </button>
+          </Button>
         ) : (
-          <button
-            className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
+          <Button
+            variant={"outline"}
+            className='cursor-pointer'
             type="submit"
           >
             Rechercher
-          </button>
+          </Button>
         )}
       </form>
       {searchResults && searchResults.length > 0 && (
         <div className="absolute top-full z-50 mt-1 max-h-96 w-full overflow-y-auto rounded-lg border-2 border-gray-300 bg-white shadow-lg">
           {searchResults.map((result) => (
             <button
-              className="w-full border-b border-gray-200 p-3 text-left last:border-b-0 hover:bg-gray-100"
+              className="cursor-pointer w-full border-b border-gray-200 p-3 text-left last:border-b-0 hover:bg-gray-100"
               onClick={() => {
                 setSearchPosition([+result.raw.lat, +result.raw.lon]);
                 setSearchResults([]);

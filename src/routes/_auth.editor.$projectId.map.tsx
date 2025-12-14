@@ -152,37 +152,37 @@ function RouteComponent() {
             </Button>
           </div>
           <Separator className="m-1" />
-
-          <>
-            {/* Tu avais besoin du "selectedMode === "point" &&"" pcq je l'ai enlevé ? */}
-            <div className="flex-1 min-h-0 overflow-auto">
-              {newPointPosition ? (
-                <PointCreationForm
-                  latitude={newPointPosition[0]}
-                  longitude={newPointPosition[1]}
-                  setNewPointPosition={setNewPointPosition}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              ) : editedPoint ? (
-                <PointUpdateForm
-                  editedPoint={editedPoint}
-                  setEditedPoint={setEditedPoint}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              ) : (
-                <PointList
-                  pointList={pointList}
-                  selectedPoint={selectedPoint}
-                  setSelectedPoint={setSelectedPoint}
-                  setEditedPoint={setEditedPoint}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              )}
-            </div>
-          </>
+          { selectedMode === "point" &&
+              <>
+                <div className="flex-1 min-h-0 overflow-auto">
+                  {newPointPosition ? (
+                      <PointCreationForm
+                          latitude={newPointPosition[0]}
+                          longitude={newPointPosition[1]}
+                          setNewPointPosition={setNewPointPosition}
+                          setDrawingMode={setDrawingMode}
+                          projectId={projectId}
+                      />
+                  ) : editedPoint ? (
+                      <PointUpdateForm
+                          editedPoint={editedPoint}
+                          setEditedPoint={setEditedPoint}
+                          setDrawingMode={setDrawingMode}
+                          projectId={projectId}
+                      />
+                  ) : (
+                      <PointList
+                          pointList={pointList}
+                          selectedPoint={selectedPoint}
+                          setSelectedPoint={setSelectedPoint}
+                          setEditedPoint={setEditedPoint}
+                          setDrawingMode={setDrawingMode}
+                          projectId={projectId}
+                      />
+                  )}
+                </div>
+              </>
+          }
           <Separator className="bg-black mt-auto" />
           {/* Outlet */}
           <Outlet />

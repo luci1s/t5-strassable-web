@@ -91,8 +91,8 @@ export default function PointCreationForm({
   };
 
   return (
-    <Card className="flex flex-col gap-2 py-4 shadow-xl border-0">
-      <CardTitle className="bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center">
+    <Card className="flex flex-col gap-2 shadow-xl border-0 p-0">
+      <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
         Création d&apos;un point d&apos;intérêt
       </CardTitle>
 
@@ -150,7 +150,7 @@ export default function PointCreationForm({
           </div>
 
           <div className="flex gap-2">
-            <Button type="button" className="w-1/2 cursor-pointer bg-gray-500 hover:bg-gray-600" onClick={handleCancel}>
+            <Button variant={"outline"} className="w-1/2 cursor-pointer" onClick={handleCancel}>
               Annuler
             </Button>
             <Button className="w-1/2 cursor-pointer" type="submit">

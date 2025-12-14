@@ -52,7 +52,9 @@ export default function DrawingBar({
                 { (drawingMode == 'course' || drawingMode == 'area') &&
                     <DeleteButton deleteFunction={deleteGeometry}/>
                 }
-                { drawingMode == 'editPoint' &&   <Button className='cursor-pointer bg-gray-500 hover:bg-gray-600' onClick={() => { handleResetEditedPointPosition() }}>Rétablir</Button>}
+                { drawingMode == 'editPoint' &&
+                    <Button variant={'outline'} className='cursor-pointer' onClick={() => { handleResetEditedPointPosition() }}>Rétablir</Button>
+                }
             </div>
             <DrawingMessage warning={warning} drawingMode={drawingMode}/>
             <div>

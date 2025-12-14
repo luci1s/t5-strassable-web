@@ -101,7 +101,7 @@ export default function PointUpdateForm({
   };
 
   return (
-    <Card className="flex flex-col gap-2 py-4 shadow-xl border-0">
+    <Card className="flex flex-col p-0 shadow-xl border-0">
       <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
         Modifier un point d&apos;intérêt
       </CardTitle>
@@ -188,7 +188,7 @@ export default function PointUpdateForm({
           </div>
 
           <div className="flex gap-2">
-            <Button type="button" className="w-1/2 bg-gray-500 hover:bg-gray-600 hover:cursor-pointer" onClick={handleCancel}>
+            <Button variant={"outline"} type="button" className="w-1/2 hover:cursor-pointer" onClick={handleCancel}>
               Annuler
             </Button>
             <Button type="submit" className="w-1/2 hover:cursor-pointer">

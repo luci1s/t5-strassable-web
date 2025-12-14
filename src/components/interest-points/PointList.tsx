@@ -54,7 +54,7 @@ export default function PointList({
     d ? new Date(d).toLocaleString("fr-FR") : "-";
 
   return (
-    <Card className="h-full flex flex-col py-4 border-0 shadow-xl">
+    <Card className="h-full flex flex-col border-0 shadow-xl p-0 gap-0">
       <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
         Points d&apos;intérêt
       </CardTitle>
