@@ -97,10 +97,9 @@ components/
 
 #### **`/lib`** - Bibliothèques et Utilitaires
 
-```typescript
+```
 lib/
 ├── api.ts
-
 ```
 
 # Configuration et instances API
@@ -154,8 +153,8 @@ git push origin feature/nouvelle-fonction
 # 🧰 Variables d’environnement
 
 ```
-VITE_WEBSOCKET_PORT="your_api_http_port"
-VITE_HTTP_PORT="your_api_websocket_port"
+VITE_WEBSOCKET_URL="your_websocket_url"
+VITE_HTTP_API_URL="your_api_http_url"
 ```
 
 ---
