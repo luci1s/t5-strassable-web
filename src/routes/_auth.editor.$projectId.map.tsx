@@ -10,16 +10,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/components/ui/navigation-menu";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
 import type { Course, Geometry, Area } from "@/types/geometry";
-import { FileDown, MapIcon, WifiSyncIcon } from "lucide-react";
+import { FileDown, InfoIcon, MapIcon, WifiSyncIcon } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +29,7 @@ import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
+import { DialogContextMenu } from "@/components/TestDialog";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -115,11 +118,21 @@ function RouteComponent() {
     queryFn: () => api.project.projectControllerFindOneV1(projectId),
   }).data?.data.name;
 
+  const openProjectInfos = () => {
+    console.log("Open project infos DIALOG  ");
+  };
   return (
     <>
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
         {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
+          <DialogContextMenu />
+          {/* ------- MODALE ------- */}
+          <div>
+            <Button variant={"ghost"} onClick={openProjectInfos}>
+              <InfoIcon />
+            </Button>
+          </div>
           <h1 className="text-2xl font-bold truncate">
             Project : {projectName}
           </h1>
