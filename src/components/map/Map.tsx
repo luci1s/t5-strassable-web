@@ -40,6 +40,8 @@ interface MapProps {
   editedPoint: InterestPoint | null;
   setEditedPoint: (point: InterestPoint | null) => void;
   projectId: string;
+  polylines: LatLngTuple[][];
+  setPolylines: (polylines: LatLngTuple[][]) => void;
 }
 
 interface ApiGeometrySummary {
@@ -81,8 +83,11 @@ export default function Map({
   editedPoint,
   setEditedPoint,
   projectId,
+  polylines,
+  setPolylines
 }: MapProps) {
   const [warning, setWarning] = useState<string | null>(null);
+  const [newPolylinePoint, setNewPolylinePoint] = useState<LatLngTuple | null>(null);
 
   const showWarning = (message: string) => {
     setWarning(message);
@@ -223,6 +228,7 @@ export default function Map({
     if (drawingMode === "course") addPointToGeometry(course, setCourse, pos);
     if (drawingMode === "area") addPointToGeometry(area, setArea, pos);
     if (drawingMode === "createPoint") addInterestPoint(pos);
+    if (drawingMode === "equipment") addEquipment(pos);
   };
 
   function addPointToGeometry(geom: Geometry, setGeom: any, pos: LatLngTuple) {
@@ -234,6 +240,15 @@ export default function Map({
   function addInterestPoint(pos: LatLngTuple) {
     setSelectedPoint(null);
     setNewPointPosition(pos);
+  }
+
+  function addEquipment(pos: LatLngTuple) {
+    if (newPolylinePoint) {
+      setPolylines([...polylines, [newPolylinePoint, pos]])
+      setNewPolylinePoint(null);
+    } else {
+      setNewPolylinePoint(pos);
+    }
   }
 
   /** Undo */
@@ -399,6 +414,12 @@ export default function Map({
           setEditedPoint={setEditedPoint}
         />
       ))}
+
+      {
+        polylines && polylines.map((polyline, index) => (
+            <Polyline key={index} positions={polyline} pathOptions={{ color: "black" }} />
+        ))
+      }
 
       {area.length > 0 && <Polygon positions={area} pathOptions={{ color: "black" }} />}
     </MapContainer>

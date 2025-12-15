@@ -14,7 +14,7 @@ import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
-import {type EquipmentType, equipmentTypeLabels} from "@/data/equipment.ts";
+import {type EquipmentType} from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 
@@ -30,6 +30,7 @@ function RouteComponent() {
   );
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
+  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
 
@@ -230,6 +231,8 @@ function RouteComponent() {
             editedPoint={editedPoint}
             setEditedPoint={setEditedPoint}
             projectId={projectId}
+            polylines={polylines}
+            setPolylines={setPolylines}
           />
         </div>
       </div>
