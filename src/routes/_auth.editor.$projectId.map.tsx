@@ -125,7 +125,7 @@ function RouteComponent() {
                 disabled={drawingMode !== null || editedPoint != null}
             />
             <Button
-                disabled={ !selectedMode || drawingMode !== null || editedPoint != null || !selectedEquipment }
+                disabled={ !selectedMode || drawingMode !== null || editedPoint != null || (selectedMode == 'equipment' && !selectedEquipment) }
                 onClick={handleButtonClick}
                 className="cursor-pointer w-1/4"
             >
