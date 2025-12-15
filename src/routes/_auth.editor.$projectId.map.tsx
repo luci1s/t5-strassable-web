@@ -21,6 +21,7 @@ import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
+import {type EquipmentType, equipmentTypeLabels} from "@/data/equipment.ts";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -51,6 +52,7 @@ function RouteComponent() {
     null
   );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
+  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>();
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -154,6 +156,22 @@ function RouteComponent() {
                 </Button>
             }
           </div>
+          {
+            selectedMode == 'equipment' &&
+              <Select
+                  onValueChange={(value) => setSelectedEquipment(value as EquipmentType)}
+                  disabled={drawingMode !== null || editedPoint != null}
+              >
+                <SelectTrigger className='w-full'>
+                  <SelectValue placeholder="Type d'équipement" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={equipmentTypeLabels.HERAS_BARRIERS}>{equipmentTypeLabels.HERAS_BARRIERS}</SelectItem>
+                  <SelectItem value={equipmentTypeLabels.VAUBAN_BARRIERS}>{equipmentTypeLabels.VAUBAN_BARRIERS}</SelectItem>
+                  <SelectItem value={equipmentTypeLabels.CONCRETE_BLOCKS}>{equipmentTypeLabels.CONCRETE_BLOCKS}</SelectItem>
+                </SelectContent>
+              </Select>
+          }
           <Separator className="m-1" />
           { selectedMode === "point" &&
               <>
