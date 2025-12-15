@@ -15,7 +15,7 @@ interface ModeSelectorProps {
 export default function ModeSelector({ selectedMode, onModeChange, disabled }: ModeSelectorProps) {
   return (
     <Select onValueChange={onModeChange} disabled={disabled} value={selectedMode ?? undefined}>
-      <SelectTrigger className={`${selectedMode === 'equipment' ? 'w-full' : 'w-3/4'}`}>
+      <SelectTrigger className='w-3/4'>
         <SelectValue placeholder="Mode" />
       </SelectTrigger>
       <SelectContent>

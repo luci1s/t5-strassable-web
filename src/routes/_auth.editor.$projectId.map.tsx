@@ -47,7 +47,7 @@ function RouteComponent() {
     null
   );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
-  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>();
+  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -95,6 +95,8 @@ function RouteComponent() {
       setDrawingMode("course");
     } else if (selectedMode === "area") {
       setDrawingMode("area");
+    } else if (selectedMode === "equipment") {
+      setDrawingMode("equipment");
     }
   };
 
@@ -122,60 +124,58 @@ function RouteComponent() {
                 onModeChange={setSelectedMode}
                 disabled={drawingMode !== null || editedPoint != null}
             />
-            { selectedMode != "equipment" &&
-                <Button
-                    disabled={ !selectedMode || drawingMode !== null || editedPoint != null }
-                    onClick={handleButtonClick}
-                    className="cursor-pointer w-1/4"
-                >
-                  {drawingMode !== null
-                      ? "Dessin..."
-                      : selectedMode === "point"
-                          ? "Ajouter"
-                          : "Dessiner"}
-                </Button>
-            }
+            <Button
+                disabled={ !selectedMode || drawingMode !== null || editedPoint != null || !selectedEquipment }
+                onClick={handleButtonClick}
+                className="cursor-pointer w-1/4"
+            >
+              {drawingMode !== null
+                  ? "Dessin..."
+                  : selectedMode === "point"
+                      ? "Ajouter"
+                      : "Dessiner"}
+            </Button>
           </div>
-          {
-            selectedMode == 'equipment' &&
-            <EquipmentSelector
-              selectedEquipment={selectedEquipment}
-              onEquipmentChange={setSelectedEquipment}
-              disabled={drawingMode !== null || editedPoint != null}
-            />
-          }
+            {
+              selectedMode == 'equipment' &&
+              <div>
+                <EquipmentSelector
+                    selectedEquipment={selectedEquipment}
+                    onEquipmentChange={setSelectedEquipment}
+                    disabled={drawingMode !== null || editedPoint != null}
+                />
+              </div>
+            }
           <Separator className="m-1" />
-          { selectedMode === "point" &&
-              <>
-                <div className="flex-1 min-h-0 overflow-auto">
-                  {newPointPosition ? (
-                      <PointCreationForm
-                          latitude={newPointPosition[0]}
-                          longitude={newPointPosition[1]}
-                          setNewPointPosition={setNewPointPosition}
-                          setDrawingMode={setDrawingMode}
-                          projectId={projectId}
-                      />
-                  ) : editedPoint ? (
-                      <PointUpdateForm
-                          editedPoint={editedPoint}
-                          setEditedPoint={setEditedPoint}
-                          setDrawingMode={setDrawingMode}
-                          projectId={projectId}
-                      />
-                  ) : (
-                      <PointList
-                          pointList={pointList}
-                          selectedPoint={selectedPoint}
-                          setSelectedPoint={setSelectedPoint}
-                          setEditedPoint={setEditedPoint}
-                          setDrawingMode={setDrawingMode}
-                          projectId={projectId}
-                      />
-                  )}
-                </div>
-              </>
-          }
+            <>
+              <div className="flex-1 min-h-0 overflow-auto">
+                {newPointPosition ? (
+                    <PointCreationForm
+                        latitude={newPointPosition[0]}
+                        longitude={newPointPosition[1]}
+                        setNewPointPosition={setNewPointPosition}
+                        setDrawingMode={setDrawingMode}
+                        projectId={projectId}
+                    />
+                ) : editedPoint ? (
+                    <PointUpdateForm
+                        editedPoint={editedPoint}
+                        setEditedPoint={setEditedPoint}
+                        setDrawingMode={setDrawingMode}
+                        projectId={projectId}
+                    />
+                ) : (
+                    <PointList
+                        pointList={pointList}
+                        selectedPoint={selectedPoint}
+                        setSelectedPoint={setSelectedPoint}
+                        setEditedPoint={setEditedPoint}
+                        setDrawingMode={setDrawingMode}
+                        projectId={projectId}
+                    />
+                )}
+              </div>
+            </>
           <Separator className="bg-black mt-auto" />
           {/* Outlet */}
           <Outlet />
