@@ -2,13 +2,6 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
@@ -22,6 +15,8 @@ import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
 import {type EquipmentType, equipmentTypeLabels} from "@/data/equipment.ts";
+import ModeSelector from "@/components/ModeSelector.tsx";
+import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -120,31 +115,16 @@ function RouteComponent() {
             Project : {projectName}
           </h1>
           <Separator className="m-1" />
-          <SearchBar
-            searchPosition={searchPosition}
-            setSearchPosition={setSearchPosition}
-          />
+          <SearchBar searchPosition={searchPosition} setSearchPosition={setSearchPosition}/>
           <div className="flex justify-between items-center gap-2">
-            <Select
-              onValueChange={setSelectedMode}
-              disabled={drawingMode !== null || editedPoint != null}
-            >
-              <SelectTrigger className={`${selectedMode == 'equipment' ? 'w-full' : 'w-3/4'}`}>
-                <SelectValue placeholder="Mode" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="course">Parcours</SelectItem>
-                <SelectItem value="area">Zone</SelectItem>
-                <SelectItem value="point">Points d&apos;intérêt</SelectItem>
-                <SelectItem value="equipment">Equipements</SelectItem>
-              </SelectContent>
-            </Select>
-
+            <ModeSelector
+                selectedMode={selectedMode}
+                onModeChange={setSelectedMode}
+                disabled={drawingMode !== null || editedPoint != null}
+            />
             { selectedMode != "equipment" &&
                 <Button
-                    disabled={
-                        !selectedMode || drawingMode !== null || editedPoint != null
-                    }
+                    disabled={ !selectedMode || drawingMode !== null || editedPoint != null }
                     onClick={handleButtonClick}
                     className="cursor-pointer w-1/4"
                 >
@@ -158,19 +138,11 @@ function RouteComponent() {
           </div>
           {
             selectedMode == 'equipment' &&
-              <Select
-                  onValueChange={(value) => setSelectedEquipment(value as EquipmentType)}
-                  disabled={drawingMode !== null || editedPoint != null}
-              >
-                <SelectTrigger className='w-full'>
-                  <SelectValue placeholder="Type d'équipement" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={equipmentTypeLabels.HERAS_BARRIERS}>{equipmentTypeLabels.HERAS_BARRIERS}</SelectItem>
-                  <SelectItem value={equipmentTypeLabels.VAUBAN_BARRIERS}>{equipmentTypeLabels.VAUBAN_BARRIERS}</SelectItem>
-                  <SelectItem value={equipmentTypeLabels.CONCRETE_BLOCKS}>{equipmentTypeLabels.CONCRETE_BLOCKS}</SelectItem>
-                </SelectContent>
-              </Select>
+            <EquipmentSelector
+              selectedEquipment={selectedEquipment}
+              onEquipmentChange={setSelectedEquipment}
+              disabled={drawingMode !== null || editedPoint != null}
+            />
           }
           <Separator className="m-1" />
           { selectedMode === "point" &&
