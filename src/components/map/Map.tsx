@@ -423,6 +423,7 @@ export default function Map({
             <EquipmentPolyline key={index} positions={polyline} barLength={3}/>
         ))
       }
+      { newPolylinePoint && <Marker position={newPolylinePoint} icon={getCrossIcon('#1767d0')} />}
 
       {area.length > 0 && <Polygon positions={area} pathOptions={{ color: "black" }} />}
     </MapContainer>
