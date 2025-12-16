@@ -7,23 +7,29 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 
-export default function NavigationMenu() {
+type NavigationMenuProps = {
+  projectId: string,
+}
+
+export default function NavigationMenu({ projectId }: NavigationMenuProps) {
   return (
-    <NavigationMenuBase className="text-muted-foreground px-2">
+    <NavigationMenuBase className="text-muted-foreground px-2 rounded">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/">Phase 1</Link>
+            <Link to="/mainPage">Phase 1</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
+
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/second">Phase 2</Link>
+            <Link to="/projects/$projectId/app-connect" params={{projectId}}>Se connecter avec le téléphone</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
+
         <NavigationMenuItem>
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link to="/app-connect">Se connecter avec le téléphone</Link>
+            <Link to="/projectsList">Retour aux projets</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>

@@ -2,7 +2,8 @@ import {create} from "zustand/react";
 
 interface MapStore {
     screenshotTrigger: number,
-    triggerScreenshot: () => void
+    triggerScreenshot: () => void,
+    setScreenshotTrigger: (v: number) => void,
 }
 
 export const useMapStore = create<MapStore>((set) => ({
@@ -10,4 +11,5 @@ export const useMapStore = create<MapStore>((set) => ({
     triggerScreenshot: () => set((state) => ({
         screenshotTrigger: state.screenshotTrigger + 1
     })),
+    setScreenshotTrigger: (v: number) => set({ screenshotTrigger: v }),
 }));
