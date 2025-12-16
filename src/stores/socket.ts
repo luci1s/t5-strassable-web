@@ -5,7 +5,7 @@ let socket: Socket | null = null;
 export function connectSocket() {
     console.log(socket);
     if (!socket) {
-        socket = io(`ws://localhost:${import.meta.env.VITE_WEBSOCKET_PORT}`, {
+        socket = io(import.meta.env.VITE_WEBSOCKET_URL as string, {
             withCredentials: true,
         });
     }
