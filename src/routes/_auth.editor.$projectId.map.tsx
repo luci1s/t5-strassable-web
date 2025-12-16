@@ -30,7 +30,7 @@ function RouteComponent() {
   );
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
-  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
+  const [polylines, setPolylines] = useState<[LatLngTuple, LatLngTuple][]>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
 

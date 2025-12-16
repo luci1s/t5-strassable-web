@@ -15,6 +15,7 @@ import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
+import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -40,8 +41,8 @@ interface MapProps {
   editedPoint: InterestPoint | null;
   setEditedPoint: (point: InterestPoint | null) => void;
   projectId: string;
-  polylines: LatLngTuple[][];
-  setPolylines: (polylines: LatLngTuple[][]) => void;
+  polylines: [LatLngTuple, LatLngTuple][];
+  setPolylines: (polylines: [LatLngTuple, LatLngTuple][]) => void;
 }
 
 interface ApiGeometrySummary {
@@ -361,10 +362,12 @@ export default function Map({
       className="h-full w-full rounded-xl"
       center={[48.583726, 7.759735]}
       zoom={14}
+      maxZoom={20}
     >
       <TileLayer
         attribution="&copy; OpenStreetMap"
         url="http://localhost:8080/styles/basic-preview/{z}/{x}/{y}.png"
+        maxZoom={20}
       />
 
       <MapScreenshotEvent getCourseAndAreaBounds={getCourseAndAreaBounds} />
@@ -417,7 +420,7 @@ export default function Map({
 
       {
         polylines && polylines.map((polyline, index) => (
-            <Polyline key={index} positions={polyline} pathOptions={{ color: "black" }} />
+            <EquipmentPolyline key={index} positions={polyline} barLength={3}/>
         ))
       }
 
