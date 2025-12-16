@@ -3,7 +3,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import { useEffect, useState } from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type { Course, Area, Geometry } from "@/types/geometry";
+import type {Course, Area, Geometry, MultiPointGeometry} from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
 import { X } from "lucide-react";
@@ -226,13 +226,13 @@ export default function Map({
       return;
     }
 
-    if (drawingMode === "course") addPointToGeometry(course, setCourse, pos);
-    if (drawingMode === "area") addPointToGeometry(area, setArea, pos);
+    if (drawingMode === "course") addPointToMultiPointGeometry(course, setCourse, pos);
+    if (drawingMode === "area") addPointToMultiPointGeometry(area, setArea, pos);
     if (drawingMode === "createPoint") addInterestPoint(pos);
-    if (drawingMode === "equipment") addEquipment(pos);
+    if (drawingMode === "equipment") addPolylineEquipmentPoint(pos);
   };
 
-  function addPointToGeometry(geom: Geometry, setGeom: any, pos: LatLngTuple) {
+  function addPointToMultiPointGeometry(geom: MultiPointGeometry, setGeom: (geometry: MultiPointGeometry) => void, pos: LatLngTuple) {
     setUndoStack([...undoStack, geom]);
     setRedoStack([]);
     setGeom([...geom, pos]);
@@ -243,7 +243,7 @@ export default function Map({
     setNewPointPosition(pos);
   }
 
-  function addEquipment(pos: LatLngTuple) {
+  function addPolylineEquipmentPoint(pos: LatLngTuple) {
     if (newPolylinePoint) {
       setPolylines([...polylines, [newPolylinePoint, pos]])
       setNewPolylinePoint(null);
@@ -258,7 +258,7 @@ export default function Map({
     if (drawingMode === "area") undoAction(area, setArea);
   };
 
-  function undoAction(geom: Geometry, setGeom: any) {
+  function undoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
     setRedoStack([...redoStack, geom]);
     const prev = undoStack.pop();
     if (prev) setGeom(prev);
@@ -270,7 +270,7 @@ export default function Map({
     if (drawingMode === "area") redoAction(area, setArea);
   };
 
-  function redoAction(geom: Geometry, setGeom: any) {
+  function redoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
     setUndoStack([...undoStack, geom]);
     const next = redoStack.pop();
     if (next) setGeom(next);

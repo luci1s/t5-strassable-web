@@ -1,7 +1,10 @@
 import type { LatLngTuple } from "leaflet";
 
 // Géométrie
-export type Geometry = Course | Area;
+export type Geometry = MultiPointGeometry | PolylineEquipment;
+
+// Géométrie à point multiple
+export type MultiPointGeometry = Course | Area;
 
 // Parcours
 export type Course = LatLngTuple[];
@@ -9,12 +12,5 @@ export type Course = LatLngTuple[];
 // Zone
 export type Area = LatLngTuple[];
 
-// Point d'intérét
-export type Point = {
-    title: string;
-    block_type: string;
-    comment?: string | null;
-    latitude: number;
-    longitude: number;
-};
-
+// Equipement Polyligne
+export type PolylineEquipment = [LatLngTuple, LatLngTuple];

@@ -30,9 +30,10 @@ function RouteComponent() {
   );
   const [savedCourse, setSavedCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
-  const [polylines, setPolylines] = useState<[LatLngTuple, LatLngTuple][]>([]);
+  const [savedPolylines, setSavedPolylines] = useState<[LatLngTuple, LatLngTuple][]>([]);
   const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
+  const [polylines, setPolylines] = useState<[LatLngTuple, LatLngTuple][]>([]);
 
   const { data: pointListData } = useQuery({
     queryKey: ["interestPoints", projectId],
@@ -73,6 +74,7 @@ function RouteComponent() {
     setUndoStack([]);
     setSavedCourse(course);
     setSavedArea(area);
+    setSavedPolylines(polylines);
     setDrawingMode(null);
   };
 
@@ -81,6 +83,7 @@ function RouteComponent() {
     setUndoStack([]);
     setCourse(savedCourse);
     setArea(savedArea);
+    setPolylines(savedPolylines);
     setDrawingMode(null);
   };
 
