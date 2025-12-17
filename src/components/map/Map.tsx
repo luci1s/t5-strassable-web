@@ -200,20 +200,23 @@ export default function Map({
     });
   }
 
-  const getNewPointIcon = () =>
-    L.divIcon({
+  const getNewPointIcon = () => {
+    return L.divIcon({
       html: renderToString(
-        <div className="relative flex items-center justify-center animate-pulse">
-          <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
-          <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
-            <span className="h-2 w-2 rounded-full bg-white" />
-          </span>
-        </div>,
+          <div className="relative flex items-center justify-center animate-pulse">
+            <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
+            <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+          <span className="h-2 w-2 rounded-full bg-white" />
+        </span>
+            <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+          </div>
       ),
-      className : "",
+      className: "",
       iconSize: [32, 32],
       iconAnchor: [16, 24],
     });
+  };
+
 
   /** =====================================================
    *  CLICK SUR LA MAP
