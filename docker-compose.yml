@@ -1,75 +1,14 @@
-version: '3.9'
-
 # Architecture de l'application:
 # - Frontend (web): Port 3000 - React + TanStack Router + Vite
-# - API Backend: Port 8000 - NestJS
-# - Tile Server: Port 8080 - MapTiler (tuiles de carte)
-# - Nominatim: Port 8081 - Recherche géographique
 
 services:
-  # API NestJS - Backend sur port 8000
-  api:
-    build:
-      context: ../api
-      dockerfile: Dockerfile
-    container_name: nidhoggr_api
-    restart: unless-stopped
-    env_file:
-      - ../api/.env
-    ports:
-      - "8000:8000"
-    command: ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
-    networks:
-      - app-network
-
-  # Application web Tanstack Router - Frontend sur port 3000
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: web-tanstack
-    ports:
-      - "3000:80"  # Port hôte 3000 -> Port conteneur 80 (nginx)
-    restart: unless-stopped
-    depends_on:
-      - api
-      - tileserver
-      - nominatim
-    networks:
-      - app-network
-
-  # Serveur de tuiles de carte (MapTiler) - Port 8080
-  tileserver:
-    image: maptiler/tileserver-gl
-    container_name: tileserver-gl
-    ports:
-      - "8080:8080"  # Tuiles de carte OpenStreetMap
-    volumes:
-      - ./osm-2020-02-10-v3.11_france_strasbourg.mbtiles:/data/osm-2020-02-10-v3.11_france_strasbourg.mbtiles:ro
-    command: --file /data/osm-2020-02-10-v3.11_france_strasbourg.mbtiles
-    restart: unless-stopped
-    networks:
-      - app-network
-
-  # Service de recherche géographique (Nominatim) - Port 8081
-  nominatim:
-    image: mediagis/nominatim:5.2
-    container_name: nominatim-search
-    ports:
-      - "8081:8080"  # Recherche d'adresses et lieux
+    build: .
+    container_name: strassable
+    restart: always
     environment:
-      - PBF_URL=https://download.geofabrik.de/europe/france/alsace-latest.osm.pbf
-    volumes:
-      - nominatim-data:/nominatim/data
-    restart: unless-stopped
-    networks:
-      - app-network
-    shm_size: 1gb
-
-networks:
-  app-network:
-    driver: bridge
-
-volumes:
-  nominatim-data:
-    driver: local
+      VITE_WEBSOCKET_URL: ${VITE_WEBSOCKET_URL}
+      VITE_HTTP_API_URL: ${VITE_HTTP_API_URL}
+    ports:
+      - "3000:3000"
+    command: ["sh", "-c", "npm run build && npm run deploy"]
