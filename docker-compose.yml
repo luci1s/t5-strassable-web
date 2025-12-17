@@ -1,0 +1,14 @@
+# Architecture de l'application:
+# - Frontend (web): Port 3000 - React + TanStack Router + Vite
+
+services:
+  web:
+    build: .
+    container_name: strassable
+    restart: always
+    environment:
+      VITE_WEBSOCKET_URL: ${VITE_WEBSOCKET_URL}
+      VITE_HTTP_API_URL: ${VITE_HTTP_API_URL}
+    ports:
+      - "3000:3000"
+    command: ["sh", "-c", "npm run build && npm run deploy"]
