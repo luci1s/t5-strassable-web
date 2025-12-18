@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { OpenStreetMapProvider } from "leaflet-geosearch";
 import type { SearchResult } from "leaflet-geosearch/lib/providers/provider.js";
-import type { RawResult } from "leaflet-geosearch/lib/providers/openStreetMapProvider.js";
 import type { LatLngTuple } from "leaflet";
+import type { LocalRawResult } from '@/providers/LocalAddressProvider';
+import LocalAddressProvider from "@/providers/LocalAddressProvider";
 
 interface SearchBarProps {
   searchPosition: LatLngTuple | null;
@@ -15,10 +15,11 @@ export default function SearchBar({
 }: SearchBarProps) {
   const [search, setSearch] = useState<string>("");
   const [searchResults, setSearchResults] =
-    useState<SearchResult<RawResult>[]>();
+    useState<SearchResult<LocalRawResult>[]>();
 
-  const provider = new OpenStreetMapProvider();
-  provider.searchUrl = "http://localhost:8081/search";
+  const provider = new LocalAddressProvider(
+    import.meta.env.VITE_HTTP_ADDRESS_API_URL,
+  );
 
   const handleSubmit = async (e: React.FormEvent, search: string) => {
     e.preventDefault();
