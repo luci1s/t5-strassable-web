@@ -18,7 +18,7 @@ export default function SearchBar({
     useState<SearchResult<RawResult>[]>();
 
   const provider = new OpenStreetMapProvider();
-  provider.searchUrl = "http://localhost:8081/search";
+  provider.searchUrl = "http://localhost:8020/v1/address/search";
 
   const handleSubmit = async (e: React.FormEvent, search: string) => {
     e.preventDefault();
