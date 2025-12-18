@@ -9,6 +9,7 @@ services:
     environment:
       VITE_WEBSOCKET_URL: ${VITE_WEBSOCKET_URL}
       VITE_HTTP_API_URL: ${VITE_HTTP_API_URL}
+      VITE_HTTP_TILES_API_URL: ${VITE_HTTP_TILES_API_URL}
     ports:
       - "3000:3000"
     command: ["sh", "-c", "npm run build && npm run deploy"]
