@@ -18,10 +18,9 @@ export default function SearchBar({
     useState<SearchResult<LocalRawResult>[]>();
 
   const provider = new LocalAddressProvider(
-    'http://localhost:8020/v1/address/search',
+    import.meta.env.ADDRESS_API_URL as string,
   );
-  
-  provider.searchUrl = "http://localhost:8020/v1/address/search";
+
   const handleSubmit = async (e: React.FormEvent, search: string) => {
     e.preventDefault();
     await fetchResults(search);
