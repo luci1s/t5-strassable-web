@@ -155,7 +155,7 @@ git push origin feature/nouvelle-fonction
 ```
 VITE_WEBSOCKET_URL="your_websocket_url"
 VITE_HTTP_API_URL="your_api_http_url"
-ADDRESS_API_URL="your_api_http_url"
+VITE_HTTP_ADDRESS_API_URL="your_api_http_url"
 ```
 
 ---

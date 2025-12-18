@@ -18,7 +18,7 @@ export default function SearchBar({
     useState<SearchResult<LocalRawResult>[]>();
 
   const provider = new LocalAddressProvider(
-    import.meta.env.ADDRESS_API_URL as string,
+    import.meta.env.VITE_HTTP_ADDRESS_API_URL,
   );
 
   const handleSubmit = async (e: React.FormEvent, search: string) => {
