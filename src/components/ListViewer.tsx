@@ -27,7 +27,7 @@ type ListViewerProps<T> = {
   onDelete?: (item: T) => void;
 };
 
-export function ListViewer<T>({
+export default function ListViewer<T>({
   items,
   getId,
   getLabel,
