@@ -1,4 +1,4 @@
-import { ListViewer } from "@/components/ListViewer";
+import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
