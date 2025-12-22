@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 import { useState } from "react";
-import { ListViewer } from "@/components/ListViewer";
+import ListViewer from "@/components/ListViewer";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 
 import {
