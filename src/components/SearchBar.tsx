@@ -29,6 +29,11 @@ export default function SearchBar({
   async function fetchResults(search: string) {
     const searchResults = await provider.search({ query: search });
 
+    if (!searchResults) {
+      setSearchResults([]);
+      return;
+    }
+
     const filteredSearchResults = searchResults.filter((searchResult) =>
       searchResult.raw.display_name.includes("Strasbourg")
     );
