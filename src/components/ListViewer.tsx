@@ -45,9 +45,7 @@ export default function ListViewer<T>({
   const filteredItems =
     selectedFilter === "All"
       ? items
-      : items.filter(
-          (item: any) => item.team === selectedFilter
-        );
+      : items.filter((item: any) => item.team === selectedFilter);
 
   return (
     <div
