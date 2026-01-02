@@ -88,7 +88,6 @@ function RouteComponent() {
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
         {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
-          {/* ------- MODALE ------- */}
           <h1 className="text-2xl font-bold truncate">
             Project : {projectName}
           </h1>
