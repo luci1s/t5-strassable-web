@@ -1,4 +1,4 @@
-# [05.12.2025 21H  | LIRE LES CHANGEMENTS FAITS](CHANGEMENTS.md) 
+# [05.12.2025 21H | LIRE LES CHANGEMENTS FAITS](CHANGEMENTS.md)
 
 # 🧱 Tech Stack
 
@@ -97,10 +97,9 @@ components/
 
 #### **`/lib`** - Bibliothèques et Utilitaires
 
-```typescript
+```
 lib/
 ├── api.ts
-
 ```
 
 # Configuration et instances API
@@ -154,8 +153,11 @@ git push origin feature/nouvelle-fonction
 # 🧰 Variables d’environnement
 
 ```
-VITE_WEBSOCKET_PORT="your_api_http_port"
-VITE_HTTP_PORT="your_api_websocket_port"
+VITE_WEBSOCKET_URL="your_websocket_url" # localhost:[port]
+VITE_HTTP_API_URL="your_api_http_url" # localhost:[port]
+
+VITE_HTTP_ADDRESS_API_URL="your_api_http_url" # ajouter ensuite v1/maps/search
+VITE_HTTP_TILES_API_URL="your_tiles_api_url" # Entrer la base URL de l'api et ajouter ensuite /v1/maps/tiles/{z}/{x}/{y}
 ```
 
 ---

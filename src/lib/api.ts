@@ -13,7 +13,7 @@ import axios from "axios";
  * 1. Global Axios instance
  */
 export const axiosInstance = axios.create({
-  baseURL: `http://localhost:${import.meta.env.VITE_HTTP_PORT}`,
+  baseURL: import.meta.env.VITE_HTTP_API_URL as string,
   timeout: 5000,
   withCredentials: true,
 });

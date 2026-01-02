@@ -2,11 +2,26 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
 import type { Course, Geometry, Area } from "@/types/geometry";
-import { FileDown } from "lucide-react";
+import { FileDown, InfoIcon, MapIcon, WifiSyncIcon } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
 import { useQuery } from "@tanstack/react-query";
@@ -112,11 +127,15 @@ function RouteComponent() {
     queryFn: () => api.project.projectControllerFindOneV1(projectId),
   }).data?.data.name;
 
+  const openProjectInfos = () => {
+    console.log("Open project infos DIALOG  ");
+  };
   return (
     <>
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
         {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
+          {/* ------- MODALE ------- */}
           <h1 className="text-2xl font-bold truncate">
             Project : {projectName}
           </h1>

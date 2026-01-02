@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { DateAndTimePicker } from "../DateAndTimePicker";
 
 type ProjectFormProps = {
   mode: "create" | "edit";
@@ -48,9 +49,7 @@ export function ProjectForm({
 
       <div className="space-y-1">
         <label className="text-sm font-medium">Team</label>
-        <Select
-          onValueChange={(value) => setTeamIds([value])}
-        >
+        <Select onValueChange={(value) => setTeamIds([value])}>
           <SelectTrigger>
             <SelectValue placeholder="Affecter une équipe" />
           </SelectTrigger>
@@ -64,6 +63,10 @@ export function ProjectForm({
             </SelectGroup>
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="space-y-1">
+        <DateAndTimePicker />
       </div>
 
       <div className="flex justify-end gap-2">

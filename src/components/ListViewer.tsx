@@ -27,7 +27,7 @@ type ListViewerProps<T> = {
   onDelete?: (item: T) => void;
 };
 
-export function ListViewer<T>({
+export default function ListViewer<T>({
   items,
   getId,
   getLabel,
@@ -45,9 +45,7 @@ export function ListViewer<T>({
   const filteredItems =
     selectedFilter === "All"
       ? items
-      : items.filter(
-          (item: any) => item.team === selectedFilter
-        );
+      : items.filter((item: any) => item.team === selectedFilter);
 
   return (
     <div
