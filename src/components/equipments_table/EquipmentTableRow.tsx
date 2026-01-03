@@ -35,16 +35,22 @@ export function EquipmentTableRow({
           <TableRow
             className={clsx(
               "cursor-pointer transition-colors",
-              equipment.action === "pose"
-                ? "bg-blue-50 hover:bg-blue-100 "
-                : "bg-red-50 hover:bg-red-100"
+              open && "bg-muted/20 hover:bg-muted/30"
             )}
             data-state={open && "selected"}
           >
             <TableCell>
               {equipment.type} (x{equipment.nombreEquipement})
             </TableCell>
-            <TableCell>{equipment.datePose}</TableCell>
+            <TableCell>
+              {equipment.datePose.toLocaleString("fr-FR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }) || "N/A"}
+            </TableCell>
             <TableCell className="text-right">
               <ChevronDown
                 className={clsx(

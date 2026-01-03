@@ -39,6 +39,7 @@ import { EquipmentTable } from "@/components/equipments_table/EquipmentTable";
 import { ParcoursTable } from "@/components/parcours_table/ParcoursTable";
 import { PointsTable } from "@/components/point_table/PointsTable";
 import NavBar from "@/components/NavBar";
+import { DateAndTimePicker } from "@/components/DateAndTimePicker";
 
 export const Route = createFileRoute("/test")({
   component: RouteComponent,
@@ -81,6 +82,22 @@ function RouteComponent() {
 
   const handleView = (id: string) => {
     alert("View equipment with ID: " + id);
+  };
+
+  const [colis, setColis] = useState({
+    id: "123",
+    nom: "Colis fragile",
+    dateLivraison: new Date(), // Date actuelle par défaut
+    adresse: "123 Rue de Paris",
+  });
+
+  const handleDateChange = (date: Date | undefined) => {
+    if (date) {
+      setColis((prev) => ({
+        ...prev,
+        dateLivraison: date,
+      }));
+    }
   };
   return (
     <>
@@ -180,7 +197,35 @@ function RouteComponent() {
 
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
-        <div className="flex h-full w-3/4 p-4"></div>
+        <div className="flex h-full w-3/4 p-4">
+          <div className="container mx-auto p-6">
+            <h1 className="text-2xl font-bold mb-6">Gestion de livraison</h1>
+
+            <div className="max-w-2xl space-y-6">
+              <div className="p-6 border rounded-lg">
+                <h2 className="text-xl font-semibold mb-4">
+                  Modifier la livraison
+                </h2>
+
+                <DateAndTimePicker
+                  value={colis.dateLivraison}
+                  onChange={handleDateChange}
+                  dateLabel="Date de livraison"
+                  timeLabel="Heure de livraison"
+                  placeholder="Choisir la date"
+                  showSeconds={false}
+                />
+
+                <div className="mt-6">
+                  <h3 className="font-medium mb-2">Détails du colis :</h3>
+                  <pre className="bg-muted p-4 rounded-md text-sm">
+                    {JSON.stringify(colis, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );
