@@ -26,30 +26,16 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
 
-
-
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
-    null
-  );
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
+
   const [newCourse, setNewCourse] = useState<Course>([]);
   const [newArea, setNewArea] = useState<Area>([]);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
 
-  const { data: pointListData } = useQuery({
-    queryKey: ["interestPoints", projectId],
-    queryFn: () =>
-      api.interestPoint.interestPointControllerFindAllV1(projectId),
-  });
-  const pointList: InterestPoint[] = pointListData?.data ?? [];
-
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
-    null
-  );
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
-    null
-  );
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
@@ -59,73 +45,72 @@ function RouteComponent() {
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
-  /** =========================================
-   *   GET GEOMETRY LIST
-   * ========================================= */
+  const { data: pointListData } = useQuery({
+    queryKey: ["interestPoints", projectId],
+    queryFn: () =>
+        api.interestPoint.interestPointControllerFindAllV1(projectId),
+  });
+  const pointList: InterestPoint[] = pointListData?.data ?? [];
+
   const { data: geometriesResponse } = useQuery({
     queryKey: ["geometries", projectId],
     queryFn: () => api.geometry.geometryControllerFindAllV1(projectId),
   });
 
-  const geometries = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
+  const geometrySummaries = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
+  const courseSummaries = geometrySummaries.filter((g) => g.type === "ROUTE");
+  const areaSummaries = geometrySummaries.filter((g) => g.type === "AREA");
 
-  const courseGeometriesSummary = geometries.filter((g) => g.type === "ROUTE");
-  const areaGeometriesSummary = geometries.filter((g) => g.type === "AREA");
-
-  /** =========================================
-   *   GET POINTS POUR ROUTES
-   * ========================================= */
+  // Récupérations des parcours avec les points
   const coursePointsQueries = useQuery({
-    queryKey: ["allCoursePoints", projectId, courseGeometriesSummary.map(g => g.id)],
+    queryKey: ["allCoursePoints", projectId, courseSummaries.map(g => g.id)],
     queryFn: async () => {
-      if (courseGeometriesSummary.length === 0) return [];
+      if (courseSummaries.length === 0) return [];
 
       const results = await Promise.all(
-          courseGeometriesSummary.map(geom =>
+          courseSummaries.map(geom =>
               api.point.pointControllerFindAllV1(projectId, geom.id)
           )
       );
 
       return results.map((res, idx) => ({
-        geometryId: courseGeometriesSummary[idx].id,
+        geometryId: courseSummaries[idx].id,
         points: (res.data as ApiPoint[])
         .sort((a, b) => a.rank - b.rank)
         .map(p => [p.latitude, p.longitude] as LatLngTuple)
       }));
     },
-    enabled: courseGeometriesSummary.length > 0,
+    enabled: courseSummaries.length > 0,
   });
 
-  const courseGeometries: GeometryWithId[] = coursePointsQueries.data ?? [];
+  const courseList: GeometryWithId[] = coursePointsQueries.data ?? [];
 
-  /** =========================================
-   *   GET POINTS POUR ZONES
-   * ========================================= */
+  // Récupérations des zones avec les points
   const areaPointsQueries = useQuery({
-    queryKey: ["allAreaPoints", projectId, areaGeometriesSummary.map(g => g.id)],
+    queryKey: ["allAreaPoints", projectId, areaSummaries.map(g => g.id)],
     queryFn: async () => {
-      if (areaGeometriesSummary.length === 0) return [];
+      if (areaSummaries.length === 0) return [];
 
       const results = await Promise.all(
-          areaGeometriesSummary.map(geom =>
+          areaSummaries.map(geom =>
               api.point.pointControllerFindAllV1(projectId, geom.id)
           )
       );
 
       return results.map((res, idx) => ({
-        geometryId: areaGeometriesSummary[idx].id,
+        geometryId: areaSummaries[idx].id,
         points: (res.data as ApiPoint[])
         .sort((a, b) => a.rank - b.rank)
         .map(p => [p.latitude, p.longitude] as LatLngTuple)
       }));
     },
-    enabled: areaGeometriesSummary.length > 0,
+    enabled: areaSummaries.length > 0,
   });
 
-  const areaGeometries : GeometryWithId[] = areaPointsQueries.data ?? [];
+  const areaList : GeometryWithId[] = areaPointsQueries.data ?? [];
 
   const deleteGeometry = () => {
-
+    // à recompléter si on permet de modifier les parcours ou les zones par la suite
   };
 
   const handleValidate = () => {
@@ -300,8 +285,8 @@ function RouteComponent() {
             editedPoint={editedPoint}
             setEditedPoint={setEditedPoint}
             projectId={projectId}
-            courseGeometries={courseGeometries}
-            areaGeometries={areaGeometries}
+            courseList={courseList}
+            areaList={areaList}
           />
         </div>
       </div>

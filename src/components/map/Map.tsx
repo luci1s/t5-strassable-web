@@ -1,4 +1,4 @@
-import { MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, Rectangle, Polygon, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useState } from "react";
@@ -6,7 +6,6 @@ import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
 import type {Course, Area, Geometry, GeometryWithId} from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
-import { X } from "lucide-react";
 import { renderToString } from "react-dom/server";
 import L from "leaflet";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
@@ -15,6 +14,7 @@ import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
+import CoursePolyline from "@/components/map/CoursePolyline.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -22,11 +22,11 @@ interface MapProps {
   selectedMode: string | null;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
-  courseGeometries: GeometryWithId[];
-  areaGeometries: GeometryWithId[];
+  courseList: GeometryWithId[];
+  areaList: GeometryWithId[];
+  pointList: InterestPoint[];
   newArea: Area;
   setNewArea: (area: Area) => void;
-  pointList: InterestPoint[];
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
   redoStack: Geometry[];
@@ -72,8 +72,8 @@ export default function Map({
   editedPoint,
   setEditedPoint,
   projectId,
-  courseGeometries,
-  areaGeometries
+  courseList,
+  areaList
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -126,16 +126,6 @@ export default function Map({
     const [[minLat, minLng], [maxLat, maxLng]] = maxDrawBounds;
     return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
   };
-
-  /** Icons */
-  function getCrossIcon(color: string) {
-    return L.divIcon({
-      html: renderToString(<X size={24} color={color} />),
-      className: '',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
-  }
 
   const getNewPointIcon = () =>
     L.divIcon({
@@ -216,8 +206,8 @@ export default function Map({
 
   /** Calcul bounding box screenshot */
   const getScreenshotBounds = (): LatLngBoundsExpression | null => {
-    const allCoursePoints = courseGeometries.flatMap(g => g.points);
-    const allAreaPoints = areaGeometries.flatMap(g => g.points);
+    const allCoursePoints = courseList.flatMap(g => g.points);
+    const allAreaPoints = areaList.flatMap(g => g.points);
     const allInterestPoints = pointList.map(p => [p.latitude, p.longitude] as LatLngTuple);
 
     const pts = [
@@ -312,7 +302,8 @@ export default function Map({
 
       {searchPosition && <Marker position={searchPosition} />}
 
-      {drawingMode && (
+      { // Barre de dessin
+        drawingMode && (
         <DrawingBar
           warning={warning}
           drawingMode={drawingMode}
@@ -328,31 +319,28 @@ export default function Map({
         />
       )}
 
-      {drawingMode && (
-        <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", weight: 2 }} />
-      )}
+      { // Zone limite de dessin
+        drawingMode && (
+          <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", weight: 2 }} />
+        )
+      }
 
-      {
-        courseGeometries.map((courseGeometry) => (
-            <>
-              <Marker position={courseGeometry.points[0]} icon={getCrossIcon("blue")} />
-              <Marker position={courseGeometry.points[courseGeometry.points.length - 1]} icon={getCrossIcon("red")} />
-              <Polyline positions={courseGeometry.points} pathOptions={{ color: "black" }} />
-            </>
+      { // Parcours
+        courseList.map((course) => (
+            <CoursePolyline key={course.geometryId} coursePoints={course.points}/>
         ))
       }
-      {
-        newCourse.length > 0 &&
-          <>
-            <Marker position={newCourse[0]} icon={getCrossIcon("blue")} />
-            <Marker position={newCourse[newCourse.length - 1]} icon={getCrossIcon("red")} />
-            <Polyline positions={newCourse} pathOptions={{ color: "black" }} />
-          </>
+      { newCourse.length > 0 && <CoursePolyline coursePoints={newCourse}/> }
+
+      { // Zones
+        areaList.map((area) => (
+            <Polygon key={area.geometryId} positions={area.points} pathOptions={{ color: "black" }}/>
+        ))
       }
+      {newArea.length > 0 && <Polygon positions={newArea} pathOptions={{ color: "black" }} />}
 
-      {newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} />}
-
-      {pointList.map((p) => (
+      { // Points d'intérêts
+        pointList.map((p) => (
         <InterestPointMarker
           key={p.id}
           point={p}
@@ -363,13 +351,7 @@ export default function Map({
           setEditedPoint={setEditedPoint}
         />
       ))}
-
-      {
-        areaGeometries.map((areaGeometry) => (
-            <Polygon key={areaGeometry.geometryId} positions={areaGeometry.points} pathOptions={{ color: "black" }}/>
-        ))
-      }
-      {newArea.length > 0 && <Polygon positions={newArea} pathOptions={{ color: "black" }} />}
+      { newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} /> }
     </MapContainer>
   );
 }
