@@ -215,8 +215,17 @@ export default function Map({
   };
 
   /** Calcul bounding box screenshot */
-  const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
-    const pts = [...newCourse, ...newArea];
+  const getScreenshotBounds = (): LatLngBoundsExpression | null => {
+    const allCoursePoints = courseGeometries.flatMap(g => g.points);
+    const allAreaPoints = areaGeometries.flatMap(g => g.points);
+    const allInterestPoints = pointList.map(p => [p.latitude, p.longitude] as LatLngTuple);
+
+    const pts = [
+      ...allCoursePoints,
+      ...allAreaPoints,
+      ...allInterestPoints,
+    ];
+
     if (pts.length === 0) return null;
 
     let minLat = pts[0][0];
@@ -236,6 +245,7 @@ export default function Map({
       [maxLat, maxLng],
     ];
   };
+
 
   /** Select point */
   const handleSelectPoint = (p: InterestPoint) => {
@@ -296,7 +306,7 @@ export default function Map({
         url={import.meta.env.VITE_HTTP_TILES_API_URL as string}
       />
 
-      <MapScreenshotEvent getCourseAndAreaBounds={getCourseAndAreaBounds} />
+      <MapScreenshotEvent getBounds={getScreenshotBounds} />
       <MapFlyTo newPosition={searchPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
