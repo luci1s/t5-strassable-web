@@ -12,7 +12,7 @@ import {
 import Map from "@/components/map/Map";
 import {useState} from "react";
 import type { LatLngTuple } from "leaflet";
-import type { Course, Geometry, Area } from "@/types/geometry";
+import type {Course, Geometry, Area, ApiGeometrySummary, ApiPoint, GeometryWithId} from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
@@ -26,16 +26,7 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
 
-interface ApiGeometrySummary {
-  id: string;
-  type: "AREA" | "ROUTE";
-}
 
-interface ApiPoint {
-  latitude: number;
-  longitude: number;
-  rank: number;
-}
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
@@ -44,8 +35,7 @@ function RouteComponent() {
     null
   );
   const [newCourse, setNewCourse] = useState<Course>([]);
-  const [savedArea, setSavedArea] = useState<Area>([]);
-  const [area, setArea] = useState<Area>([]);
+  const [newArea, setNewArea] = useState<Area>([]);
 
   const { data: pointListData } = useQuery({
     queryKey: ["interestPoints", projectId],
@@ -80,6 +70,7 @@ function RouteComponent() {
   const geometries = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
 
   const courseGeometriesSummary = geometries.filter((g) => g.type === "ROUTE");
+  const areaGeometriesSummary = geometries.filter((g) => g.type === "AREA");
 
   /** =========================================
    *   GET POINTS POUR ROUTES
@@ -105,20 +96,43 @@ function RouteComponent() {
     enabled: courseGeometriesSummary.length > 0,
   });
 
-  const courseGeometries: Course[] = coursePointsQueries.data?.map(course => course.points) ?? [];
+  const courseGeometries: GeometryWithId[] = coursePointsQueries.data ?? [];
+
+  /** =========================================
+   *   GET POINTS POUR ZONES
+   * ========================================= */
+  const areaPointsQueries = useQuery({
+    queryKey: ["allAreaPoints", projectId, areaGeometriesSummary.map(g => g.id)],
+    queryFn: async () => {
+      if (areaGeometriesSummary.length === 0) return [];
+
+      const results = await Promise.all(
+          areaGeometriesSummary.map(geom =>
+              api.point.pointControllerFindAllV1(projectId, geom.id)
+          )
+      );
+
+      return results.map((res, idx) => ({
+        geometryId: areaGeometriesSummary[idx].id,
+        points: (res.data as ApiPoint[])
+        .sort((a, b) => a.rank - b.rank)
+        .map(p => [p.latitude, p.longitude] as LatLngTuple)
+      }));
+    },
+    enabled: areaGeometriesSummary.length > 0,
+  });
+
+  const areaGeometries : GeometryWithId[] = areaPointsQueries.data ?? [];
 
   const deleteGeometry = () => {
-    if (selectedMode == "area") {
-      setArea([]);
-      setSavedArea([]);
-    }
+
   };
 
   const handleValidate = () => {
     setRedoStack([]);
     setUndoStack([]);
     setNewCourse([]);
-    setSavedArea(area);
+    setNewArea([]);
     setDrawingMode(null);
   };
 
@@ -126,7 +140,7 @@ function RouteComponent() {
     setRedoStack([]);
     setUndoStack([]);
     setNewCourse([]);
-    setArea(savedArea);
+    setNewArea([]);
     setDrawingMode(null);
   };
 
@@ -268,8 +282,8 @@ function RouteComponent() {
             searchPosition={searchPosition}
             newCourse={newCourse}
             setNewCourse={setNewCourse}
-            area={area}
-            setArea={setArea}
+            newArea={newArea}
+            setNewArea={setNewArea}
             pointList={pointList}
             undoStack={undoStack}
             setUndoStack={setUndoStack}
@@ -287,6 +301,7 @@ function RouteComponent() {
             setEditedPoint={setEditedPoint}
             projectId={projectId}
             courseGeometries={courseGeometries}
+            areaGeometries={areaGeometries}
           />
         </div>
       </div>

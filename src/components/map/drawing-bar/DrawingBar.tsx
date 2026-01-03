@@ -49,7 +49,7 @@ export default function DrawingBar({
                 { (drawingMode == 'course' || drawingMode == 'area') &&
                     <UndoRedoButtons undoStack={undoStack} redoStack={redoStack} handleUndo={handleUndo} handleRedo={handleRedo}/>
                 }
-                { (drawingMode == 'area') &&
+                { (drawingMode == 'null') &&
                     <DeleteButton deleteFunction={deleteGeometry}/>
                 }
                 { drawingMode == 'editPoint' &&   <Button className='cursor-pointer' onClick={() => { handleResetEditedPointPosition() }}>Réinitialiser</Button>}

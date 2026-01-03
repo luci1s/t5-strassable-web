@@ -3,7 +3,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useState } from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type { Course, Area, Geometry } from "@/types/geometry";
+import type {Course, Area, Geometry, GeometryWithId} from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
 import { X } from "lucide-react";
@@ -22,9 +22,10 @@ interface MapProps {
   selectedMode: string | null;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
-  courseGeometries: Course[];
-  area: Area;
-  setArea: (area: Area) => void;
+  courseGeometries: GeometryWithId[];
+  areaGeometries: GeometryWithId[];
+  newArea: Area;
+  setNewArea: (area: Area) => void;
   pointList: InterestPoint[];
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
@@ -53,8 +54,8 @@ export default function Map({
   drawingMode,
   newCourse,
   setNewCourse,
-  area,
-  setArea,
+  newArea,
+  setNewArea,
   pointList,
   selectedPoint,
   setSelectedPoint,
@@ -71,7 +72,8 @@ export default function Map({
   editedPoint,
   setEditedPoint,
   projectId,
-  courseGeometries
+  courseGeometries,
+  areaGeometries
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -162,7 +164,7 @@ export default function Map({
     }
 
     if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
-    if (drawingMode === "area") addPointToGeometry(area, setArea, pos);
+    if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addInterestPoint(pos);
   };
 
@@ -180,7 +182,7 @@ export default function Map({
   /** Undo */
   const handleUndo = () => {
     if (drawingMode === "course") undoAction(newCourse, setNewCourse);
-    if (drawingMode === "area") undoAction(area, setArea);
+    if (drawingMode === "area") undoAction(newArea, setNewArea);
   };
 
   function undoAction(geom: Geometry, setGeom: any) {
@@ -192,7 +194,7 @@ export default function Map({
   /** Redo */
   const handleRedo = () => {
     if (drawingMode === "course") redoAction(newCourse, setNewCourse);
-    if (drawingMode === "area") redoAction(area, setArea);
+    if (drawingMode === "area") redoAction(newArea, setNewArea);
   };
 
   function redoAction(geom: Geometry, setGeom: any) {
@@ -214,7 +216,7 @@ export default function Map({
 
   /** Calcul bounding box screenshot */
   const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
-    const pts = [...newCourse, ...area];
+    const pts = [...newCourse, ...newArea];
     if (pts.length === 0) return null;
 
     let minLat = pts[0][0];
@@ -260,10 +262,10 @@ export default function Map({
       }
 
       if (drawingMode === "area") {
-        if (area.length > 0)
+        if (newArea.length > 0)
           await createGeometryMutation.mutateAsync({
             type: "AREA",
-            geometry: area,
+            geometry: newArea,
           });
       }
 
@@ -323,9 +325,9 @@ export default function Map({
       {
         courseGeometries.map((courseGeometry) => (
             <>
-              <Marker position={courseGeometry[0]} icon={getCrossIcon("blue")} />
-              <Marker position={courseGeometry[courseGeometry.length - 1]} icon={getCrossIcon("red")} />
-              <Polyline positions={courseGeometry} pathOptions={{ color: "black" }} />
+              <Marker position={courseGeometry.points[0]} icon={getCrossIcon("blue")} />
+              <Marker position={courseGeometry.points[courseGeometry.points.length - 1]} icon={getCrossIcon("red")} />
+              <Polyline positions={courseGeometry.points} pathOptions={{ color: "black" }} />
             </>
         ))
       }
@@ -352,7 +354,12 @@ export default function Map({
         />
       ))}
 
-      {area.length > 0 && <Polygon positions={area} pathOptions={{ color: "black" }} />}
+      {
+        areaGeometries.map((areaGeometry) => (
+            <Polygon key={areaGeometry.geometryId} positions={areaGeometry.points} pathOptions={{ color: "black" }}/>
+        ))
+      }
+      {newArea.length > 0 && <Polygon positions={newArea} pathOptions={{ color: "black" }} />}
     </MapContainer>
   );
 }
