@@ -18,17 +18,36 @@ import { EquipmentEditSheet } from "./EquipmentEditSheet";
 
 // Les fonctions sont à modifier pour faire de vrais appels API etc.
 
-async function fetchEquipmentMock(action?: "pose" | "retrait" | "all") {
-  // (A CHANGER) fonction simulant un appel API filtrant les équipements par action
+async function fetchEquipmentMock(
+  action?: "pose" | "retrait" | "all",
+  type?: string | "all"
+) {
+  // (A CHANGER) fonction simulant un appel API filtrant les équipements par action et type
   await new Promise((r) => setTimeout(r, 200));
-  if (!action || action === "all") return mockEquipments;
-  return mockEquipments.filter((e) => e.action === action);
+  let filtered = mockEquipments;
+  if (action && action !== "all") {
+    filtered = filtered.filter((e) => e.action === action);
+  }
+  if (type && type !== "all") {
+    filtered = filtered.filter((e) => e.type === type); // Assume que Equipment a une propriété 'type'
+  }
+  return filtered;
 }
 
 export function EquipmentTable() {
   const [actionFilter, setActionFilter] = useState<"all" | "pose" | "retrait">(
     "all"
   );
+  const [typeFilter, setTypeFilter] = useState<
+    | "gba"
+    | "bloc_beton"
+    | "vauban"
+    | "heras"
+    | "obstacle"
+    | "engin_blocage"
+    | "all"
+  >("all");
+
   const [data, setData] = useState<Equipment[]>([]);
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -37,8 +56,8 @@ export function EquipmentTable() {
   );
 
   useEffect(() => {
-    fetchEquipmentMock(actionFilter).then(setData);
-  }, [actionFilter]);
+    fetchEquipmentMock(actionFilter, typeFilter).then(setData);
+  }, [actionFilter, typeFilter]);
 
   function handleEdit(id: string) {
     const eq = data.find((e) => e.id === id);
@@ -59,16 +78,20 @@ export function EquipmentTable() {
       <div className="space-y-4">
         <div className="flex justify-evenly gap-4">
           <Select
-            value={actionFilter}
-            onValueChange={(v) => setActionFilter(v as any)}
+            value={typeFilter}
+            onValueChange={(v) => setTypeFilter(v as any)}
           >
             <SelectTrigger className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Equipement</SelectItem>
-              <SelectItem value="pose">Equipement 1</SelectItem>
-              <SelectItem value="retrait">Equipement 2</SelectItem>
+              <SelectItem value="all">Tous les types</SelectItem>
+              <SelectItem value="gba">GBA</SelectItem>
+              <SelectItem value="bloc_beton">Bloc Béton</SelectItem>
+              <SelectItem value="vauban">Vauban</SelectItem>
+              <SelectItem value="heras">Heras</SelectItem>
+              <SelectItem value="obstacle">Obstacle</SelectItem>
+              <SelectItem value="engin_blocage">Engin Blocage</SelectItem>
             </SelectContent>
           </Select>
 

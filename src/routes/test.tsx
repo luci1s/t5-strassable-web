@@ -197,35 +197,7 @@ function RouteComponent() {
 
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
-        <div className="flex h-full w-3/4 p-4">
-          <div className="container mx-auto p-6">
-            <h1 className="text-2xl font-bold mb-6">Gestion de livraison</h1>
-
-            <div className="max-w-2xl space-y-6">
-              <div className="p-6 border rounded-lg">
-                <h2 className="text-xl font-semibold mb-4">
-                  Modifier la livraison
-                </h2>
-
-                <DateAndTimePicker
-                  value={colis.dateLivraison}
-                  onChange={handleDateChange}
-                  dateLabel="Date de livraison"
-                  timeLabel="Heure de livraison"
-                  placeholder="Choisir la date"
-                  showSeconds={false}
-                />
-
-                <div className="mt-6">
-                  <h3 className="font-medium mb-2">Détails du colis :</h3>
-                  <pre className="bg-muted p-4 rounded-md text-sm">
-                    {JSON.stringify(colis, null, 2)}
-                  </pre>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div className="flex h-full w-3/4 p-4"></div>
       </div>
     </>
   );
