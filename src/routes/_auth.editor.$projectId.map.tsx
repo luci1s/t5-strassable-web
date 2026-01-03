@@ -9,22 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import Map from "@/components/map/Map";
-import { useState } from "react";
+import {useState} from "react";
 import type { LatLngTuple } from "leaflet";
 import type { Course, Geometry, Area } from "@/types/geometry";
-import { FileDown, InfoIcon, MapIcon, WifiSyncIcon } from "lucide-react";
+import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
-import { useQuery } from "@tanstack/react-query";
+import {useQuery} from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
@@ -34,15 +26,25 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
 
+interface ApiGeometrySummary {
+  id: string;
+  type: "AREA" | "ROUTE";
+}
+
+interface ApiPoint {
+  latitude: number;
+  longitude: number;
+  rank: number;
+}
+
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
   const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
     null
   );
-  const [savedCourse, setSavedCourse] = useState<Course>([]);
+  const [newCourse, setNewCourse] = useState<Course>([]);
   const [savedArea, setSavedArea] = useState<Area>([]);
-  const [course, setCourse] = useState<Course>([]);
   const [area, setArea] = useState<Area>([]);
 
   const { data: pointListData } = useQuery({
@@ -67,11 +69,45 @@ function RouteComponent() {
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
+  /** =========================================
+   *   GET GEOMETRY LIST
+   * ========================================= */
+  const { data: geometriesResponse } = useQuery({
+    queryKey: ["geometries", projectId],
+    queryFn: () => api.geometry.geometryControllerFindAllV1(projectId),
+  });
+
+  const geometries = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
+
+  const courseGeometriesSummary = geometries.filter((g) => g.type === "ROUTE");
+
+  /** =========================================
+   *   GET POINTS POUR ROUTES
+   * ========================================= */
+  const coursePointsQueries = useQuery({
+    queryKey: ["allCoursePoints", projectId, courseGeometriesSummary.map(g => g.id)],
+    queryFn: async () => {
+      if (courseGeometriesSummary.length === 0) return [];
+
+      const results = await Promise.all(
+          courseGeometriesSummary.map(geom =>
+              api.point.pointControllerFindAllV1(projectId, geom.id)
+          )
+      );
+
+      return results.map((res, idx) => ({
+        geometryId: courseGeometriesSummary[idx].id,
+        points: (res.data as ApiPoint[])
+        .sort((a, b) => a.rank - b.rank)
+        .map(p => [p.latitude, p.longitude] as LatLngTuple)
+      }));
+    },
+    enabled: courseGeometriesSummary.length > 0,
+  });
+
+  const courseGeometries: Course[] = coursePointsQueries.data?.map(course => course.points) ?? [];
+
   const deleteGeometry = () => {
-    if (selectedMode == "course") {
-      setCourse([]);
-      setSavedCourse([]);
-    }
     if (selectedMode == "area") {
       setArea([]);
       setSavedArea([]);
@@ -81,7 +117,7 @@ function RouteComponent() {
   const handleValidate = () => {
     setRedoStack([]);
     setUndoStack([]);
-    setSavedCourse(course);
+    setNewCourse([]);
     setSavedArea(area);
     setDrawingMode(null);
   };
@@ -89,7 +125,7 @@ function RouteComponent() {
   const handleCancel = () => {
     setRedoStack([]);
     setUndoStack([]);
-    setCourse(savedCourse);
+    setNewCourse([]);
     setArea(savedArea);
     setDrawingMode(null);
   };
@@ -120,6 +156,7 @@ function RouteComponent() {
   const openProjectInfos = () => {
     console.log("Open project infos DIALOG  ");
   };
+
   return (
     <>
       <div className="flex h-[calc(100vh-4rem)] w-full flex-row">
@@ -229,8 +266,8 @@ function RouteComponent() {
             drawingMode={drawingMode}
             selectedMode={selectedMode}
             searchPosition={searchPosition}
-            course={course}
-            setCourse={setCourse}
+            newCourse={newCourse}
+            setNewCourse={setNewCourse}
             area={area}
             setArea={setArea}
             pointList={pointList}
@@ -249,6 +286,7 @@ function RouteComponent() {
             editedPoint={editedPoint}
             setEditedPoint={setEditedPoint}
             projectId={projectId}
+            courseGeometries={courseGeometries}
           />
         </div>
       </div>
