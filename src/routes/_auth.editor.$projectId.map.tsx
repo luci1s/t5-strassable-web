@@ -10,13 +10,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Map from "@/components/map/Map";
-import {useState} from "react";
+import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
 import type {Course, Geometry, Area, ApiGeometrySummary, ApiPoint, GeometryWithId} from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
-import {useQuery} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
@@ -200,37 +200,37 @@ function RouteComponent() {
             </Button>
           </div>
           <Separator className="m-1" />
-
-          <>
-            {/* Tu avais besoin du "selectedMode === "point" &&"" pcq je l'ai enlevé ? */}
-            <div className="flex-1 min-h-0 overflow-auto">
-              {newPointPosition ? (
-                <PointCreationForm
-                  latitude={newPointPosition[0]}
-                  longitude={newPointPosition[1]}
-                  setNewPointPosition={setNewPointPosition}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              ) : editedPoint ? (
-                <PointUpdateForm
-                  editedPoint={editedPoint}
-                  setEditedPoint={setEditedPoint}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              ) : (
-                <PointList
-                  pointList={pointList}
-                  selectedPoint={selectedPoint}
-                  setSelectedPoint={setSelectedPoint}
-                  setEditedPoint={setEditedPoint}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              )}
-            </div>
-          </>
+          { selectedMode === "point" &&
+              <>
+                <div className="flex-1 min-h-0 overflow-auto">
+                  {newPointPosition ? (
+                      <PointCreationForm
+                          latitude={newPointPosition[0]}
+                          longitude={newPointPosition[1]}
+                          setNewPointPosition={setNewPointPosition}
+                          setDrawingMode={setDrawingMode}
+                          projectId={projectId}
+                      />
+                  ) : editedPoint ? (
+                      <PointUpdateForm
+                          editedPoint={editedPoint}
+                          setEditedPoint={setEditedPoint}
+                          setDrawingMode={setDrawingMode}
+                          projectId={projectId}
+                      />
+                  ) : (
+                      <PointList
+                          pointList={pointList}
+                          selectedPoint={selectedPoint}
+                          setSelectedPoint={setSelectedPoint}
+                          setEditedPoint={setEditedPoint}
+                          setDrawingMode={setDrawingMode}
+                          projectId={projectId}
+                      />
+                  )}
+                </div>
+              </>
+          }
           <Separator className="bg-black mt-auto" />
           {/* Outlet */}
           <Outlet />
