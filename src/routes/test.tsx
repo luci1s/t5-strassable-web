@@ -39,6 +39,7 @@ import { EquipmentTable } from "@/components/equipments_table/EquipmentTable";
 import { ParcoursTable } from "@/components/parcours_table/ParcoursTable";
 import { PointsTable } from "@/components/point_table/PointsTable";
 import NavBar from "@/components/NavBar";
+import { DateAndTimePicker } from "@/components/DateAndTimePicker";
 
 export const Route = createFileRoute("/test")({
   component: RouteComponent,
@@ -81,6 +82,22 @@ function RouteComponent() {
 
   const handleView = (id: string) => {
     alert("View equipment with ID: " + id);
+  };
+
+  const [colis, setColis] = useState({
+    id: "123",
+    nom: "Colis fragile",
+    dateLivraison: new Date(), // Date actuelle par défaut
+    adresse: "123 Rue de Paris",
+  });
+
+  const handleDateChange = (date: Date | undefined) => {
+    if (date) {
+      setColis((prev) => ({
+        ...prev,
+        dateLivraison: date,
+      }));
+    }
   };
   return (
     <>

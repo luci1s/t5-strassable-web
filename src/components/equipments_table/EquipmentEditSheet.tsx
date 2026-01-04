@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useEffect, useState } from "react";
+import { DateAndTimePicker } from "../DateAndTimePicker";
+import { SelectEquipe } from "../SelectEquipe";
 
 type Props = {
   open: boolean;
@@ -70,55 +72,61 @@ export function EquipmentEditSheet({
           </div>
 
           <div className="grid gap-3">
-            <Label>Date de pose</Label>
+            <Label>Nombre d'équipements</Label>
             <Input
+              type="number"
+              value={form.nombreEquipement.toString()}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  nombreEquipement: parseInt(e.target.value) || 0,
+                })
+              }
+            />
+          </div>
+
+          <div className="grid gap-3">
+            <Label>Date de pose</Label>
+            <DateAndTimePicker
               value={form.datePose}
-              onChange={(e) => setForm({ ...form, datePose: e.target.value })}
+              onChange={(date) => date && setForm({ ...form, datePose: date })}
+              dateLabel="Date"
+              timeLabel="Heure"
+              placeholder="Choisir la date"
+              showSeconds={false}
             />
           </div>
           <div className="grid gap-3">
             <Label>Date de retrait</Label>
-            <Input
+            <DateAndTimePicker
               value={form.dateRetrait}
-              onChange={(e) =>
-                setForm({ ...form, dateRetrait: e.target.value })
+              onChange={(date) =>
+                date && setForm({ ...form, dateRetrait: date })
               }
+              dateLabel="Date"
+              timeLabel="Heure"
+              placeholder="Choisir la date"
+              showSeconds={false}
             />
           </div>
 
-          <div className="grid gap-3">
-            <Label>Action</Label>
-            <Select
-              value={form.action}
-              onValueChange={(value) =>
-                setForm({ ...form, action: value as "pose" | "retrait" })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pose">Pose</SelectItem>
-                <SelectItem value="retrait">Retrait</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <div className="flex gap-3">
+            <div className="grid gap-3 flex-1">
+              <Label>Équipe - Pose</Label>
 
-          <div className="grid gap-3">
-            <Label>Équipe</Label>
-            <Select
-              value={form.equipe || ""}
-              onValueChange={(value) => setForm({ ...form, equipe: value })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="equipe1">Équipe 1</SelectItem>
-                <SelectItem value="equipe2">Équipe 2</SelectItem>
-                <SelectItem value="equipe3">Équipe 3</SelectItem>
-              </SelectContent>
-            </Select>
+              <SelectEquipe
+                value={form.equipePose || ""}
+                onChange={(value) => setForm({ ...form, equipePose: value })}
+              />
+            </div>
+
+            <div className="grid gap-3 flex-1">
+              <Label>Équipe - Retrait</Label>
+              <SelectEquipe
+                value={form.equipeRetrait || ""}
+                onChange={(value) => setForm({ ...form, equipeRetrait: value })}
+              />
+            </div>
           </div>
         </div>
 
