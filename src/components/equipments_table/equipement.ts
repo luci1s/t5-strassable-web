@@ -1,10 +1,11 @@
 export type EquipmentBase = {
   id: string;
-  datePose: string;
-  dateRetrait?: string;
+  datePose: Date;
+  dateRetrait?: Date;
   action: "pose" | "retrait";
   nombreEquipement: number;
-  equipe?: string;
+  equipePose?: string;
+  equipeRetrait?: string;
 };
 
 export type Equipment = EquipmentBase & EquipmentSpecs;
@@ -48,33 +49,36 @@ export type EquipmentSpecs =
 export const mockEquipments: Equipment[] = [
   {
     id: "EQ-001",
-    datePose: "24/12 - 14h00",
-    dateRetrait: "27/12 - 16h00",
+    datePose: new Date("2024-12-24T14:00:00"),
+    dateRetrait: new Date("2024-12-27T16:00:00"),
     action: "pose",
     nombreEquipement: 2,
     type: "gba",
     largeurCm: 60,
     longueurM: 2,
-    equipe: "Équipe 1",
+    equipePose: "Équipe 1",
+    equipeRetrait: "Équipe 1",
   },
   {
     id: "EQ-002",
-    datePose: "25/12 - 09h00",
+    datePose: new Date("2024-12-25T09:00:00"),
     action: "pose",
     nombreEquipement: 6,
     type: "heras",
     longueurM: 3.5,
     voileOccultant: false,
-    equipe: "Équipe 2",
+    equipePose: "Équipe 2",
+    equipeRetrait: "Équipe 1",
   },
   {
     id: "EQ-003",
-    datePose: "26/12 - 07h30",
-    dateRetrait: "26/12 - 20h00",
+    datePose: new Date("2024-12-26T07:30:00"),
+    dateRetrait: new Date("2024-12-26T20:00:00"),
     action: "retrait",
     nombreEquipement: 1,
     type: "engin_blocage",
     longueurM: 11,
-    equipe: "Équipe 1",
+    equipePose: "Équipe 1",
+    equipeRetrait: "Équipe 3",
   },
 ];

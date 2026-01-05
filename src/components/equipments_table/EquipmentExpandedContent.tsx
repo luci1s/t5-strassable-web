@@ -22,7 +22,15 @@ export function EquipmentExpandedContent({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <p className="font-medium text-muted-foreground">Retrait</p>
-            <p>{equipment.dateRetrait}</p>
+            <p>
+              {equipment.dateRetrait?.toLocaleString("fr-FR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }) || "N/A"}
+            </p>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">

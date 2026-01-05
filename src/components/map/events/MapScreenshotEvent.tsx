@@ -5,10 +5,10 @@ import L, {type LatLngBoundsExpression} from "leaflet";
 import {useMapStore} from "@/stores/mapStore.ts";
 
 interface MapScreenshotButtonProps {
-    getCourseAndAreaBounds: () => LatLngBoundsExpression | null
+    getBounds: () => LatLngBoundsExpression | null
 }
 
-export default function MapScreenshotEvent({ getCourseAndAreaBounds } : MapScreenshotButtonProps): null {
+export default function MapScreenshotEvent({ getBounds } : MapScreenshotButtonProps): null {
     const map = useMap();
     const [printer, setPrinter] = useState<any>(null);
     const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
@@ -32,7 +32,7 @@ export default function MapScreenshotEvent({ getCourseAndAreaBounds } : MapScree
 
     useEffect(() => {
         if (screenshotTrigger > 0 && printer) {
-            const bounds = getCourseAndAreaBounds();
+            const bounds = getBounds();
 
             if (bounds) {
                 map.fitBounds(bounds, { padding: [50, 50] });

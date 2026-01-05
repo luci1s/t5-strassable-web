@@ -54,11 +54,14 @@ export function ParcoursEditSheet({
           {/* Date / heure */}
           <div className="grid gap-3">
             <Label>Date et heure de début</Label>
-            <Input
+            <DateAndTimePicker
               value={form.debut}
-              onChange={(e) => setForm({ ...form, debut: e.target.value })}
+              onChange={(date) => date && setForm({ ...form, debut: date })}
+              dateLabel="Date"
+              timeLabel="Heure"
+              placeholder="Choisir la date"
+              showSeconds={false}
             />
-            <DateAndTimePicker />
           </div>
 
           {/* Couleur */}

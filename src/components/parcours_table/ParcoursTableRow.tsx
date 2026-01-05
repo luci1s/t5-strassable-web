@@ -44,7 +44,7 @@ export function ParcoursTableRow({
                 {parcours.nom}
               </div>
             </TableCell>
-            <TableCell>{parcours.debut}</TableCell>
+            <TableCell>{parcours.debut.toLocaleDateString("fr-FR")}</TableCell>
             <TableCell className="text-right">
               <ChevronDown
                 className={clsx(
