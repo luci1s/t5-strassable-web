@@ -12,7 +12,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { type Equipment, mockEquipments } from "./equipement";
+import { type Equipment, mockEquipments_ONLY } from "./equipement";
 import { EquipmentTableRow } from "./EquipmentTableRow";
 import { EquipmentEditSheet } from "./EquipmentEditSheet";
 
@@ -24,7 +24,7 @@ async function fetchEquipmentMock(
 ) {
   // (A CHANGER) fonction simulant un appel API filtrant les équipements par action et type
   await new Promise((r) => setTimeout(r, 200));
-  let filtered = mockEquipments;
+  let filtered = mockEquipments_ONLY;
   if (action && action !== "all") {
     filtered = filtered.filter((e) => e.action === action);
   }

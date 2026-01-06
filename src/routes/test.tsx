@@ -33,13 +33,16 @@ import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
-import { mockEquipments } from "@/components/equipments_table/equipement";
+import { mockEquipments_ONLY } from "@/components/equipments_table/equipement";
 import ListViewer from "@/components/ListViewer";
 import { EquipmentTable } from "@/components/equipments_table/EquipmentTable";
 import { ParcoursTable } from "@/components/parcours_table/ParcoursTable";
 import { PointsTable } from "@/components/point_table/PointsTable";
 import NavBar from "@/components/NavBar";
 import { DateAndTimePicker } from "@/components/DateAndTimePicker";
+import { generateTimelineSteps } from "@/components/TimelineSlider/timelineUtils";
+import { mockEquipments } from "@/components/TimelineSlider/timelineData";
+import { TimelineController } from "@/components/TimelineSlider/TimelineController";
 
 export const Route = createFileRoute("/test")({
   component: RouteComponent,
@@ -99,6 +102,11 @@ function RouteComponent() {
       }));
     }
   };
+
+  function generateSteps() {
+    const steps = generateTimelineSteps(mockEquipments);
+    console.log(steps);
+  }
   return (
     <>
       <NavBar />
@@ -197,7 +205,17 @@ function RouteComponent() {
 
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
-        <div className="flex h-full w-3/4 p-4"></div>
+        <div className="flex h-full w-3/4 p-4 flex-col">
+          <div className="border-4 border-blue-800 w-full h-3/4"></div>
+          <div className="w-full h-1/4 bg-gray-200">
+            <TimelineController
+              onActiveEquipmentsChange={(activeEquipments) => {
+                console.log("Équipements actifs:", activeEquipments);
+                // Synchroniser la votre carte ici
+              }}
+            />
+          </div>
+        </div>
       </div>
     </>
   );

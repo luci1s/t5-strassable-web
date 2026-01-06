@@ -46,7 +46,7 @@ export type EquipmentSpecs =
       longueurM: 8 | 9.35 | 9.5 | 11 | 16;
     };
 
-export const mockEquipments: Equipment[] = [
+export const mockEquipments_ONLY: Equipment[] = [
   {
     id: "EQ-001",
     datePose: new Date("2024-12-24T14:00:00"),
