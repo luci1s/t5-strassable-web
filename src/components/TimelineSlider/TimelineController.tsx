@@ -8,7 +8,6 @@ import {
 } from "./timelineData";
 import { generateTimelineSteps, formatDateTime } from "./timelineUtils";
 import { TimelineBar } from "./TimelineBar";
-import { Button } from "../ui/button";
 
 interface TimelineControllerProps {
   equipments?: Equipment[]; // Optionnel, utilise mockEquipments par défaut
@@ -104,12 +103,13 @@ export function TimelineController({
   const canGoNext = currentStepIndex < timelineSteps.length - 1;
 
   return (
-    <div className="w-full p-6 bg-white rounded-lg shadow">
-      {/* Titre */}
-      <h2 className="text-xl font-bold mb-4">Timeline - Événement</h2>
-
-      {/* Affichage date/heure actuelle */}
-      <p>Date et heure actuelle : {formatDateTime(currentStep.datetime)}</p>
+    <div
+      className="w-full h-full p-3 bg-white flex flex-col"
+      style={{ overflow: "visible" }}
+    >
+      <h3 className="text-sm font-bold mb-2">
+        Timeline - Événement : {formatDateTime(currentStep.datetime)}
+      </h3>
 
       {/* TimelineBar */}
       <TimelineBar
@@ -118,97 +118,36 @@ export function TimelineController({
         onStepClick={(index) => !isPlaying && setCurrentStepIndex(index)}
         disabled={isPlaying}
       />
+
       {/* Contrôles */}
-      <div className="flex gap-3 justify-center mb-6">
-        <Button
+      <div className="flex gap-2 justify-center mb-2">
+        <button
           onClick={handlePrev}
           disabled={!canGoPrev || isPlaying}
-          className="px-6 py-2 bg-gray-400 rounded hover:bg-gray-500 
+          className="px-3 py-1 text-sm bg-gray-200 rounded hover:bg-gray-300 
                      disabled:opacity-50 disabled:cursor-not-allowed
                      transition-colors"
         >
           ◀️ Prev
-        </Button>
+        </button>
 
-        <Button
+        <button
           onClick={handleTogglePlay}
-          className="px-6 py-2 bg-blue-500 text-white rounded 
+          className="px-4 py-1 text-sm bg-blue-500 text-white rounded 
                      hover:bg-blue-600 transition-colors font-medium"
         >
           {isPlaying ? "⏸️ Pause" : "▶️ Play"}
-        </Button>
+        </button>
 
-        <Button
+        <button
           onClick={handleNext}
           disabled={!canGoNext || isPlaying}
-          className="px-6 py-2 bg-gray-400 rounded hover:bg-gray-500 
+          className="px-3 py-1 text-sm bg-gray-200 rounded hover:bg-gray-300 
                      disabled:opacity-50 disabled:cursor-not-allowed
                      transition-colors"
         >
           Next ▶️
-        </Button>
-      </div>
-
-      {/* Panel des actions actuelles */}
-      <div className="p-4 bg-gray-50 rounded">
-        <h3 className="font-semibold mb-3">
-          Actions à cet instant: {currentStep.actions.length}
-        </h3>
-
-        {/* Grouper par type */}
-        {(() => {
-          const misesEnPlace = currentStep.actions.filter(
-            (a) => a.type === "mise_en_place"
-          );
-          const retraits = currentStep.actions.filter(
-            (a) => a.type === "retrait"
-          );
-
-          return (
-            <>
-              {misesEnPlace.length > 0 && (
-                <div className="mb-3">
-                  <p className="text-sm font-medium text-green-600 mb-1">
-                    🟢 Mises en place ({misesEnPlace.length})
-                  </p>
-                  <ul className="ml-6 space-y-1">
-                    {misesEnPlace.map((action) => (
-                      <li key={action.id} className="text-sm">
-                        • {action.equipment.type}{" "}
-                        {action.equipment.nom && `- ${action.equipment.nom}`} (×
-                        {action.equipment.nombre})
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {retraits.length > 0 && (
-                <div>
-                  <p className="text-sm font-medium text-red-600 mb-1">
-                    🔴 Retraits ({retraits.length})
-                  </p>
-                  <ul className="ml-6 space-y-1">
-                    {retraits.map((action) => (
-                      <li key={action.id} className="text-sm">
-                        • {action.equipment.type}{" "}
-                        {action.equipment.nom && `- ${action.equipment.nom}`} (×
-                        {action.equipment.nombre})
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
-          );
-        })()}
-      </div>
-      {/* Debug info (à retirer en prod) */}
-      <div className="mt-4 p-2 bg-yellow-50 rounded text-xs text-gray-600">
-        <p>
-          Debug: Step {currentStepIndex + 1}/{timelineSteps.length} | Playing:{" "}
-          {isPlaying ? "Yes" : "No"}
-        </p>
+        </button>
       </div>
     </div>
   );
