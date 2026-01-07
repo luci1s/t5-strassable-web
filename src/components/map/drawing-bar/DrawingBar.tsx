@@ -46,7 +46,7 @@ export default function DrawingBar({
     return (
         <div ref={containerRef} className='w-3/4 flex gap-2 justify-between items-center absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] bg-white/90 px-4 py-2 rounded-lg shadow-md'>
             <div className='flex items-center'>
-                { (drawingMode == 'course' || drawingMode == 'area') &&
+                { (drawingMode == 'course' || drawingMode == 'area' || drawingMode == 'polylineEquipment') &&
                     <UndoRedoButtons undoStack={undoStack} redoStack={redoStack} handleUndo={handleUndo} handleRedo={handleRedo}/>
                 }
                 { (drawingMode == 'null') &&
@@ -58,7 +58,7 @@ export default function DrawingBar({
             </div>
             <DrawingMessage warning={warning} drawingMode={drawingMode}/>
             <div>
-                { (drawingMode == 'course' || drawingMode == 'area' || drawingMode == 'equipment') &&
+                { (drawingMode == 'course' || drawingMode == 'area' || drawingMode == 'polylineEquipment') &&
                     <CancelValidButtons handleCancel={handleCancel} handleValidate={handleValidate}/>
                 }
                 { (drawingMode == 'createPoint') &&

@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
-import type {Course, Geometry, Area, ApiGeometrySummary, ApiPoint, GeometryWithId} from "@/types/geometry";
+import type {
+  Course,
+  Geometry,
+  Area,
+  ApiGeometrySummary,
+  ApiPoint,
+  GeometryWithId,
+  PolylineEquipment
+} from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type { InterestPoint } from "@/api";
@@ -26,12 +34,13 @@ function RouteComponent() {
   const { projectId } = Route.useParams();
 
   const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
-  const [savedPolylines, setSavedPolylines] = useState<[LatLngTuple, LatLngTuple][]>([]);
-  const [polylines, setPolylines] = useState<[LatLngTuple, LatLngTuple][]>([]);
+
+  const [polylines, setPolylines] = useState<PolylineEquipment[]>([]);
 
   const [newCourse, setNewCourse] = useState<Course>([]);
   const [newArea, setNewArea] = useState<Area>([]);
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [newPolyline, setNewPolyline] = useState<PolylineEquipment>([]);
 
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
@@ -49,7 +58,7 @@ function RouteComponent() {
     queryFn: () =>
         api.interestPoint.interestPointControllerFindAllV1(projectId),
   });
-  const pointList: InterestPoint[] = pointListData?.data ?? [];
+  const interestPoints: InterestPoint[] = pointListData?.data ?? [];
 
   const { data: geometriesResponse } = useQuery({
     queryKey: ["geometries", projectId],
@@ -82,7 +91,7 @@ function RouteComponent() {
     enabled: courseSummaries.length > 0,
   });
 
-  const courseList: GeometryWithId[] = coursePointsQueries.data ?? [];
+  const courses: GeometryWithId[] = coursePointsQueries.data ?? [];
 
   // Récupérations des zones avec les points
   const areaPointsQueries = useQuery({
@@ -106,7 +115,7 @@ function RouteComponent() {
     enabled: areaSummaries.length > 0,
   });
 
-  const areaList : GeometryWithId[] = areaPointsQueries.data ?? [];
+  const areas : GeometryWithId[] = areaPointsQueries.data ?? [];
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -117,7 +126,7 @@ function RouteComponent() {
     setUndoStack([]);
     setNewCourse([]);
     setNewArea([]);
-    setSavedPolylines(polylines);
+    setNewPolyline([]);
     setDrawingMode(null);
   };
 
@@ -126,7 +135,7 @@ function RouteComponent() {
     setUndoStack([]);
     setNewCourse([]);
     setNewArea([]);
-    setPolylines(savedPolylines);
+    setNewPolyline([]);
     setDrawingMode(null);
   };
 
@@ -143,7 +152,7 @@ function RouteComponent() {
     } else if (selectedMode === "area") {
       setDrawingMode("area");
     } else if (selectedMode === "equipment") {
-      setDrawingMode("equipment");
+      setDrawingMode("polylineEquipment");
     }
   };
 
@@ -222,7 +231,7 @@ function RouteComponent() {
                       />
                   ) : (
                       <PointList
-                          pointList={pointList}
+                          pointList={interestPoints}
                           selectedPoint={selectedPoint}
                           setSelectedPoint={setSelectedPoint}
                           setEditedPoint={setEditedPoint}
@@ -271,7 +280,9 @@ function RouteComponent() {
             setNewCourse={setNewCourse}
             newArea={newArea}
             setNewArea={setNewArea}
-            pointList={pointList}
+            newPolyline={newPolyline}
+            setNewPolyline={setNewPolyline}
+            interestPoints={interestPoints}
             undoStack={undoStack}
             setUndoStack={setUndoStack}
             redoStack={redoStack}
@@ -289,8 +300,8 @@ function RouteComponent() {
             projectId={projectId}
             polylines={polylines}
             setPolylines={setPolylines}
-            courseList={courseList}
-            areaList={areaList}
+            courses={courses}
+            areas={areas}
           />
         </div>
       </div>

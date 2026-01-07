@@ -17,10 +17,7 @@ export type GeometryWithId = {
 }
 
 // Géométrie
-export type Geometry = MultiPointGeometry | PolylineEquipment;
-
-// Géométrie à point multiple
-export type MultiPointGeometry = Course | Area;
+export type Geometry = Course | Area | PolylineEquipment;
 
 // Parcours
 export type Course = LatLngTuple[];
@@ -29,4 +26,4 @@ export type Course = LatLngTuple[];
 export type Area = LatLngTuple[];
 
 // Equipement Polyligne
-export type PolylineEquipment = [LatLngTuple, LatLngTuple];
+export type PolylineEquipment = LatLngTuple[];
