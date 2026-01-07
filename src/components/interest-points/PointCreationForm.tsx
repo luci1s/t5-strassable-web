@@ -91,19 +91,19 @@ export default function PointCreationForm({
   };
 
   return (
-    <Card className="flex flex-col gap-2 py-4 shadow-xl border-0">
-      <CardTitle className="bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center">
+    <Card className="flex flex-col gap-2 shadow-xl border-0 p-0">
+      <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
         Création d&apos;un point d&apos;intérêt
       </CardTitle>
 
       <CardContent className="px-4 py-1">
         <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Titre</Label>
             <Input name="title" required />
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Type d&apos;élément de sécurité</Label>
             <Select
               value={securityElementType}
@@ -123,12 +123,12 @@ export default function PointCreationForm({
             </Select>
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Nombre d&apos;éléments</Label>
             <Input name="securityElementCount" type="number" min={1} required />
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Pose prévue</Label>
             <div className="flex gap-2">
               <Input name="installDate" type="date" className="w-1/2" />
@@ -136,7 +136,7 @@ export default function PointCreationForm({
             </div>
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Dépose prévue</Label>
             <div className="flex gap-2">
               <Input name="removalDate" type="date" className="w-1/2" />
@@ -144,16 +144,16 @@ export default function PointCreationForm({
             </div>
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Commentaire</Label>
             <Input name="comment" />
           </div>
 
           <div className="flex gap-2">
-            <Button type="button" className="w-1/2" onClick={handleCancel}>
+            <Button variant={"outline"} className="w-1/2 cursor-pointer" onClick={handleCancel}>
               Annuler
             </Button>
-            <Button className="w-1/2" type="submit">
+            <Button className="w-1/2 cursor-pointer" type="submit">
               Créer
             </Button>
           </div>
