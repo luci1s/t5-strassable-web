@@ -207,7 +207,7 @@ function RouteComponent() {
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
         <div className="flex h-full w-3/4 p-4 flex-col">
-          <div className="border-4 border-blue-800 w-full h-3/4"></div>
+          <div className="border-4 border-blue-800 w-full h-3/4">Carte</div>
           <div className="w-full h-1/4 bg-gray-200">
             <TimelineController
               onActiveEquipmentsChange={(activeEquipments) => {

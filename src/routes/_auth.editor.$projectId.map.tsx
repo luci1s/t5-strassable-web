@@ -12,7 +12,7 @@ import type {
   ApiGeometrySummary,
   ApiPoint,
   GeometryWithId,
-  PolylineEquipment
+  PolylineEquipment,
 } from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
@@ -22,9 +22,10 @@ import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
 import PointList from "@/components/interest-points/PointList.tsx";
-import {type EquipmentType} from "@/data/equipment.ts";
+import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
+import { TimelineController } from "@/components/TimelineSlider/TimelineController";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -33,18 +34,25 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
+    null
+  );
 
   const [polylines, setPolylines] = useState<PolylineEquipment[]>([]);
 
   const [newCourse, setNewCourse] = useState<Course>([]);
   const [newArea, setNewArea] = useState<Area>([]);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
+    null
+  );
   const [newPolyline, setNewPolyline] = useState<PolylineEquipment>([]);
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
+    null
+  );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
-  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
+  const [selectedEquipment, setSelectedEquipment] =
+    useState<EquipmentType | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -56,7 +64,7 @@ function RouteComponent() {
   const { data: pointListData } = useQuery({
     queryKey: ["interestPoints", projectId],
     queryFn: () =>
-        api.interestPoint.interestPointControllerFindAllV1(projectId),
+      api.interestPoint.interestPointControllerFindAllV1(projectId),
   });
   const interestPoints: InterestPoint[] = pointListData?.data ?? [];
 
@@ -65,27 +73,28 @@ function RouteComponent() {
     queryFn: () => api.geometry.geometryControllerFindAllV1(projectId),
   });
 
-  const geometrySummaries = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
+  const geometrySummaries = (geometriesResponse?.data ??
+    []) as ApiGeometrySummary[];
   const courseSummaries = geometrySummaries.filter((g) => g.type === "ROUTE");
   const areaSummaries = geometrySummaries.filter((g) => g.type === "AREA");
 
   // Récupérations des parcours avec les points
   const coursePointsQueries = useQuery({
-    queryKey: ["allCoursePoints", projectId, courseSummaries.map(g => g.id)],
+    queryKey: ["allCoursePoints", projectId, courseSummaries.map((g) => g.id)],
     queryFn: async () => {
       if (courseSummaries.length === 0) return [];
 
       const results = await Promise.all(
-          courseSummaries.map(geom =>
-              api.point.pointControllerFindAllV1(projectId, geom.id)
-          )
+        courseSummaries.map((geom) =>
+          api.point.pointControllerFindAllV1(projectId, geom.id)
+        )
       );
 
       return results.map((res, idx) => ({
         geometryId: courseSummaries[idx].id,
         points: (res.data as ApiPoint[])
-        .sort((a, b) => a.rank - b.rank)
-        .map(p => [p.latitude, p.longitude] as LatLngTuple)
+          .sort((a, b) => a.rank - b.rank)
+          .map((p) => [p.latitude, p.longitude] as LatLngTuple),
       }));
     },
     enabled: courseSummaries.length > 0,
@@ -95,27 +104,27 @@ function RouteComponent() {
 
   // Récupérations des zones avec les points
   const areaPointsQueries = useQuery({
-    queryKey: ["allAreaPoints", projectId, areaSummaries.map(g => g.id)],
+    queryKey: ["allAreaPoints", projectId, areaSummaries.map((g) => g.id)],
     queryFn: async () => {
       if (areaSummaries.length === 0) return [];
 
       const results = await Promise.all(
-          areaSummaries.map(geom =>
-              api.point.pointControllerFindAllV1(projectId, geom.id)
-          )
+        areaSummaries.map((geom) =>
+          api.point.pointControllerFindAllV1(projectId, geom.id)
+        )
       );
 
       return results.map((res, idx) => ({
         geometryId: areaSummaries[idx].id,
         points: (res.data as ApiPoint[])
-        .sort((a, b) => a.rank - b.rank)
-        .map(p => [p.latitude, p.longitude] as LatLngTuple)
+          .sort((a, b) => a.rank - b.rank)
+          .map((p) => [p.latitude, p.longitude] as LatLngTuple),
       }));
     },
     enabled: areaSummaries.length > 0,
   });
 
-  const areas : GeometryWithId[] = areaPointsQueries.data ?? [];
+  const areas: GeometryWithId[] = areaPointsQueries.data ?? [];
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -184,64 +193,68 @@ function RouteComponent() {
           />
           <div className="flex justify-between items-center gap-2">
             <ModeSelector
-                selectedMode={selectedMode}
-                onModeChange={setSelectedMode}
-                disabled={drawingMode !== null || editedPoint != null}
+              selectedMode={selectedMode}
+              onModeChange={setSelectedMode}
+              disabled={drawingMode !== null || editedPoint != null}
             />
             <Button
-                disabled={ !selectedMode || drawingMode !== null || editedPoint != null || (selectedMode == 'equipment' && !selectedEquipment) }
-                onClick={handleButtonClick}
-                className="cursor-pointer w-1/4"
+              disabled={
+                !selectedMode ||
+                drawingMode !== null ||
+                editedPoint != null ||
+                (selectedMode == "equipment" && !selectedEquipment)
+              }
+              onClick={handleButtonClick}
+              className="cursor-pointer w-1/4"
             >
               {drawingMode !== null
-                  ? "Dessin..."
-                  : selectedMode === "point"
-                      ? "Ajouter"
-                      : "Dessiner"}
+                ? "Dessin..."
+                : selectedMode === "point"
+                  ? "Ajouter"
+                  : "Dessiner"}
             </Button>
           </div>
-            {
-              selectedMode == 'equipment' &&
-              <div>
-                <EquipmentSelector
-                    selectedEquipment={selectedEquipment}
-                    onEquipmentChange={setSelectedEquipment}
-                    disabled={drawingMode !== null || editedPoint != null}
-                />
-              </div>
-            }
+          {selectedMode == "equipment" && (
+            <div>
+              <EquipmentSelector
+                selectedEquipment={selectedEquipment}
+                onEquipmentChange={setSelectedEquipment}
+                disabled={drawingMode !== null || editedPoint != null}
+              />
+            </div>
+          )}
           <Separator className="m-1" />
-          { selectedMode === "point" &&
-              <>
-                <div className="flex-1 min-h-0 overflow-auto">
-                  {newPointPosition ? (
-                      <PointCreationForm
-                          latitude={newPointPosition[0]}
-                          longitude={newPointPosition[1]}
-                          setNewPointPosition={setNewPointPosition}
-                          setDrawingMode={setDrawingMode}
-                          projectId={projectId}
-                      />
-                  ) : editedPoint ? (
-                      <PointUpdateForm
-                          editedPoint={editedPoint}
-                          setEditedPoint={setEditedPoint}
-                          setDrawingMode={setDrawingMode}
-                          projectId={projectId}
-                      />
-                  ) : (
-                      <PointList
-                          pointList={interestPoints}
-                          selectedPoint={selectedPoint}
-                          setSelectedPoint={setSelectedPoint}
-                          setEditedPoint={setEditedPoint}
-                          setDrawingMode={setDrawingMode}
-                          projectId={projectId}
-                      />
-                  )}
-                </div>
-              </>
-          }
+          {selectedMode === "point" && (
+            <>
+              <div className="flex-1 min-h-0 overflow-auto">
+                {newPointPosition ? (
+                  <PointCreationForm
+                    latitude={newPointPosition[0]}
+                    longitude={newPointPosition[1]}
+                    setNewPointPosition={setNewPointPosition}
+                    setDrawingMode={setDrawingMode}
+                    projectId={projectId}
+                  />
+                ) : editedPoint ? (
+                  <PointUpdateForm
+                    editedPoint={editedPoint}
+                    setEditedPoint={setEditedPoint}
+                    setDrawingMode={setDrawingMode}
+                    projectId={projectId}
+                  />
+                ) : (
+                  <PointList
+                    pointList={interestPoints}
+                    selectedPoint={selectedPoint}
+                    setSelectedPoint={setSelectedPoint}
+                    setEditedPoint={setEditedPoint}
+                    setDrawingMode={setDrawingMode}
+                    projectId={projectId}
+                  />
+                )}
+              </div>
+            </>
+          )}
           <Separator className="bg-black mt-auto" />
           {/* Outlet */}
           <Outlet />
@@ -271,38 +284,48 @@ function RouteComponent() {
 
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
-        <div className="flex h-full w-3/4 p-4">
-          <Map
-            drawingMode={drawingMode}
-            selectedMode={selectedMode}
-            searchPosition={searchPosition}
-            newCourse={newCourse}
-            setNewCourse={setNewCourse}
-            newArea={newArea}
-            setNewArea={setNewArea}
-            newPolyline={newPolyline}
-            setNewPolyline={setNewPolyline}
-            interestPoints={interestPoints}
-            undoStack={undoStack}
-            setUndoStack={setUndoStack}
-            redoStack={redoStack}
-            setRedoStack={setRedoStack}
-            handleCancel={handleCancel}
-            handleValidate={handleValidate}
-            handleFinish={handleFinish}
-            deleteGeometry={deleteGeometry}
-            selectedPoint={selectedPoint}
-            setSelectedPoint={setSelectedPoint}
-            newPointPosition={newPointPosition}
-            setNewPointPosition={setNewPointPosition}
-            editedPoint={editedPoint}
-            setEditedPoint={setEditedPoint}
-            projectId={projectId}
-            polylines={polylines}
-            setPolylines={setPolylines}
-            courses={courses}
-            areas={areas}
-          />
+        <div className="flex h-full w-3/4 p-4 flex-col">
+          <div className="border-4 border-blue-800 w-full h-3/4">
+            <Map
+              drawingMode={drawingMode}
+              selectedMode={selectedMode}
+              searchPosition={searchPosition}
+              newCourse={newCourse}
+              setNewCourse={setNewCourse}
+              newArea={newArea}
+              setNewArea={setNewArea}
+              newPolyline={newPolyline}
+              setNewPolyline={setNewPolyline}
+              interestPoints={interestPoints}
+              undoStack={undoStack}
+              setUndoStack={setUndoStack}
+              redoStack={redoStack}
+              setRedoStack={setRedoStack}
+              handleCancel={handleCancel}
+              handleValidate={handleValidate}
+              handleFinish={handleFinish}
+              deleteGeometry={deleteGeometry}
+              selectedPoint={selectedPoint}
+              setSelectedPoint={setSelectedPoint}
+              newPointPosition={newPointPosition}
+              setNewPointPosition={setNewPointPosition}
+              editedPoint={editedPoint}
+              setEditedPoint={setEditedPoint}
+              projectId={projectId}
+              polylines={polylines}
+              setPolylines={setPolylines}
+              courses={courses}
+              areas={areas}
+            />
+          </div>
+          <div className="w-full h-1/4 bg-gray-200">
+            <TimelineController
+              onActiveEquipmentsChange={(activeEquipments) => {
+                console.log("Équipements actifs:", activeEquipments);
+                // Synchroniser la votre carte ici
+              }}
+            />
+          </div>
         </div>
       </div>
     </>
