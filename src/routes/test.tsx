@@ -43,6 +43,7 @@ import { DateAndTimePicker } from "@/components/DateAndTimePicker";
 import { generateTimelineSteps } from "@/components/TimelineSlider/timelineUtils";
 import { mockEquipments } from "@/components/TimelineSlider/timelineData";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
+import Map from "@/components/map/Map";
 
 export const Route = createFileRoute("/test")({
   component: RouteComponent,
