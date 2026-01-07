@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 import { DateAndTimePicker } from "../DateAndTimePicker";
 import { SelectEquipe } from "../SelectEquipe";
+import { Badge } from "../ui/badge";
 
 type Props = {
   open: boolean;
@@ -73,16 +74,8 @@ export function EquipmentEditSheet({
 
           <div className="grid gap-3">
             <Label>Nombre d'équipements</Label>
-            <Input
-              type="number"
-              value={form.nombreEquipement.toString()}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  nombreEquipement: parseInt(e.target.value) || 0,
-                })
-              }
-            />
+
+            <Badge>{form.nombreEquipement.toString()} unités</Badge>
           </div>
 
           <div className="grid gap-3">
