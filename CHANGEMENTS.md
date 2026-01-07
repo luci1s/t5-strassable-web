@@ -1,6 +1,6 @@
 # Changements : Feature Timeline
 
-C'est dans la page /test pour éviter de casser des choses dans la vrai page /map
+Le composant Timeline est dans la page principale.
 
 - il est fait de 2 composants : Controller et Bar [Doc de Timeline](./TIMELINE.md)
 
