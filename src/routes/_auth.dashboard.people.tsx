@@ -14,8 +14,17 @@ import {
 import { useState } from "react";
 import UserForm from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
-import type { Team, CreateTeamDto, UpdateTeamDto } from "@/api";
+import type { Team, CreateTeamDto, UpdateTeamDto, Project } from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
+
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/_auth/dashboard/people")({
   component: RouteComponent,
@@ -33,6 +42,10 @@ function RouteComponent() {
   >(null);
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  // ✅ nouveau : projectId requis pour TeamApi V2
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+
   const queryClient = useQueryClient();
 
   /**
@@ -95,34 +108,49 @@ function RouteComponent() {
   });
 
   /**
-   * TEAMS
+   * PROJECTS (pour sélectionner le contexte teams V2)
+   */
+  const getProjectsQuery = useQuery({
+    queryKey: ["getProjectsV2"],
+    queryFn: async () => {
+      const res = await api.project.projectControllerFindAllV2();
+      return res.data as Project[];
+    },
+  });
+
+  /**
+   * TEAMS (V2 = sous /projects/{projectId})
    */
   const getTeamsQuery = useQuery({
-    queryKey: ["getTeams"],
-    queryFn: async () => await api.team.teamControllerFindAllV1(),
+    queryKey: ["getTeamsV2", selectedProjectId],
+    enabled: !!selectedProjectId,
+    queryFn: async () => {
+      const res = await api.team.teamControllerFindAllV2(selectedProjectId!);
+      return res.data;
+    },
   });
 
   const createTeamMutation = useMutation({
     mutationFn: async (dto: CreateTeamDto) =>
-      await api.team.teamControllerCreateV1(dto),
+      await api.team.teamControllerCreateV2(selectedProjectId!, dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["getTeams"] });
+      queryClient.invalidateQueries({ queryKey: ["getTeamsV2", selectedProjectId] });
     },
   });
 
   const updateTeamMutation = useMutation({
     mutationFn: async (payload: { id: string; data: UpdateTeamDto }) =>
-      await api.team.teamControllerUpdateV1(payload.id, payload.data),
+      await api.team.teamControllerUpdateV2(selectedProjectId!, payload.id, payload.data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["getTeams"] });
+      queryClient.invalidateQueries({ queryKey: ["getTeamsV2", selectedProjectId] });
     },
   });
 
   const deleteTeamMutation = useMutation({
     mutationFn: async (id: string) =>
-      await api.team.teamControllerRemoveV1(id),
+      await api.team.teamControllerRemoveV2(selectedProjectId!, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["getTeams"] });
+      queryClient.invalidateQueries({ queryKey: ["getTeamsV2", selectedProjectId] });
     },
   });
 
@@ -149,7 +177,6 @@ function RouteComponent() {
     }
 
     if ("id" in item && (item as Team).name !== undefined) {
-      // On distingue Team de User via la présence de name côté Team
       setSelectedTeam(item as Team);
       setSelectedUser(null);
     } else {
@@ -164,10 +191,7 @@ function RouteComponent() {
     setSelectedTeam(null);
   };
 
-  const handleUserFormSubmit = (data: {
-    name: string;
-    email: string;
-  }) => {
+  const handleUserFormSubmit = (data: { name: string; email: string }) => {
     if (mode === "createMember") {
       createUserMutation.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "updateMember" && selectedUser) {
@@ -185,12 +209,11 @@ function RouteComponent() {
   /**
    * Team form submit handler :
    * - createTeam => CreateTeamDto (name + members[])
-   * - updateTeam => UpdateTeamDto (name uniquement)
+   * - updateTeam => UpdateTeamDto (⚠️ par sécurité : name uniquement)
    */
-  const handleTeamFormSubmit = (data: {
-    name: string;
-    memberIds: string[];
-  }) => {
+  const handleTeamFormSubmit = (data: { name: string; memberIds: string[] }) => {
+    if (!selectedProjectId) return;
+
     if (mode === "createTeam") {
       const dto: CreateTeamDto = {
         name: data.name,
@@ -199,10 +222,10 @@ function RouteComponent() {
 
       createTeamMutation.mutate(dto, { onSuccess: handleFormCancel });
     } else if (mode === "updateTeam" && selectedTeam) {
+      // ⚠️ UpdateTeamDto non fourni -> on envoie le minimum garanti
       const dto: UpdateTeamDto = {
         name: data.name,
-        members: data.memberIds,
-      };
+      } as UpdateTeamDto;
 
       updateTeamMutation.mutate(
         { id: selectedTeam.id, data: dto },
@@ -213,15 +236,13 @@ function RouteComponent() {
 
   const handleTeamDelete = () => {
     if (!selectedTeam) return;
-    deleteTeamMutation.mutate(selectedTeam.id, {
-      onSuccess: handleFormCancel,
-    });
+    deleteTeamMutation.mutate(selectedTeam.id, { onSuccess: handleFormCancel });
   };
 
   /**
    * Loading / error states
    */
-  if (getUsersQuery.isLoading || getTeamsQuery.isLoading) {
+  if (getUsersQuery.isLoading || getProjectsQuery.isLoading || getTeamsQuery.isLoading) {
     return <div>Loading...</div>;
   }
 
@@ -245,10 +266,31 @@ function RouteComponent() {
         </div>
 
         <div className="w-full h-full">
+          {/* ✅ nouveau : select projet obligatoire pour TeamApi V2 */}
+          <div className="mb-3">
+            <Select
+              value={selectedProjectId ?? undefined}
+              onValueChange={(v) => setSelectedProjectId(v)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Sélectionner un projet" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {(getProjectsQuery.data || []).map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+
           <ListViewer
             title="Equipes"
             showAvatar={false}
-            items={getTeamsQuery.data?.data || []}
+            items={getTeamsQuery.data || []}
             getId={(t) => t.id}
             getLabel={(t) => t.name}
             onAdd={() => openForm("createTeam")}
@@ -261,9 +303,7 @@ function RouteComponent() {
       <Dialog
         open={mode !== null}
         onOpenChange={(v) => {
-          if (!v) {
-            handleFormCancel();
-          }
+          if (!v) handleFormCancel();
         }}
       >
         <DialogContent>
@@ -294,10 +334,7 @@ function RouteComponent() {
           )}
 
           {(mode === "createTeam" || mode === "updateTeam") && (
-            <TeamForm
-              team={selectedTeam}
-              onSubmit={handleTeamFormSubmit}
-            />
+            <TeamForm team={selectedTeam} onSubmit={handleTeamFormSubmit} />
           )}
 
           {mode === "deleteMember" && (

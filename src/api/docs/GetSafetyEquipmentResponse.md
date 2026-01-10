@@ -9,8 +9,6 @@ Name | Type | Description | Notes
 **projectId** | **string** |  | [default to undefined]
 **safetyEquipmentTypeLengthId** | **string** |  | [default to undefined]
 **safetyEquipmentTypeLengthCount** | **number** |  | [default to undefined]
-**setAt** | **string** |  | [optional] [default to undefined]
-**unsetAt** | **string** |  | [optional] [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
 **actions** | [**Array&lt;Action&gt;**](Action.md) |  | [default to undefined]
@@ -27,8 +25,6 @@ const instance: GetSafetyEquipmentResponse = {
     projectId,
     safetyEquipmentTypeLengthId,
     safetyEquipmentTypeLengthCount,
-    setAt,
-    unsetAt,
     createdAt,
     updatedAt,
     actions,

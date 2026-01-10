@@ -121,7 +121,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **transferControllerImportDataV2**
-> transferControllerImportDataV2(importRawDataDto)
+> transferControllerImportDataV2()
 
 
 ### Example
@@ -129,8 +129,7 @@ No authorization required
 ```typescript
 import {
     TransferApi,
-    Configuration,
-    ImportRawDataDto
+    Configuration
 } from './api';
 
 const configuration = new Configuration();
@@ -138,12 +137,14 @@ const apiInstance = new TransferApi(configuration);
 
 let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
-let importRawDataDto: ImportRawDataDto; //
+let data: string; //JSON stringifié contenant les métadonnées (default to undefined)
+let rawPhotos: Array<File>; // (default to undefined)
 
 const { status, data } = await apiInstance.transferControllerImportDataV2(
     projectId,
     id,
-    importRawDataDto
+    data,
+    rawPhotos
 );
 ```
 
@@ -151,9 +152,10 @@ const { status, data } = await apiInstance.transferControllerImportDataV2(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **importRawDataDto** | **ImportRawDataDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
+| **data** | [**string**] | JSON stringifié contenant les métadonnées | defaults to undefined|
+| **rawPhotos** | **Array&lt;File&gt;** |  | defaults to undefined|
 
 
 ### Return type
@@ -166,7 +168,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
+ - **Content-Type**: multipart/form-data
  - **Accept**: Not defined
 
 

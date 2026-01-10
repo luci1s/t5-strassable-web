@@ -7,8 +7,9 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
 **safetyEquipmentId** | **string** |  | [default to undefined]
-**teamId** | **string** |  | [default to undefined]
+**teamId** | **string** |  | [optional] [default to undefined]
 **type** | [**ActionType**](ActionType.md) |  | [default to undefined]
+**realizedAt** | **string** |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
 
@@ -22,6 +23,7 @@ const instance: Action = {
     safetyEquipmentId,
     teamId,
     type,
+    realizedAt,
     createdAt,
     updatedAt,
 };

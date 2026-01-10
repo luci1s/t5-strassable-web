@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**teams** | [**Array&lt;PickTypeClass&gt;**](PickTypeClass.md) |  | [optional] [default to undefined]
+**teams** | [**Array&lt;OmitTypeClass&gt;**](OmitTypeClass.md) |  | [optional] [default to undefined]
 **project** | [**ProjectDetailsAndSafetyEquipmentTypes**](ProjectDetailsAndSafetyEquipmentTypes.md) |  | [optional] [default to undefined]
 
 ## Example

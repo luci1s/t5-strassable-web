@@ -1,6 +1,5 @@
 .gitignore
 .npmignore
-.openapi-generator-ignore
 api.ts
 base.ts
 common.ts
@@ -12,8 +11,6 @@ docs/ActionsAndSafetyEquipmentTypeLength.md
 docs/AppApi.md
 docs/AttentionPoint.md
 docs/AttentionPointApi.md
-docs/CreateActionDto.md
-docs/CreateActionsDto.md
 docs/CreateAttentionPointDto.md
 docs/CreateGeometryDto.md
 docs/CreateMemberDto.md
@@ -42,7 +39,6 @@ docs/GetSafetyEquipmentTypeResponse.md
 docs/GetTeamResponse.md
 docs/GetTransferPlanningResponse.md
 docs/GetTransferResponse.md
-docs/ImportRawDataDto.md
 docs/IntersectionGeometryGeometryPoints.md
 docs/IntersectionGeometryPointPickTypeClass.md
 docs/IntersectionProjectGeometries.md
@@ -50,6 +46,7 @@ docs/IntersectionSafetyEquipmentPointPickTypeClass.md
 docs/IntersectionSafetyEquipmentTypeLengthPickTypeClass.md
 docs/MapApi.md
 docs/MemberApi.md
+docs/OmitTypeClass.md
 docs/PickTypeClass.md
 docs/Point.md
 docs/PointToSecure.md

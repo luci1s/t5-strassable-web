@@ -1,6 +1,5 @@
-// src/components/projects/ProjectList.tsx
 import { Button } from "@/components/ui/button";
-import type { Project } from "@/types/project";
+import type { Project } from "@/api";
 
 type Props = {
   projects: Project[];
@@ -26,11 +25,7 @@ export function ProjectList({ projects, onEdit, onDelete, onSelect }: Props) {
             <Button variant="outline" size="sm" onClick={() => onEdit(project)}>
               Modifier
             </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => onDelete(project)}
-            >
+            <Button variant="destructive" size="sm" onClick={() => onDelete(project)}>
               Supprimer
             </Button>
           </div>
