@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **string** |  | [default to undefined]
-**members** | **Array&lt;string&gt;** |  | [default to undefined]
+**name** | **string** | Nom de l\&#39;équipe. Libellé identifiant l\&#39;équipe. Doit contenir au minimum 5 caractères. @required | [default to undefined]
+**members** | **Array&lt;string&gt;** | Identifiants des membres de l\&#39;équipe. Tableau contenant les identifiants des utilisateurs membres de l\&#39;équipe. @required | [default to undefined]
 
 ## Example
 

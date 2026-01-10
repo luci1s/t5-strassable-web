@@ -4,11 +4,11 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**memberControllerCreateV1**](#membercontrollercreatev1) | **POST** /v1/teams/{teamId}/members | |
-|[**memberControllerDeleteV1**](#membercontrollerdeletev1) | **DELETE** /v1/teams/{teamId}/members/{id} | |
+|[**memberControllerCreateV2**](#membercontrollercreatev2) | **POST** /v2/projects/{projectId}/teams/{teamId}/members | Ajoute un nouveau membre à une équipe spécifique.|
+|[**memberControllerDeleteV2**](#membercontrollerdeletev2) | **DELETE** /v2/projects/{projectId}/teams/{teamId}/members/{id} | Supprime un membre spécifique d\&#39;une équipe.|
 
-# **memberControllerCreateV1**
-> PickTypeClass memberControllerCreateV1(createMemberDto)
+# **memberControllerCreateV2**
+> GetMemberResponse memberControllerCreateV2(createMemberDto)
 
 
 ### Example
@@ -23,10 +23,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new MemberApi(configuration);
 
+let projectId: string; // (default to undefined)
 let teamId: string; // (default to undefined)
 let createMemberDto: CreateMemberDto; //
 
-const { status, data } = await apiInstance.memberControllerCreateV1(
+const { status, data } = await apiInstance.memberControllerCreateV2(
+    projectId,
     teamId,
     createMemberDto
 );
@@ -37,12 +39,13 @@ const { status, data } = await apiInstance.memberControllerCreateV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **createMemberDto** | **CreateMemberDto**|  | |
+| **projectId** | [**string**] |  | defaults to undefined|
 | **teamId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**PickTypeClass**
+**GetMemberResponse**
 
 ### Authorization
 
@@ -61,8 +64,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **memberControllerDeleteV1**
-> memberControllerDeleteV1()
+# **memberControllerDeleteV2**
+> memberControllerDeleteV2()
 
 
 ### Example
@@ -76,10 +79,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new MemberApi(configuration);
 
+let projectId: string; // (default to undefined)
 let teamId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.memberControllerDeleteV1(
+const { status, data } = await apiInstance.memberControllerDeleteV2(
+    projectId,
     teamId,
     id
 );
@@ -89,6 +94,7 @@ const { status, data } = await apiInstance.memberControllerDeleteV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **projectId** | [**string**] |  | defaults to undefined|
 | **teamId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 

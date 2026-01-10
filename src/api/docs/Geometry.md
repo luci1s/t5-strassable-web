@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
 **projectId** | **string** |  | [default to undefined]
+**name** | **string** |  | [default to undefined]
 **type** | [**GeometryType**](GeometryType.md) |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
@@ -19,6 +20,7 @@ import { Geometry } from './api';
 const instance: Geometry = {
     id,
     projectId,
+    name,
     type,
     createdAt,
     updatedAt,

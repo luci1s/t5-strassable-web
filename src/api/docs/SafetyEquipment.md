@@ -1,4 +1,4 @@
-# InterestPoint
+# SafetyEquipment
 
 
 ## Properties
@@ -7,33 +7,25 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
 **projectId** | **string** |  | [default to undefined]
-**title** | **string** |  | [default to undefined]
-**securityElementType** | [**SecurityElementType**](SecurityElementType.md) |  | [default to undefined]
-**securityElementCount** | **number** |  | [default to undefined]
+**safetyEquipmentTypeLengthId** | **string** |  | [default to undefined]
+**safetyEquipmentTypeLengthCount** | **number** |  | [default to undefined]
 **setAt** | **string** |  | [optional] [default to undefined]
 **unsetAt** | **string** |  | [optional] [default to undefined]
-**comment** | **string** |  | [optional] [default to undefined]
-**latitude** | **number** |  | [default to undefined]
-**longitude** | **number** |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { InterestPoint } from './api';
+import { SafetyEquipment } from './api';
 
-const instance: InterestPoint = {
+const instance: SafetyEquipment = {
     id,
     projectId,
-    title,
-    securityElementType,
-    securityElementCount,
+    safetyEquipmentTypeLengthId,
+    safetyEquipmentTypeLengthCount,
     setAt,
     unsetAt,
-    comment,
-    latitude,
-    longitude,
     createdAt,
     updatedAt,
 };

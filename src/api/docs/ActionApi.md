@@ -1,37 +1,39 @@
-# InterestPointApi
+# ActionApi
 
 All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**interestPointControllerCreateV1**](#interestpointcontrollercreatev1) | **POST** /v1/projects/{projectId}/interest-points | |
-|[**interestPointControllerFindAllV1**](#interestpointcontrollerfindallv1) | **GET** /v1/projects/{projectId}/interest-points | |
-|[**interestPointControllerFindOneV1**](#interestpointcontrollerfindonev1) | **GET** /v1/projects/{projectId}/interest-points/{id} | |
-|[**interestPointControllerRemoveV1**](#interestpointcontrollerremovev1) | **DELETE** /v1/projects/{projectId}/interest-points/{id} | |
-|[**interestPointControllerUpdateV1**](#interestpointcontrollerupdatev1) | **PUT** /v1/projects/{projectId}/interest-points/{id} | |
+|[**actionControllerCreateV2**](#actioncontrollercreatev2) | **POST** /v2/projects/{projectId}/safety-equipment/{safetyEquipmentId}/actions | Crée une nouvelle action pour un équipement de sécurité spécifique.|
+|[**actionControllerFindAllV2**](#actioncontrollerfindallv2) | **GET** /v2/projects/{projectId}/safety-equipment/{safetyEquipmentId}/actions | Récupère toutes les actions d\&#39;un équipement de sécurité spécifique.|
+|[**actionControllerFindOneV2**](#actioncontrollerfindonev2) | **GET** /v2/projects/{projectId}/safety-equipment/{safetyEquipmentId}/actions/{id} | Récupère une action spécifique d\&#39;un équipement de sécurité.|
+|[**actionControllerRemoveV2**](#actioncontrollerremovev2) | **DELETE** /v2/projects/{projectId}/safety-equipment/{safetyEquipmentId}/actions/{id} | Supprime une action spécifique d\&#39;un équipement de sécurité.|
+|[**actionControllerUpdateV2**](#actioncontrollerupdatev2) | **PUT** /v2/projects/{projectId}/safety-equipment/{safetyEquipmentId}/actions/{id} | Met à jour une action spécifique d\&#39;un équipement de sécurité.|
 
-# **interestPointControllerCreateV1**
-> InterestPoint interestPointControllerCreateV1(createInterestPointDto)
+# **actionControllerCreateV2**
+> actionControllerCreateV2(createActionsDto)
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    ActionApi,
     Configuration,
-    CreateInterestPointDto
+    CreateActionsDto
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new ActionApi(configuration);
 
 let projectId: string; // (default to undefined)
-let createInterestPointDto: CreateInterestPointDto; //
+let safetyEquipmentId: string; // (default to undefined)
+let createActionsDto: CreateActionsDto; //
 
-const { status, data } = await apiInstance.interestPointControllerCreateV1(
+const { status, data } = await apiInstance.actionControllerCreateV2(
     projectId,
-    createInterestPointDto
+    safetyEquipmentId,
+    createActionsDto
 );
 ```
 
@@ -39,13 +41,14 @@ const { status, data } = await apiInstance.interestPointControllerCreateV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **createInterestPointDto** | **CreateInterestPointDto**|  | |
+| **createActionsDto** | **CreateActionsDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
+| **safetyEquipmentId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**InterestPoint**
+void (empty response body)
 
 ### Authorization
 
@@ -54,7 +57,7 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: Not defined
 
 
 ### HTTP response details
@@ -64,35 +67,27 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerFindAllV1**
-> Array<InterestPoint> interestPointControllerFindAllV1()
+# **actionControllerFindAllV2**
+> Array<Action> actionControllerFindAllV2()
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    ActionApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new ActionApi(configuration);
 
 let projectId: string; // (default to undefined)
-let type: string; // (optional) (default to undefined)
-let minLat: number; // (optional) (default to undefined)
-let maxLat: number; // (optional) (default to undefined)
-let minLng: number; // (optional) (default to undefined)
-let maxLng: number; // (optional) (default to undefined)
+let safetyEquipmentId: string; // (default to undefined)
 
-const { status, data } = await apiInstance.interestPointControllerFindAllV1(
+const { status, data } = await apiInstance.actionControllerFindAllV2(
     projectId,
-    type,
-    minLat,
-    maxLat,
-    minLng,
-    maxLng
+    safetyEquipmentId
 );
 ```
 
@@ -101,16 +96,12 @@ const { status, data } = await apiInstance.interestPointControllerFindAllV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | [**string**] |  | defaults to undefined|
-| **type** | [**string**] |  | (optional) defaults to undefined|
-| **minLat** | [**number**] |  | (optional) defaults to undefined|
-| **maxLat** | [**number**] |  | (optional) defaults to undefined|
-| **minLng** | [**number**] |  | (optional) defaults to undefined|
-| **maxLng** | [**number**] |  | (optional) defaults to undefined|
+| **safetyEquipmentId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Array<InterestPoint>**
+**Array<Action>**
 
 ### Authorization
 
@@ -129,26 +120,28 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerFindOneV1**
-> InterestPoint interestPointControllerFindOneV1()
+# **actionControllerFindOneV2**
+> Action actionControllerFindOneV2()
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    ActionApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new ActionApi(configuration);
 
 let projectId: string; // (default to undefined)
+let safetyEquipmentId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.interestPointControllerFindOneV1(
+const { status, data } = await apiInstance.actionControllerFindOneV2(
     projectId,
+    safetyEquipmentId,
     id
 );
 ```
@@ -158,12 +151,13 @@ const { status, data } = await apiInstance.interestPointControllerFindOneV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | [**string**] |  | defaults to undefined|
+| **safetyEquipmentId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**InterestPoint**
+**Action**
 
 ### Authorization
 
@@ -182,26 +176,28 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerRemoveV1**
-> interestPointControllerRemoveV1()
+# **actionControllerRemoveV2**
+> actionControllerRemoveV2()
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    ActionApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new ActionApi(configuration);
 
 let projectId: string; // (default to undefined)
+let safetyEquipmentId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.interestPointControllerRemoveV1(
+const { status, data } = await apiInstance.actionControllerRemoveV2(
     projectId,
+    safetyEquipmentId,
     id
 );
 ```
@@ -211,6 +207,7 @@ const { status, data } = await apiInstance.interestPointControllerRemoveV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | [**string**] |  | defaults to undefined|
+| **safetyEquipmentId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
@@ -235,30 +232,32 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerUpdateV1**
-> interestPointControllerUpdateV1(updateInterestPointDto)
+# **actionControllerUpdateV2**
+> actionControllerUpdateV2(updateActionDto)
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    ActionApi,
     Configuration,
-    UpdateInterestPointDto
+    UpdateActionDto
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new ActionApi(configuration);
 
 let projectId: string; // (default to undefined)
+let safetyEquipmentId: string; // (default to undefined)
 let id: string; // (default to undefined)
-let updateInterestPointDto: UpdateInterestPointDto; //
+let updateActionDto: UpdateActionDto; //
 
-const { status, data } = await apiInstance.interestPointControllerUpdateV1(
+const { status, data } = await apiInstance.actionControllerUpdateV2(
     projectId,
+    safetyEquipmentId,
     id,
-    updateInterestPointDto
+    updateActionDto
 );
 ```
 
@@ -266,8 +265,9 @@ const { status, data } = await apiInstance.interestPointControllerUpdateV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **updateInterestPointDto** | **UpdateInterestPointDto**|  | |
+| **updateActionDto** | **UpdateActionDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
+| **safetyEquipmentId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 

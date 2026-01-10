@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**userId** | **string** |  | [default to undefined]
+**userId** | **string** | Identifiant de l\&#39;utilisateur. Référence l\&#39;utilisateur à ajouter comme membre de l\&#39;équipe. @required | [default to undefined]
 
 ## Example
 

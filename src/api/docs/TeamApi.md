@@ -4,14 +4,14 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**teamControllerCreateV1**](#teamcontrollercreatev1) | **POST** /v1/teams | |
-|[**teamControllerFindAllV1**](#teamcontrollerfindallv1) | **GET** /v1/teams | |
-|[**teamControllerFindOneV1**](#teamcontrollerfindonev1) | **GET** /v1/teams/{id} | |
-|[**teamControllerRemoveV1**](#teamcontrollerremovev1) | **DELETE** /v1/teams/{id} | |
-|[**teamControllerUpdateV1**](#teamcontrollerupdatev1) | **PATCH** /v1/teams/{id} | |
+|[**teamControllerCreateV2**](#teamcontrollercreatev2) | **POST** /v2/projects/{projectId}/teams | Crée une nouvelle équipe pour un projet spécifique.|
+|[**teamControllerFindAllV2**](#teamcontrollerfindallv2) | **GET** /v2/projects/{projectId}/teams | Récupère toutes les équipes d\&#39;un projet spécifique.|
+|[**teamControllerFindOneV2**](#teamcontrollerfindonev2) | **GET** /v2/projects/{projectId}/teams/{id} | Récupère une équipe spécifique d\&#39;un projet.|
+|[**teamControllerRemoveV2**](#teamcontrollerremovev2) | **DELETE** /v2/projects/{projectId}/teams/{id} | Supprime une équipe spécifique d\&#39;un projet.|
+|[**teamControllerUpdateV2**](#teamcontrollerupdatev2) | **PUT** /v2/projects/{projectId}/teams/{id} | Met à jour une équipe spécifique d\&#39;un projet.|
 
-# **teamControllerCreateV1**
-> Team teamControllerCreateV1(createTeamDto)
+# **teamControllerCreateV2**
+> Team teamControllerCreateV2(createTeamDto)
 
 
 ### Example
@@ -26,9 +26,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new TeamApi(configuration);
 
+let projectId: string; // (default to undefined)
 let createTeamDto: CreateTeamDto; //
 
-const { status, data } = await apiInstance.teamControllerCreateV1(
+const { status, data } = await apiInstance.teamControllerCreateV2(
+    projectId,
     createTeamDto
 );
 ```
@@ -38,6 +40,7 @@ const { status, data } = await apiInstance.teamControllerCreateV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **createTeamDto** | **CreateTeamDto**|  | |
+| **projectId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
@@ -61,8 +64,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **teamControllerFindAllV1**
-> Array<Team> teamControllerFindAllV1()
+# **teamControllerFindAllV2**
+> Array<Team> teamControllerFindAllV2()
 
 
 ### Example
@@ -76,11 +79,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new TeamApi(configuration);
 
-const { status, data } = await apiInstance.teamControllerFindAllV1();
+let projectId: string; // (default to undefined)
+
+const { status, data } = await apiInstance.teamControllerFindAllV2(
+    projectId
+);
 ```
 
 ### Parameters
-This endpoint does not have any parameters.
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
@@ -104,8 +114,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **teamControllerFindOneV1**
-> IntersectionTeamOmitTypeClass teamControllerFindOneV1()
+# **teamControllerFindOneV2**
+> GetTeamResponse teamControllerFindOneV2()
 
 
 ### Example
@@ -119,9 +129,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new TeamApi(configuration);
 
+let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.teamControllerFindOneV1(
+const { status, data } = await apiInstance.teamControllerFindOneV2(
+    projectId,
     id
 );
 ```
@@ -130,12 +142,13 @@ const { status, data } = await apiInstance.teamControllerFindOneV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **projectId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**IntersectionTeamOmitTypeClass**
+**GetTeamResponse**
 
 ### Authorization
 
@@ -154,8 +167,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **teamControllerRemoveV1**
-> teamControllerRemoveV1()
+# **teamControllerRemoveV2**
+> teamControllerRemoveV2()
 
 
 ### Example
@@ -169,9 +182,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new TeamApi(configuration);
 
+let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.teamControllerRemoveV1(
+const { status, data } = await apiInstance.teamControllerRemoveV2(
+    projectId,
     id
 );
 ```
@@ -180,6 +195,7 @@ const { status, data } = await apiInstance.teamControllerRemoveV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **projectId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
@@ -204,8 +220,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **teamControllerUpdateV1**
-> teamControllerUpdateV1(updateTeamDto)
+# **teamControllerUpdateV2**
+> teamControllerUpdateV2(updateTeamDto)
 
 
 ### Example
@@ -220,10 +236,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new TeamApi(configuration);
 
+let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 let updateTeamDto: UpdateTeamDto; //
 
-const { status, data } = await apiInstance.teamControllerUpdateV1(
+const { status, data } = await apiInstance.teamControllerUpdateV2(
+    projectId,
     id,
     updateTeamDto
 );
@@ -234,6 +252,7 @@ const { status, data } = await apiInstance.teamControllerUpdateV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **updateTeamDto** | **UpdateTeamDto**|  | |
+| **projectId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 

@@ -1,4 +1,4 @@
-# IntersectionTeamOmitTypeClass
+# IntersectionGeometryGeometryPoints
 
 
 ## Properties
@@ -6,22 +6,26 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
+**projectId** | **string** |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
+**type** | [**GeometryType**](GeometryType.md) |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
-**users** | [**Array&lt;User&gt;**](User.md) |  | [default to undefined]
+**geometryPoints** | [**Array&lt;IntersectionGeometryPointPickTypeClass&gt;**](IntersectionGeometryPointPickTypeClass.md) |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { IntersectionTeamOmitTypeClass } from './api';
+import { IntersectionGeometryGeometryPoints } from './api';
 
-const instance: IntersectionTeamOmitTypeClass = {
+const instance: IntersectionGeometryGeometryPoints = {
     id,
+    projectId,
     name,
+    type,
     createdAt,
     updatedAt,
-    users,
+    geometryPoints,
 };
 ```
 
