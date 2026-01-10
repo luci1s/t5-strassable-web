@@ -1,4 +1,4 @@
-import type { SafetyEquipment, SafetyEquipmentType, SafetyEquipmentTypeLength, Action } from "@/types/equipment";
+import type { SafetyEquipment, SafetyEquipmentType, SafetyEquipmentTypeLength, Action, SafetyEquipmentPoint, Point } from "@/types/equipment";
 
 // FICHIER TEMPORAIRE
 
@@ -6,19 +6,19 @@ export const mockSafetyEquipmentTypes: SafetyEquipmentType[] = [
   {
     id: "set1",
     name: "Bloc béton",
-    model: "POINT",
+    model: "OBSTACLE",
     createdAt: new Date("2025-01-01"),
   },
   {
     id: "set2",
     name: "Barrière Vauban",
-    model: "POLYLINE",
+    model: "OBSTACLE",
     createdAt: new Date("2025-01-01"),
   },
   {
     id: "set3",
     name: "Véhicule sécurité",
-    model: "POINT",
+    model: "VEHICLE",
     createdAt: new Date("2025-01-01"),
   },
 ];
@@ -29,6 +29,69 @@ export const mockSafetyEquipmentTypeLengths: SafetyEquipmentTypeLength[] = [
   { id: "setl3", safetyEquipmentTypeId: "set3", length: 5.0, createdAt: new Date("2025-01-01") },
 ];
 
+export const mockPoints: Point[] = [
+  // Points pour se1 (Cathédrale)
+  { id: "p1", type: "SAFETY_EQUIPMENT", latitude: 48.5818, longitude: 7.7507, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p2", type: "SAFETY_EQUIPMENT", latitude: 48.5822, longitude: 7.7512, createdAt: new Date(), updatedAt: new Date() },
+  // Points pour se2 (Place Kléber)
+  { id: "p3", type: "SAFETY_EQUIPMENT", latitude: 48.5839, longitude: 7.7455, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p4", type: "SAFETY_EQUIPMENT", latitude: 48.5843, longitude: 7.7462, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p5", type: "SAFETY_EQUIPMENT", latitude: 48.5847, longitude: 7.7468, createdAt: new Date(), updatedAt: new Date() },
+  // Points pour se3 (Petite France)
+  { id: "p6", type: "SAFETY_EQUIPMENT", latitude: 48.5801, longitude: 7.7410, createdAt: new Date(), updatedAt: new Date() },
+  // Points pour se4 (Parc de l'Orangerie)
+  { id: "p7", type: "SAFETY_EQUIPMENT", latitude: 48.5912, longitude: 7.7723, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p8", type: "SAFETY_EQUIPMENT", latitude: 48.5918, longitude: 7.7735, createdAt: new Date(), updatedAt: new Date() },
+  // Points pour se5 (Quartier Européen)
+  { id: "p9", type: "SAFETY_EQUIPMENT", latitude: 48.5965, longitude: 7.7695, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p10", type: "SAFETY_EQUIPMENT", latitude: 48.5970, longitude: 7.7702, createdAt: new Date(), updatedAt: new Date() },
+  // Points pour se6 (Gare centrale)
+  { id: "p11", type: "SAFETY_EQUIPMENT", latitude: 48.5851, longitude: 7.7346, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p12", type: "SAFETY_EQUIPMENT", latitude: 48.5855, longitude: 7.7352, createdAt: new Date(), updatedAt: new Date() },
+  { id: "p13", type: "SAFETY_EQUIPMENT", latitude: 48.5859, longitude: 7.7358, createdAt: new Date(), updatedAt: new Date() },
+];
+
+export const mockSafetyEquipmentPoints: SafetyEquipmentPoint[] = [
+  { id: "sep1", safetyEquipmentId: "se1", pointId: "p1", rank: 0, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[0] },
+  { id: "sep2", safetyEquipmentId: "se1", pointId: "p2", rank: 1, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[1] },
+  { id: "sep3", safetyEquipmentId: "se2", pointId: "p3", rank: 0, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[2] },
+  { id: "sep4", safetyEquipmentId: "se2", pointId: "p4", rank: 1, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[3] },
+  { id: "sep5", safetyEquipmentId: "se2", pointId: "p5", rank: 2, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[4] },
+  { id: "sep6", safetyEquipmentId: "se3", pointId: "p6", rank: 0, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[5] },
+  { id: "sep7", safetyEquipmentId: "se4", pointId: "p7", rank: 0, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[6] },
+  { id: "sep8", safetyEquipmentId: "se4", pointId: "p8", rank: 1, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[7] },
+  { id: "sep9", safetyEquipmentId: "se5", pointId: "p9", rank: 0, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[8] },
+  { id: "sep10", safetyEquipmentId: "se5", pointId: "p10", rank: 1, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[9] },
+  { id: "sep11", safetyEquipmentId: "se6", pointId: "p11", rank: 0, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[10] },
+  { id: "sep12", safetyEquipmentId: "se6", pointId: "p12", rank: 1, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[11] },
+  { id: "sep13", safetyEquipmentId: "se6", pointId: "p13", rank: 2, createdAt: new Date(), updatedAt: new Date(), point: mockPoints[12] },
+];
+
+// Créer les SafetyEquipmentTypeLengths avec leur type parent
+const mockSafetyEquipmentTypeLengthsWithType: SafetyEquipmentTypeLength[] = [
+  {
+    id: "setl1",
+    safetyEquipmentTypeId: "set1",
+    length: 2.0,
+    createdAt: new Date("2025-01-01"),
+    safetyEquipmentType: mockSafetyEquipmentTypes[0] // Bloc béton - OBSTACLE
+  },
+  {
+    id: "setl2",
+    safetyEquipmentTypeId: "set2",
+    length: 3.5,
+    createdAt: new Date("2025-01-01"),
+    safetyEquipmentType: mockSafetyEquipmentTypes[1] // Barrière Vauban - OBSTACLE
+  },
+  {
+    id: "setl3",
+    safetyEquipmentTypeId: "set3",
+    length: 5.0,
+    createdAt: new Date("2025-01-01"),
+    safetyEquipmentType: mockSafetyEquipmentTypes[2] // Véhicule sécurité - VEHICLE
+  },
+];
+
 export const mockSafetyEquipments: SafetyEquipment[] = [
   {
     id: "se1",
@@ -37,6 +100,8 @@ export const mockSafetyEquipments: SafetyEquipment[] = [
     safetyEquipmentTypeLengthCount: 12,
     createdAt: new Date("2025-10-01"),
     updatedAt: new Date("2025-10-01"),
+    safetyEquipmentPoints: mockSafetyEquipmentPoints.filter(sep => sep.safetyEquipmentId === "se1"),
+    safetyEquipmentTypeLength: mockSafetyEquipmentTypeLengthsWithType[0],
   },
   {
     id: "se2",
@@ -45,6 +110,8 @@ export const mockSafetyEquipments: SafetyEquipment[] = [
     safetyEquipmentTypeLengthCount: 8,
     createdAt: new Date("2025-10-01"),
     updatedAt: new Date("2025-10-01"),
+    safetyEquipmentPoints: mockSafetyEquipmentPoints.filter(sep => sep.safetyEquipmentId === "se2"),
+    safetyEquipmentTypeLength: mockSafetyEquipmentTypeLengthsWithType[1],
   },
   {
     id: "se3",
@@ -53,6 +120,8 @@ export const mockSafetyEquipments: SafetyEquipment[] = [
     safetyEquipmentTypeLengthCount: 1,
     createdAt: new Date("2025-10-01"),
     updatedAt: new Date("2025-10-01"),
+    safetyEquipmentPoints: mockSafetyEquipmentPoints.filter(sep => sep.safetyEquipmentId === "se3"),
+    safetyEquipmentTypeLength: mockSafetyEquipmentTypeLengthsWithType[2],
   },
   {
     id: "se4",
@@ -61,6 +130,8 @@ export const mockSafetyEquipments: SafetyEquipment[] = [
     safetyEquipmentTypeLengthCount: 6,
     createdAt: new Date("2025-10-01"),
     updatedAt: new Date("2025-10-01"),
+    safetyEquipmentPoints: mockSafetyEquipmentPoints.filter(sep => sep.safetyEquipmentId === "se4"),
+    safetyEquipmentTypeLength: mockSafetyEquipmentTypeLengthsWithType[0],
   },
   {
     id: "se5",
@@ -69,6 +140,8 @@ export const mockSafetyEquipments: SafetyEquipment[] = [
     safetyEquipmentTypeLengthCount: 4,
     createdAt: new Date("2025-10-01"),
     updatedAt: new Date("2025-10-01"),
+    safetyEquipmentPoints: mockSafetyEquipmentPoints.filter(sep => sep.safetyEquipmentId === "se5"),
+    safetyEquipmentTypeLength: mockSafetyEquipmentTypeLengthsWithType[1],
   },
   {
     id: "se6",
@@ -77,8 +150,11 @@ export const mockSafetyEquipments: SafetyEquipment[] = [
     safetyEquipmentTypeLengthCount: 6,
     createdAt: new Date("2025-10-01"),
     updatedAt: new Date("2025-10-01"),
+    safetyEquipmentPoints: mockSafetyEquipmentPoints.filter(sep => sep.safetyEquipmentId === "se6"),
+    safetyEquipmentTypeLength: mockSafetyEquipmentTypeLengthsWithType[1],
   },
 ];
+
 
 export const mockActions: Action[] = [
   { id: "a1", safetyEquipmentId: "se1", teamId: "team1", type: "SET", realizedAt: new Date("2025-10-10T08:00:00"), createdAt: new Date(), updatedAt: new Date() },

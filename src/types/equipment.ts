@@ -1,4 +1,4 @@
-import type {InterestPoint, Point, Project, Team} from "@/api";
+import type {InterestPoint, Project, Team} from "@/api";
 
 // FICHIER TEMPORAIRE
 
@@ -28,7 +28,7 @@ export interface SafetyEquipmentPoint {
     point?: Point;
 }
 
-export type SafetyEquipmentTypeModel = "POINT" | "POLYLINE" | "POLYGON";
+export type SafetyEquipmentTypeModel = "VEHICLE" | "OBSTACLE";
 
 export interface SafetyEquipmentType {
     id: string;
@@ -64,5 +64,19 @@ export interface Action {
     safetyEquipment?: SafetyEquipment;
     team?: Team;
 }
+
+export type PointType = "GEOMETRY" | "SAFETY_EQUIPMENT" | "POINT_TO_SECURE" | "ATTENTION_POINT";
+
+export interface Point {
+    id: string;
+    type: PointType;
+    latitude: number;
+    longitude: number;
+    createdAt: Date;
+    updatedAt: Date;
+
+    safetyEquipmentPoint?: SafetyEquipmentPoint;
+}
+
 
 

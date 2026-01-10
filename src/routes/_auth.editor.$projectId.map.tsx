@@ -3,7 +3,7 @@ import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import Map from "@/components/map/Map";
-import { useState } from "react";
+import {useCallback, useState } from "react";
 import type { LatLngTuple } from "leaflet";
 import type {
   Course,
@@ -26,6 +26,7 @@ import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
+import type {SafetyEquipment} from "@/types/equipment.ts";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -51,8 +52,7 @@ function RouteComponent() {
     null
   );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
-  const [selectedEquipment, setSelectedEquipment] =
-    useState<EquipmentType | null>(null);
+  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -176,6 +176,39 @@ function RouteComponent() {
   const openProjectInfos = () => {
     console.log("Open project infos DIALOG  ");
   };
+
+  function safetyEquipmentsToPolylines(safetyEquipments: SafetyEquipment[]): PolylineEquipment[] {
+    return safetyEquipments.map((equipment) => {
+      const points = equipment.safetyEquipmentPoints;
+      if (!points || points.length === 0) return null;
+
+      const coordinates: LatLngTuple[] = points
+      .filter(
+          (p) =>
+              p.point?.latitude !== undefined &&
+              p.point?.longitude !== undefined
+      )
+      .sort((a, b) => a.rank - b.rank)
+      .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
+
+      return coordinates.length > 0 ? coordinates : null;
+    })
+    .filter((polyline): polyline is PolylineEquipment => polyline !== null);
+  }
+
+  const handleActiveSafetyEquipmentsChange = useCallback(
+      (activeSafetyEquipments: SafetyEquipment[]) => {
+        console.log(activeSafetyEquipments.at(0)?.safetyEquipmentTypeLength);
+        const activeSafetyObstacles = activeSafetyEquipments.filter(
+            (activeSafetyEquipment) =>
+                activeSafetyEquipment.safetyEquipmentTypeLength?.safetyEquipmentType?.model === "OBSTACLE"
+        );
+        console.log(activeSafetyObstacles);
+        const safetyObstaclesPositions = safetyEquipmentsToPolylines(activeSafetyObstacles);
+        setPolylines(safetyObstaclesPositions);
+      },
+      []
+  );
 
   return (
     <>
@@ -320,10 +353,7 @@ function RouteComponent() {
           </div>
           <div className="w-full h-1/4 bg-gray-200">
             <TimelineController
-              onActiveEquipmentsChange={(activeEquipments) => {
-                console.log("Équipements actifs:", activeEquipments);
-                // Synchroniser la votre carte ici
-              }}
+              onActiveSafetyEquipmentsChange={handleActiveSafetyEquipmentsChange}
             />
           </div>
         </div>
