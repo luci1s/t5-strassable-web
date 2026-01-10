@@ -1,61 +1,60 @@
 // timelineUtils.ts - Fonctions utilitaires pour la Timeline
 
-import type { Equipment, TimelineAction, TimelineStep } from "./timelineData";
+import type { Action, SafetyEquipment, SafetyEquipmentType } from "@/types/equipment";
+import { mockSafetyEquipmentTypeLengths } from "./timelineData";
+import type {TimelineStep} from "@/types/timeline.ts";
 
 /**
- * Génère les steps de la timeline à partir de la liste des équipements
+ * Génère les steps de la timeline à partir de la liste des actions
  * Chaque step regroupe toutes les actions qui se passent au même instant
  */
-export function generateTimelineSteps(equipments: Equipment[]): TimelineStep[] {
-  const actions: TimelineAction[] = [];
-
-  // Extraire toutes les actions (mise en place + retrait) de tous les équipements
-  equipments.forEach((equipment) => {
-    // Action de mise en place
-    if (equipment.mise_en_place) {
-      actions.push({
-        id: `${equipment.id}_mise_en_place`,
-        datetime: equipment.mise_en_place,
-        type: "mise_en_place",
-        equipment: equipment,
-      });
-    }
-
-    // Action de retrait
-    if (equipment.retrait) {
-      actions.push({
-        id: `${equipment.id}_retrait`,
-        datetime: equipment.retrait,
-        type: "retrait",
-        equipment: equipment,
-      });
-    }
-  });
-
+export function generateTimelineSteps(
+  actions: Action[],
+  safetyEquipments: SafetyEquipment[],
+  safetyEquipmentTypes: SafetyEquipmentType[]
+): TimelineStep[] {
   // Trier toutes les actions par date chronologique
-  actions.sort((a, b) => {
-    return new Date(a.datetime).getTime() - new Date(b.datetime).getTime();
+  const sortedActions = [...actions].sort((a, b) => {
+    return new Date(a.realizedAt).getTime() - new Date(b.realizedAt).getTime();
   });
 
   // Grouper les actions par instant (même datetime)
-  const groupedByDatetime: Record<string, TimelineAction[]> = {};
+  const groupedByDatetime: Record<string, TimelineStep["actions"]> = {};
 
-  actions.forEach((action) => {
-    const key = action.datetime;
+  sortedActions.forEach((action) => {
+    const key = new Date(action.realizedAt).toISOString();
     if (!groupedByDatetime[key]) {
       groupedByDatetime[key] = [];
     }
-    groupedByDatetime[key].push(action);
+
+    // Trouver le safetyEquipment correspondant
+    const safetyEquipment = safetyEquipments.find(se => se.id === action.safetyEquipmentId);
+    if (!safetyEquipment) return;
+
+    // Trouver le type de l'équipement
+    const typeLength = mockSafetyEquipmentTypeLengths.find(
+      tl => tl.id === safetyEquipment.safetyEquipmentTypeLengthId
+    );
+    const safetyEquipmentType = safetyEquipmentTypes.find(
+      t => t.id === typeLength?.safetyEquipmentTypeId
+    );
+    if (!safetyEquipmentType) return;
+
+    groupedByDatetime[key].push({
+      action,
+      safetyEquipment,
+      safetyEquipmentType,
+    });
   });
 
   // Transformer en array de TimelineStep, triés chronologiquement
   const steps: TimelineStep[] = Object.entries(groupedByDatetime)
     .map(([datetime, actions]) => ({
-      datetime,
+      datetime: new Date(datetime),
       actions,
     }))
     .sort((a, b) => {
-      return new Date(a.datetime).getTime() - new Date(b.datetime).getTime();
+      return a.datetime.getTime() - b.datetime.getTime();
     });
 
   return steps;
@@ -63,68 +62,73 @@ export function generateTimelineSteps(equipments: Equipment[]): TimelineStep[] {
 
 /**
  * Calcule quels équipements sont actifs à un instant T donné
- * Un équipement est actif si : mise_en_place <= T <= retrait
+ * Un équipement est actif s'il a une action SET avant T et pas d'action UNSET avant T
  */
-export function getActiveEquipments(
-  currentDatetime: string,
-  allEquipments: Equipment[]
-): Equipment[] {
-  const currentTime = new Date(currentDatetime).getTime();
+export function getActiveSafetyEquipments(
+  currentDatetime: Date,
+  actions: Action[],
+  safetyEquipments: SafetyEquipment[]
+): SafetyEquipment[] {
+  const currentTime = currentDatetime.getTime();
 
-  return allEquipments.filter((equipment) => {
-    const miseEnPlaceTime = new Date(equipment.mise_en_place).getTime();
-    const retraitTime = new Date(equipment.retrait).getTime();
+  return safetyEquipments.filter((equipment) => {
+    const equipmentActions = actions
+      .filter(a => a.safetyEquipmentId === equipment.id)
+      .filter(a => new Date(a.realizedAt).getTime() <= currentTime)
+      .sort((a, b) => new Date(b.realizedAt).getTime() - new Date(a.realizedAt).getTime());
 
-    return currentTime >= miseEnPlaceTime && currentTime <= retraitTime;
+    // Le dernier état de l'équipement avant currentTime
+    const lastAction = equipmentActions[0];
+    return lastAction?.type === "SET";
   });
 }
 
 /**
  * Détermine la couleur du point sur la timeline selon les types d'actions
- * - Vert : que des mises en place
- * - Rouge : que des retraits
+ * - Vert : que des mises en place (SET)
+ * - Rouge : que des retraits (UNSET)
  * - Orange : mix des deux
  */
 export function getStepColor(
-  actions: TimelineAction[]
+  actions: Action[]
 ): "green" | "red" | "orange" {
-  const hasMiseEnPlace = actions.some((a) => a.type === "mise_en_place");
-  const hasRetrait = actions.some((a) => a.type === "retrait");
+  const hasSet = actions.some((a) => a.type === "SET");
+  const hasUnset = actions.some((a) => a.type === "UNSET");
 
-  if (hasMiseEnPlace && hasRetrait) {
+  if (hasSet && hasUnset) {
     return "orange";
   }
 
-  return hasMiseEnPlace ? "green" : "red";
+  return hasSet ? "green" : "red";
 }
 
 /**
- * Formate une date ISO en format lisible : "10/10/2025 - 08:00"
+ * Formate une date en format lisible : "10/10/2025 - 08:00"
  */
-export function formatDateTime(isoString: string): string {
-  const date = new Date(isoString);
+export function formatDateTime(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
 
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const year = date.getFullYear();
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
 
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const hours = String(d.getHours()).padStart(2, "0");
+  const minutes = String(d.getMinutes()).padStart(2, "0");
 
   return `${day}/${month}/${year} - ${hours}:${minutes}`;
 }
 
 /**
- * Formate une date ISO en format court pour les extrémités : "10/10 08:00"
+ * Formate une date en format court pour les extrémités : "10/10 08:00"
  */
-export function formatDateTimeShort(isoString: string): string {
-  const date = new Date(isoString);
+export function formatDateTimeShort(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
 
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
 
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const hours = String(d.getHours()).padStart(2, "0");
+  const minutes = String(d.getMinutes()).padStart(2, "0");
 
   return `${day}/${month} ${hours}:${minutes}`;
 }
