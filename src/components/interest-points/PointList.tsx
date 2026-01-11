@@ -54,7 +54,7 @@ export default function PointList({
     d ? new Date(d).toLocaleString("fr-FR") : "-";
 
   return (
-    <Card className="h-full flex flex-col py-4 border-0 shadow-xl">
+    <Card className="h-full flex flex-col border-0 shadow-xl p-0 gap-0">
       <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
         Points d&apos;intérêt
       </CardTitle>
@@ -80,16 +80,16 @@ export default function PointList({
                   onOpenChange={(open) => setOpenId(open ? point.id : null)}
                   className={`border rounded-lg ${
                     isSelected
-                      ? "bg-blue-600 text-white"
+                      ? "bg-blue-600 text-white hover"
                       : "bg-white hover:bg-blue-50"
                   }`}
                 >
                   <div className="flex items-center">
                     <Button
-                      className={`flex-1 rounded-none border-0 justify-start ${
+                      className={`flex-1 border-0 justify-start ${
                         isSelected
-                          ? "bg-blue-600 text-white"
-                          : "bg-transparent text-gray-700"
+                          ? "bg-blue-600 text-white hover:bg-blue-700"
+                          : "bg-transparent text-gray-700 hover:bg-gray-50 hover:cursor-pointer"
                       }`}
                       onClick={() => selectPoint(point)}
                     >
@@ -100,7 +100,7 @@ export default function PointList({
                       <CollapsibleTrigger asChild>
                         <Button
                           variant="ghost"
-                          className="rounded-none px-4 hover:bg-blue-700"
+                          className="px-4 hover:bg-blue-700 hover:cursor-pointer"
                         >
                           {isOpen ? (
                             <ChevronUp color="white" />
@@ -146,7 +146,7 @@ export default function PointList({
 
                         <div className="flex gap-2 mt-2">
                           <Button
-                            className="w-1/2"
+                            className="w-1/2 hover:cursor-pointer"
                             variant="destructive"
                             onClick={() => deleteMutation.mutate()}
                           >
@@ -154,7 +154,7 @@ export default function PointList({
                           </Button>
 
                           <Button
-                            className="w-1/2"
+                            className="w-1/2 hover:cursor-pointer"
                             onClick={() => {
                               setEditedPoint(point);
                               setDrawingMode("editPoint");

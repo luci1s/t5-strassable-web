@@ -101,19 +101,19 @@ export default function PointUpdateForm({
   };
 
   return (
-    <Card className="flex flex-col gap-2 py-4 shadow-xl border-0">
+    <Card className="flex flex-col p-0 shadow-xl border-0">
       <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
         Modifier un point d&apos;intérêt
       </CardTitle>
 
       <CardContent className="px-4 py-1">
         <form ref={formRef} className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Titre</Label>
             <Input name="title" defaultValue={editedPoint.title} required />
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Type d&apos;élément</Label>
             <Select
               value={securityElementType}
@@ -133,7 +133,7 @@ export default function PointUpdateForm({
             </Select>
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Quantité</Label>
             <Input
               name="securityElementCount"
@@ -143,7 +143,7 @@ export default function PointUpdateForm({
             />
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Pose prévue</Label>
             <div className="flex gap-2">
               <Input
@@ -161,7 +161,7 @@ export default function PointUpdateForm({
             </div>
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Dépose prévue</Label>
             <div className="flex gap-2">
               <Input
@@ -179,7 +179,7 @@ export default function PointUpdateForm({
             </div>
           </div>
 
-          <div>
+          <div className='flex flex-col gap-1'>
             <Label>Commentaire</Label>
             <Input
               name="comment"
@@ -188,10 +188,10 @@ export default function PointUpdateForm({
           </div>
 
           <div className="flex gap-2">
-            <Button type="button" className="w-1/2" onClick={handleCancel}>
+            <Button variant={"outline"} type="button" className="w-1/2 hover:cursor-pointer" onClick={handleCancel}>
               Annuler
             </Button>
-            <Button type="submit" className="w-1/2">
+            <Button type="submit" className="w-1/2 hover:cursor-pointer">
               Valider
             </Button>
           </div>

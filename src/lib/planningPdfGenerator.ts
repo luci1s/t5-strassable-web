@@ -65,12 +65,12 @@ export class PlanningPdfGenerator {
 
     // Tableau des actions
 
-    const tableData = planning.actions.map((action) => [
+    const tableData: string[][] = planning.actions.map((action) => [
       action.date,
       action.time,
       action.action,
       action.equipmentName,
-      action.length || "-",
+      action.length !== null ? action.length.toString() : "-",
       action.quantity.toString(),
     ]);
 

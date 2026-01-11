@@ -1,30 +1,35 @@
-import { MapContainer, Marker, Polyline, Rectangle, Polygon, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, Rectangle, Polygon, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
-import { useEffect, useState } from "react";
+import {useState } from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type { Course, Area, Geometry } from "@/types/geometry";
+import type {Course, Area, Geometry, GeometryWithId, PolylineEquipment} from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
-import { X } from "lucide-react";
 import { renderToString } from "react-dom/server";
 import L from "leaflet";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import type { InterestPoint } from "@/api";
 import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
+import CoursePolyline, {getCrossIcon} from "@/components/map/CoursePolyline.tsx";
+import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
   drawingMode: string | null;
   selectedMode: string | null;
-  course: Course;
-  setCourse: (course: Course) => void;
-  area: Area;
-  setArea: (area: Area) => void;
-  pointList: InterestPoint[];
+  newCourse: Course;
+  setNewCourse: (course: Course) => void;
+  courses: GeometryWithId[];
+  areas: GeometryWithId[];
+  interestPoints: InterestPoint[];
+  newArea: Area;
+  setNewArea: (area: Area) => void;
+  newPolyline: PolylineEquipment;
+  setNewPolyline: (newPolyline: PolylineEquipment) => void;
   undoStack: Geometry[];
   setUndoStack: (undoStack: Geometry[]) => void;
   redoStack: Geometry[];
@@ -40,17 +45,8 @@ interface MapProps {
   editedPoint: InterestPoint | null;
   setEditedPoint: (point: InterestPoint | null) => void;
   projectId: string;
-}
-
-interface ApiGeometrySummary {
-  id: string;
-  type: "AREA" | "ROUTE";
-}
-
-interface ApiPoint {
-  latitude: number;
-  longitude: number;
-  rank: number;
+  polylines: PolylineEquipment[];
+  setPolylines: (polylines: PolylineEquipment[]) => void;
 }
 
 interface CreateGeometryPayload {
@@ -61,11 +57,13 @@ interface CreateGeometryPayload {
 export default function Map({
   searchPosition,
   drawingMode,
-  course,
-  setCourse,
-  area,
-  setArea,
-  pointList,
+  newCourse,
+  setNewCourse,
+  newArea,
+  setNewArea,
+  newPolyline,
+  setNewPolyline,
+  interestPoints,
   selectedPoint,
   setSelectedPoint,
   undoStack,
@@ -81,7 +79,12 @@ export default function Map({
   editedPoint,
   setEditedPoint,
   projectId,
+  courses,
+  areas,
+  polylines,
+  setPolylines
 }: MapProps) {
+  const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
 
   const showWarning = (message: string) => {
@@ -98,57 +101,6 @@ export default function Map({
       api.interestPoint.interestPointControllerFindOneV1(projectId, editedPoint!.id),
     enabled: editedPoint !== null,
   });
-
-  /** =========================================
-   *   GET GEOMETRY LIST
-   * ========================================= */
-  const { data: geometriesResponse } = useQuery({
-    queryKey: ["geometries", projectId],
-    queryFn: () => api.geometry.geometryControllerFindAllV1(projectId),
-  });
-
-  const geometries = (geometriesResponse?.data ?? []) as ApiGeometrySummary[];
-
-  const areaGeometry = geometries.find((g) => g.type === "AREA") ?? null;
-  const routeGeometry = geometries.find((g) => g.type === "ROUTE") ?? null;
-
-  /** =========================================
-   *   GET POINTS POUR AREA
-   * ========================================= */
-  const { data: areaPointsResponse } = useQuery({
-    queryKey: ["geometryPoints", projectId, areaGeometry?.id],
-    queryFn: () => api.point.pointControllerFindAllV1(projectId, areaGeometry!.id),
-    enabled: !!areaGeometry,
-  });
-
-  useEffect(() => {
-    if (!areaPointsResponse?.data) return;
-
-    const pts = (areaPointsResponse.data as ApiPoint[])
-      .sort((a, b) => a.rank - b.rank)
-      .map((p) => [p.latitude, p.longitude] as LatLngTuple);
-
-    setArea(pts);
-  }, [areaPointsResponse, setArea]);
-
-  /** =========================================
-   *   GET POINTS POUR ROUTE
-   * ========================================= */
-  const { data: routePointsResponse } = useQuery({
-    queryKey: ["geometryPoints", projectId, routeGeometry?.id],
-    queryFn: () => api.point.pointControllerFindAllV1(projectId, routeGeometry!.id),
-    enabled: !!routeGeometry,
-  });
-
-  useEffect(() => {
-    if (!routePointsResponse?.data) return;
-
-    const pts = (routePointsResponse.data as ApiPoint[])
-      .sort((a, b) => a.rank - b.rank)
-      .map((p) => [p.latitude, p.longitude] as LatLngTuple);
-
-    setCourse(pts);
-  }, [routePointsResponse, setCourse]);
 
   /** =========================================
    *  MUTATION → CREATE GEOMETRY
@@ -184,30 +136,22 @@ export default function Map({
     return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
   };
 
-  /** Icons */
-  function getCrossIcon(color: string) {
+  const getNewPointIcon = () => {
     return L.divIcon({
-      html: renderToString(<X size={24} color={color} />),
-      className: '',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
-  }
-
-  const getNewPointIcon = () =>
-    L.divIcon({
       html: renderToString(
-        <div className="relative flex items-center justify-center animate-pulse">
-          <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
-          <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
-            <span className="h-2 w-2 rounded-full bg-white" />
-          </span>
-        </div>,
+          <div className="relative flex items-center justify-center animate-pulse">
+            <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
+            <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+          <span className="h-2 w-2 rounded-full bg-white" />
+        </span>
+            <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+          </div>
       ),
-      className : "",
+      className: "",
       iconSize: [32, 32],
       iconAnchor: [16, 24],
     });
+  };
 
   /** =====================================================
    *  CLICK SUR LA MAP
@@ -220,9 +164,10 @@ export default function Map({
       return;
     }
 
-    if (drawingMode === "course") addPointToGeometry(course, setCourse, pos);
-    if (drawingMode === "area") addPointToGeometry(area, setArea, pos);
+    if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
+    if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addInterestPoint(pos);
+    if (drawingMode === "polylineEquipment") addPointToGeometry(newPolyline, setNewPolyline, pos);
   };
 
   function addPointToGeometry(geom: Geometry, setGeom: any, pos: LatLngTuple) {
@@ -238,11 +183,12 @@ export default function Map({
 
   /** Undo */
   const handleUndo = () => {
-    if (drawingMode === "course") undoAction(course, setCourse);
-    if (drawingMode === "area") undoAction(area, setArea);
+    if (drawingMode === "course") undoAction(newCourse, setNewCourse);
+    if (drawingMode === "area") undoAction(newArea, setNewArea);
+    if (drawingMode === "polylineEquipment") undoAction(newPolyline, setNewPolyline);
   };
 
-  function undoAction(geom: Geometry, setGeom: any) {
+  function undoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
     setRedoStack([...redoStack, geom]);
     const prev = undoStack.pop();
     if (prev) setGeom(prev);
@@ -250,11 +196,12 @@ export default function Map({
 
   /** Redo */
   const handleRedo = () => {
-    if (drawingMode === "course") redoAction(course, setCourse);
-    if (drawingMode === "area") redoAction(area, setArea);
+    if (drawingMode === "course") redoAction(newCourse, setNewCourse);
+    if (drawingMode === "area") redoAction(newArea, setNewArea);
+    if (drawingMode === "polylineEquipment") redoAction(newPolyline, setNewPolyline);
   };
 
-  function redoAction(geom: Geometry, setGeom: any) {
+  function redoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
     setUndoStack([...undoStack, geom]);
     const next = redoStack.pop();
     if (next) setGeom(next);
@@ -272,8 +219,17 @@ export default function Map({
   };
 
   /** Calcul bounding box screenshot */
-  const getCourseAndAreaBounds = (): LatLngBoundsExpression | null => {
-    const pts = [...course, ...area];
+  const getScreenshotBounds = (): LatLngBoundsExpression | null => {
+    const allCoursePoints = courses.flatMap(g => g.points);
+    const allAreaPoints = areas.flatMap(g => g.points);
+    const allInterestPoints = interestPoints.map(p => [p.latitude, p.longitude] as LatLngTuple);
+
+    const pts = [
+      ...allCoursePoints,
+      ...allAreaPoints,
+      ...allInterestPoints,
+    ];
+
     if (pts.length === 0) return null;
 
     let minLat = pts[0][0];
@@ -294,6 +250,7 @@ export default function Map({
     ];
   };
 
+
   /** Select point */
   const handleSelectPoint = (p: InterestPoint) => {
     if (editedPoint || newPointPosition) return;
@@ -311,28 +268,33 @@ export default function Map({
 
     try {
       if (drawingMode === "course") {
-        if (routeGeometry) {
-          showWarning("Une géométrie de parcours existe déjà.");
-          return;
-        }
-        if (course.length > 0)
+        if (newCourse.length > 0)
           await createGeometryMutation.mutateAsync({
             type: "ROUTE",
-            geometry: course,
+            geometry: newCourse,
           });
       }
 
       if (drawingMode === "area") {
-        if (areaGeometry) {
-          showWarning("Une zone de sécurité existe déjà.");
-          return;
-        }
-        if (area.length > 0)
+        if (newArea.length > 0)
           await createGeometryMutation.mutateAsync({
             type: "AREA",
-            geometry: area,
+            geometry: newArea,
           });
       }
+
+      if (drawingMode === "polylineEquipment") {
+        if (newPolyline.length > 0) {
+          setPolylines([...polylines, newPolyline]);
+        }
+      }
+
+      await queryClient.invalidateQueries({
+        queryKey: ["geometries", projectId]
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["allCoursePoints", projectId]
+      });
 
       handleValidate();
     } catch {
@@ -354,13 +316,14 @@ export default function Map({
         url={import.meta.env.VITE_HTTP_TILES_API_URL as string}
       />
 
-      <MapScreenshotEvent getCourseAndAreaBounds={getCourseAndAreaBounds} />
+      <MapScreenshotEvent getBounds={getScreenshotBounds} />
       <MapFlyTo newPosition={searchPosition} />
       <MapClickEvent handleMapClick={handleMapClick} />
 
       {searchPosition && <Marker position={searchPosition} />}
 
-      {drawingMode && (
+      { // Barre de dessin
+        drawingMode && (
         <DrawingBar
           warning={warning}
           drawingMode={drawingMode}
@@ -376,21 +339,28 @@ export default function Map({
         />
       )}
 
-      {drawingMode && (
-        <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", weight: 2 }} />
-      )}
+      { // Zone limite de dessin
+        drawingMode && (
+          <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", weight: 2 }} />
+        )
+      }
 
-      {course.length > 0 && (
-        <>
-          <Marker position={course[0]} icon={getCrossIcon("blue")} />
-          <Marker position={course[course.length - 1]} icon={getCrossIcon("red")} />
-          <Polyline positions={course} pathOptions={{ color: "black" }} />
-        </>
-      )}
+      { // Parcours
+        courses.map((course) => (
+            <CoursePolyline key={course.geometryId} coursePoints={course.points}/>
+        ))
+      }
+      { newCourse.length > 0 && <CoursePolyline coursePoints={newCourse}/> }
 
-      {newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} />}
+      { // Zones
+        areas.map((area) => (
+            <Polygon key={area.geometryId} positions={area.points} pathOptions={{ color: "black" }}/>
+        ))
+      }
+      {newArea.length > 0 && <Polygon positions={newArea} pathOptions={{ color: "black" }} />}
 
-      {pointList.map((p) => (
+      { // Points d'intérêts
+        interestPoints.map((p) => (
         <InterestPointMarker
           key={p.id}
           point={p}
@@ -400,9 +370,22 @@ export default function Map({
           editedPoint={editedPoint}
           setEditedPoint={setEditedPoint}
         />
-      ))}
+        ))}
+        { newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} /> }
 
-      {area.length > 0 && <Polygon positions={area} pathOptions={{ color: "black" }} />}
+      {
+        polylines && polylines.map((polyline, index) => (
+              <EquipmentPolyline key={index} positions={polyline} barLength={3}/>
+          )
+        )
+      }
+      { newPolyline && <EquipmentPolyline positions={newPolyline} barLength={3}/>}
+
+      { newPolyline.length > 0 && (
+          newPolyline.length > 1 ?
+          <EquipmentPolyline positions={newPolyline} barLength={3}/>
+          : <Marker position={newPolyline[0]} icon={getCrossIcon('#1767d0')} />
+      )}
     </MapContainer>
   );
 }
