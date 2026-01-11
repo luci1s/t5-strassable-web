@@ -260,18 +260,7 @@ function RouteComponent() {
             <Button variant={"outline"}>
               <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
             </Button>
-
-            <Button
-              className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
-              onClick={() => console.log("Export Excel")}
-            >
-              <FileDown /> Excel
-            </Button>
           </div>
-
-          <Button variant={"outline"}>
-            <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
-          </Button>
         </div>
 
         {/* Map side */}
@@ -317,7 +306,7 @@ function RouteComponent() {
             <TimelineController
               onActiveEquipmentsChange={(activeEquipments) => {
                 console.log("Équipements actifs:", activeEquipments);
-                // Synchroniser la votre carte ici
+
               }}
             />
           </div>
