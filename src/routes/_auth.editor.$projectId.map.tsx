@@ -13,13 +13,14 @@ import type {
 } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
-import PointCreationForm from "@/components/interest-points/PointCreationForm";
-import PointUpdateForm from "@/components/interest-points/PointUpdateForm.tsx";
-import PointList from "@/components/interest-points/PointList.tsx";
+
 import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
+import { MapDataTables } from "@/components/map/MapDataTables";
+import PointCreationForm from "@/components/interest-points/PointCreationForm";
+
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -27,8 +28,10 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
+  const [activeTab, setActiveTab] = useState<"equipments" | "parcours" | "zones" | "points">("equipments");
 
   const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
+  const [securityPointPosition, setSecurityPointPosition] = useState<LatLngTuple | null>(null);
 
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
 
@@ -110,6 +113,16 @@ function RouteComponent() {
     setNewPointPosition(null);
   };
 
+  const selectSecurityPoint = (p: InterestPoint | null) => {
+    console.log("test");
+    setSelectedPoint(p);
+    if (p) {
+      setSelectedMode("point");
+      setActiveTab("points");
+    }
+  };
+
+
   const handleButtonClick = () => {
     if (selectedMode === "point") {
       setDrawingMode("createPoint");
@@ -179,35 +192,27 @@ function RouteComponent() {
 
           <Separator className="m-1" />
 
-          {selectedMode === "point" && (
-            <div className="flex-1 min-h-0 overflow-auto">
-              {newPointPosition ? (
-                <PointCreationForm
-                  latitude={newPointPosition[0]}
-                  longitude={newPointPosition[1]}
-                  setNewPointPosition={setNewPointPosition}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              ) : editedPoint ? (
-                <PointUpdateForm
-                  editedPoint={editedPoint}
-                  setEditedPoint={setEditedPoint}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              ) : (
-                <PointList
-                  pointList={interestPoints}
-                  selectedPoint={selectedPoint}
-                  setSelectedPoint={setSelectedPoint}
-                  setEditedPoint={setEditedPoint}
-                  setDrawingMode={setDrawingMode}
-                  projectId={projectId}
-                />
-              )}
-            </div>
-          )}
+          <div className="flex-1 min-h-0 overflow-auto">
+            {selectedMode === "point" && newPointPosition ? (
+              <PointCreationForm
+                latitude={newPointPosition[0]}
+                longitude={newPointPosition[1]}
+                setNewPointPosition={setNewPointPosition}
+                setDrawingMode={setDrawingMode}
+                projectId={projectId}
+              />
+            ) : (          
+              <MapDataTables
+                projectId={projectId}
+                selectedPoint={selectedPoint}
+                setSelectedPoint={selectSecurityPoint}
+                onViewPosition={(pos) => setSecurityPointPosition(pos)}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              />
+            )}
+          </div>
+          
 
           <Separator className="bg-black mt-auto" />
 
@@ -244,13 +249,14 @@ function RouteComponent() {
               drawingMode={drawingMode}
               selectedMode={selectedMode}
               searchPosition={searchPosition}
+              securityPointPosition={securityPointPosition}
               newCourse={newCourse}
               setNewCourse={setNewCourse}
               newArea={newArea}
               setNewArea={setNewArea}
               newPolyline={newPolyline}
               setNewPolyline={setNewPolyline}
-              interestPoints={interestPoints}
+              SecurityPoints={interestPoints}
               undoStack={undoStack}
               setUndoStack={setUndoStack}
               redoStack={redoStack}
@@ -261,6 +267,7 @@ function RouteComponent() {
               deleteGeometry={deleteGeometry}
               selectedPoint={selectedPoint}
               setSelectedPoint={setSelectedPoint}
+              onSelectSecurityPoint={selectSecurityPoint}
               newPointPosition={newPointPosition}
               setNewPointPosition={setNewPointPosition}
               editedPoint={editedPoint}

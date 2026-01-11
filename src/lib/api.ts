@@ -13,6 +13,7 @@ import {
   TeamApi,
   MapApi,
   ActionApi,
+  AppApi,
 } from "@/api";
 
 /**
@@ -44,12 +45,14 @@ const userApi = new UserApi(configuration, undefined, axiosInstance);
 const teamApi = new TeamApi(configuration, undefined, axiosInstance);
 const mapApi = new MapApi(configuration, undefined, axiosInstance);
 const actionApi = new ActionApi(configuration, undefined, axiosInstance);
+const appApi = new AppApi(configuration, undefined, axiosInstance);
 
 /**
  * 4. Export API container
  */
 export const api = {
   project: projectApi,
+  app: appApi,
   geometry: geometryApi,
   attentionPoint: attentionPointApi,
   pointToSecure: pointToSecureApi,

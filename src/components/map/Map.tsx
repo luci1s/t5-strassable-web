@@ -21,33 +21,33 @@ import MapFlyTo from "./events/MapFlyTo.tsx";
 import { renderToString } from "react-dom/server";
 import L from "leaflet";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
-import type {
-  GetAllPointsToSecureResponse as PointToSecure,
-  PointType,
-} from "@/api";
-import InterestPointMarker from "@/components/map/InterestPointMarker.tsx";
+
+import SecurityPointMarker from "@/components/map/SecurityPointMarker.tsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api.ts";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
 import CoursePolyline, {
   getCrossIcon,
 } from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
+import { api } from "@/lib/api.ts";
 import type {
+  GetAllPointsToSecureResponse as PointToSecure,
+  PointType,
   CreateGeometryDto,
 } from "@/api";
 
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
+  securityPointPosition: LatLngTuple | null;
   drawingMode: string | null;
   selectedMode: string | null;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
   courses: GeometryWithId[];
   areas: GeometryWithId[];
-  interestPoints: PointToSecure[];
+  SecurityPoints: PointToSecure[];
   newArea: Area;
   setNewArea: (area: Area) => void;
   newPolyline: PolylineEquipment;
@@ -69,6 +69,7 @@ interface MapProps {
   projectId: string;
   polylines: PolylineEquipment[];
   setPolylines: (polylines: PolylineEquipment[]) => void;
+  onSelectSecurityPoint?: (p: PointToSecure | null) => void;
 }
 
 interface CreateGeometryPayload {
@@ -78,6 +79,7 @@ interface CreateGeometryPayload {
 
 export default function Map({
   searchPosition,
+  securityPointPosition,
   drawingMode,
   newCourse,
   setNewCourse,
@@ -85,7 +87,7 @@ export default function Map({
   setNewArea,
   newPolyline,
   setNewPolyline,
-  interestPoints,
+  SecurityPoints: securityPoints,
   selectedPoint,
   setSelectedPoint,
   undoStack,
@@ -105,6 +107,7 @@ export default function Map({
   areas,
   polylines,
   setPolylines,
+  onSelectSecurityPoint,
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -265,7 +268,7 @@ export default function Map({
   const getScreenshotBounds = (): LatLngBoundsExpression | null => {
     const allCoursePoints = courses.flatMap((g) => g.points);
     const allAreaPoints = areas.flatMap((g) => g.points);
-    const allPts = interestPoints.map(
+    const allPts = securityPoints.map(
       (p) => [p.point.latitude, p.point.longitude] as LatLngTuple
     );
 
@@ -294,9 +297,12 @@ export default function Map({
   const handleSelectPoint = (p: PointToSecure) => {
     if (editedPoint || newPointPosition) return;
 
-    if (selectedPoint?.id === p.id) setSelectedPoint(null);
-    else setSelectedPoint(p);
+    if (selectedPoint?.id === p.id) onSelectSecurityPoint?.(null);
+    else {
+      onSelectSecurityPoint?.(p);
+    } 
   };
+
 
   /** Validate (create geometry) */
   const handleValidateInternal = async () => {
@@ -332,7 +338,7 @@ export default function Map({
   };
 
   /** Default point type for creation (adjust if needed) */
-  //const defaultPointType: PointType = "POINT_TO_SECURE" as PointType;
+  const defaultPointType: PointType = "POINT_TO_SECURE" as PointType;
 
   return (
     <MapContainer
@@ -349,7 +355,7 @@ export default function Map({
       />
 
       <MapScreenshotEvent getBounds={getScreenshotBounds} />
-      <MapFlyTo newPosition={searchPosition} />
+      { searchPosition ? <MapFlyTo newPosition={searchPosition} /> : <MapFlyTo newPosition={securityPointPosition} />}
       <MapClickEvent handleMapClick={handleMapClick} />
 
       {searchPosition && <Marker position={searchPosition} />}
@@ -391,8 +397,8 @@ export default function Map({
       {newArea.length > 0 && <Polygon positions={newArea} pathOptions={{ color: "black" }} />}
 
       {/* Points à sécuriser */}
-      {interestPoints.map((p) => (
-        <InterestPointMarker
+      {securityPoints.map((p) => (
+        <SecurityPointMarker
           key={p.id}
           point={p}
           selectedPoint={selectedPoint}
