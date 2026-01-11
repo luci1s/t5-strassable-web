@@ -1,9 +1,9 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import Map from "@/components/map/Map";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { LatLngTuple } from "leaflet";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
@@ -28,7 +28,10 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
+
   const [activeTab, setActiveTab] = useState<"equipments" | "parcours" | "zones" | "points">("equipments");
+
+  const navigate = useNavigate();
 
   const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
   const [securityPointPosition, setSecurityPointPosition] = useState<LatLngTuple | null>(null);
@@ -51,6 +54,8 @@ function RouteComponent() {
   const [undoStack, setUndoStack] = useState<LatLngTuple[][]>([]);
   const [redoStack, setRedoStack] = useState<LatLngTuple[][]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
+  const mapScreenshot = useMapStore((state) => state.mapScreenshot);
+  const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
   const { data: pointListData } = useQuery({
     queryKey: ["pointsToSecure", projectId],
@@ -135,6 +140,21 @@ function RouteComponent() {
     }
   };
 
+  const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
+
+  const handlePdfClick = () => {
+    setWaitingForScreenshot(true);
+    triggerScreenshot();
+  };
+
+  useEffect(() => {
+    if (waitingForScreenshot && screenshotTrigger === 0 && mapScreenshot) {
+      setWaitingForScreenshot(false);
+      navigate({ to: `/editor/${projectId}/planning` });
+    }
+  }, [waitingForScreenshot, screenshotTrigger, mapScreenshot, navigate, projectId]);
+
+  const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
 
   const { data: projectRes } = useQuery({
@@ -220,12 +240,25 @@ function RouteComponent() {
           <Outlet />
 
           {/* Les bouttons */}
-          <div className="flex items-center justify-center gap-1 mt-2">
-            <Button
-              className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
-              onClick={triggerScreenshot}
-            >
-              <FileDown /> PDF
+          <div>
+            <div className="flex items-center justify-center gap-1 mt-2">
+              <Button
+                className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
+                onClick={handlePdfClick}
+              >
+                <FileDown /> PDF
+              </Button>
+
+              <Button
+                className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
+                onClick={() => console.log("Export Excel")}
+              >
+                <FileDown /> Excel
+              </Button>
+            </div>
+
+            <Button variant={"outline"}>
+              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
             </Button>
 
             <Button
