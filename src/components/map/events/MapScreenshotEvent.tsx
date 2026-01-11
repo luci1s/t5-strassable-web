@@ -8,10 +8,14 @@ interface MapScreenshotButtonProps {
   getCourseAndAreaBounds: () => LatLngBoundsExpression | null;
 }
 
-export default function MapScreenshotEvent({ getCourseAndAreaBounds }: MapScreenshotButtonProps): null {
+export default function MapScreenshotEvent({
+  getCourseAndAreaBounds,
+}: MapScreenshotButtonProps): null {
   const map = useMap();
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
-  const setScreenshotTrigger = useMapStore((state) => state.setScreenshotTrigger);
+  const setScreenshotTrigger = useMapStore(
+    (state) => state.setScreenshotTrigger
+  );
   const setMapScreenshot = useMapStore((state) => state.setMapScreenshot);
 
   useEffect(() => {
@@ -29,7 +33,13 @@ export default function MapScreenshotEvent({ getCourseAndAreaBounds }: MapScreen
 
       captureAndStore();
     }
-  }, [screenshotTrigger, map, getCourseAndAreaBounds, setMapScreenshot, setScreenshotTrigger]);
+  }, [
+    screenshotTrigger,
+    map,
+    getCourseAndAreaBounds,
+    setMapScreenshot,
+    setScreenshotTrigger,
+  ]);
 
   return null;
 }
