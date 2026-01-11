@@ -125,10 +125,6 @@ function PlanningPage() {
 
   const handleGeneratePlanning = () => {
     if (!selectedPlanning) return;
-
-    console.log("Generating PDF with screenshot:", mapScreenshot ? "Present" : "Missing");
-    console.log("Screenshot length:", mapScreenshot?.length);
-
     generatePlanningPdf(selectedPlanning, mapScreenshot);
   };
 
@@ -149,11 +145,11 @@ function PlanningPage() {
       <Separator className="mb-6" />
 
       {/* Contenu principal */}
-      <div className="flex-1">
+      <div className="flex-1 overflow-y-auto">
         {/* Bouton retour */}
         <Button
           variant="outline"
-          className="mb-8"
+          className="mb-6"
           onClick={() => navigate({ to: mapUrl })}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -161,97 +157,105 @@ function PlanningPage() {
         </Button>
 
         {/* Titre Planning */}
-        <h1 className="text-4xl font-bold mb-8">Planning</h1>
+        <h1 className="text-4xl font-bold mb-6">Planning</h1>
 
-        {/* Section Choix Équipe + Génération */}
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Génération de planning</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center gap-4">
-              <label className="text-sm font-medium min-w-[120px]">
-                Choix Équipe
-              </label>
-              <SelectEquipe
-                value={selectedEquipeId}
-                onChange={setSelectedEquipeId}
-              />
-            </div>
+        {/* Layout en grille */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Colonne gauche */}
+          <div className="space-y-6">
+            {/* Section Choix Équipe + Génération */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Génération de planning</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">
+                    Choix Équipe
+                  </label>
+                  <SelectEquipe
+                    value={selectedEquipeId}
+                    onChange={setSelectedEquipeId}
+                  />
+                </div>
 
-            <Button
-              onClick={handleGeneratePlanning}
-              disabled={!selectedEquipeId}
-              className="w-full"
-              size="lg"
-            >
-              <FileText className="mr-2 h-5 w-5" />
-              Générer planning
-            </Button>
+                <Button
+                  onClick={handleGeneratePlanning}
+                  disabled={!selectedEquipeId}
+                  className="w-full"
+                  size="lg"
+                >
+                  <FileText className="mr-2 h-5 w-5" />
+                  Générer planning
+                </Button>
 
-            {!selectedEquipeId && (
-              <p className="text-sm text-muted-foreground text-center">
-                Veuillez choisir une équipe pour générer le planning
-              </p>
+                {!selectedEquipeId && (
+                  <p className="text-sm text-muted-foreground text-center">
+                    Veuillez choisir une équipe pour générer le planning
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Aperçu du planning sélectionné */}
+            {selectedPlanning && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    Aperçu - {selectedPlanning.equipe.name}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <h3 className="font-semibold mb-3">Actions planifiées:</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b">
+                          <th className="text-left p-2">Date</th>
+                          <th className="text-left p-2">Heure</th>
+                          <th className="text-left p-2">Action</th>
+                          <th className="text-left p-2">Équipement</th>
+                          <th className="text-left p-2">Longueur</th>
+                          <th className="text-left p-2">Quantité</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedPlanning.actions.map((actionItem) => (
+                          <tr key={actionItem.id} className="border-b hover:bg-muted/50">
+                            <td className="p-2">{actionItem.date}</td>
+                            <td className="p-2">{actionItem.time}</td>
+                            <td className="p-2">{actionItem.action}</td>
+                            <td className="p-2">{actionItem.equipmentName}</td>
+                            <td className="p-2">{actionItem.length || "-"}</td>
+                            <td className="p-2">{actionItem.quantity}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Aperçu de la carte */}
-        {mapScreenshot && (
-          <Card className="max-w-4xl mt-8">
-            <CardHeader>
-              <CardTitle>Zone d'intervention</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <img
-                src={mapScreenshot}
-                alt="Carte de la zone d'intervention"
-                className="w-full h-auto rounded border"
-              />
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Aperçu du planning sélectionné */}
-        {selectedPlanning && (
-          <Card className="max-w-4xl mt-8">
-            <CardHeader>
-              <CardTitle>
-                Aperçu - {selectedPlanning.equipe.name}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <h3 className="font-semibold mb-3">Actions planifiées:</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left p-2">Date</th>
-                      <th className="text-left p-2">Heure</th>
-                      <th className="text-left p-2">Action</th>
-                      <th className="text-left p-2">Équipement</th>
-                      <th className="text-left p-2">Longueur</th>
-                      <th className="text-left p-2">Quantité</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedPlanning.actions.map((actionItem) => (
-                      <tr key={actionItem.id} className="border-b">
-                        <td className="p-2">{actionItem.date}</td>
-                        <td className="p-2">{actionItem.time}</td>
-                        <td className="p-2">{actionItem.action}</td>
-                        <td className="p-2">{actionItem.equipmentName}</td>
-                        <td className="p-2">{actionItem.length || "-"}</td>
-                        <td className="p-2">{actionItem.quantity}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+          {/* Colonne droite - Carte */}
+          <div>
+            {mapScreenshot && (
+              <Card className="sticky top-6">
+                <CardHeader>
+                  <CardTitle>Zone d'intervention</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <img
+                    src={mapScreenshot}
+                    alt="Carte de la zone d'intervention"
+                    className="w-full h-auto rounded border"
+                  />
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

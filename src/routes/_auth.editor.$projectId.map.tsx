@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import Map from "@/components/map/Map";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { LatLngTuple } from "leaflet";
 import type { Course, Geometry, Area } from "@/types/geometry";
 import { FileDown, InfoIcon, MapIcon, WifiSyncIcon } from "lucide-react";
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
+  const navigate = useNavigate();
 
   const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
     null
@@ -66,6 +67,8 @@ function RouteComponent() {
   const [undoStack, setUndoStack] = useState<Geometry[]>([]);
   const [redoStack, setRedoStack] = useState<Geometry[]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
+  const mapScreenshot = useMapStore((state) => state.mapScreenshot);
+  const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
   const deleteGeometry = () => {
     if (selectedMode == "course") {
@@ -108,6 +111,20 @@ function RouteComponent() {
       setDrawingMode("area");
     }
   };
+
+  const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
+
+  const handlePdfClick = () => {
+    setWaitingForScreenshot(true);
+    triggerScreenshot();
+  };
+
+  useEffect(() => {
+    if (waitingForScreenshot && screenshotTrigger === 0 && mapScreenshot) {
+      setWaitingForScreenshot(false);
+      navigate({ to: `/editor/${projectId}/planning` });
+    }
+  }, [waitingForScreenshot, screenshotTrigger, mapScreenshot, navigate, projectId]);
 
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
@@ -203,7 +220,7 @@ function RouteComponent() {
             <div className="flex items-center justify-center gap-1 mt-2">
               <Button
                 className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
-                onClick={triggerScreenshot}
+                onClick={handlePdfClick}
               >
                 <FileDown /> PDF
               </Button>
