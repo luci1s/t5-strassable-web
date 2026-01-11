@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from "react";
 import {
-  mockSafetyEquipments,
   mockSafetyEquipmentTypes,
-  mockActions,
 } from "./timelineData";
 import { generateTimelineSteps, getActiveSafetyEquipments, formatDateTime } from "./timelineUtils";
 import { TimelineBar } from "./TimelineBar";
@@ -12,15 +10,15 @@ import type { SafetyEquipment, SafetyEquipmentType, Action } from "@/types/equip
 import type {TimelineStep} from "@/types/timeline.ts";
 
 interface TimelineControllerProps {
-  actions?: Action[];
-  safetyEquipments?: SafetyEquipment[];
+  actions: Action[];
+  safetyEquipments: SafetyEquipment[];
   safetyEquipmentTypes?: SafetyEquipmentType[];
   onActiveSafetyEquipmentsChange?: (activeEquipments: SafetyEquipment[]) => void;
 }
 
 export function TimelineController({
-  actions = mockActions,
-  safetyEquipments = mockSafetyEquipments,
+  actions,
+  safetyEquipments,
   safetyEquipmentTypes = mockSafetyEquipmentTypes,
   onActiveSafetyEquipmentsChange,
 }: TimelineControllerProps) {

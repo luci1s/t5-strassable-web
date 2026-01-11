@@ -2,7 +2,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreateInterestPointDto, SecurityElementType } from "@/api";
+import type { CreateInterestPointDto } from "@/api";
 import { api } from "@/lib/api";
 
 import {

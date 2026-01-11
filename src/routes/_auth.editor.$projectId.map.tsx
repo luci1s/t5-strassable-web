@@ -26,7 +26,9 @@ import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
-import type {SafetyEquipment} from "@/types/equipment.ts";
+import type {Action, SafetyEquipment} from "@/types/equipment.ts";
+import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
+import {mockActions, mockSafetyEquipments} from "@/components/TimelineSlider/timelineData.ts";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -40,6 +42,8 @@ function RouteComponent() {
   );
 
   const [polylines, setPolylines] = useState<PolylineEquipment[]>([]);
+  const [safetyEquipments, setSafetyEquipments] = useState<SafetyEquipment[]>(mockSafetyEquipments);
+  const [actions, setActions] = useState<Action[]>(mockActions);
 
   const [newCourse, setNewCourse] = useState<Course>([]);
   const [newArea, setNewArea] = useState<Area>([]);
@@ -165,6 +169,13 @@ function RouteComponent() {
     }
   };
 
+  // TEMPORAIRE AVANT LA CONNECTION AVEC L'API
+  const handleEquipmentCreated = (equipment: SafetyEquipment, newActions: Action[]) => {
+    setSafetyEquipments(prev => [...prev, equipment]);
+    setActions(prev => [...prev, ...newActions]);
+    handleValidate();
+  };
+
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
 
@@ -198,13 +209,13 @@ function RouteComponent() {
 
   const handleActiveSafetyEquipmentsChange = useCallback(
       (activeSafetyEquipments: SafetyEquipment[]) => {
-        console.log(activeSafetyEquipments.at(0)?.safetyEquipmentTypeLength);
         const activeSafetyObstacles = activeSafetyEquipments.filter(
             (activeSafetyEquipment) =>
                 activeSafetyEquipment.safetyEquipmentTypeLength?.safetyEquipmentType?.model === "OBSTACLE"
         );
-        console.log(activeSafetyObstacles);
+
         const safetyObstaclesPositions = safetyEquipmentsToPolylines(activeSafetyObstacles);
+
         setPolylines(safetyObstaclesPositions);
       },
       []
@@ -242,7 +253,7 @@ function RouteComponent() {
             >
               {drawingMode !== null
                 ? "Dessin..."
-                : selectedMode === "point"
+                : selectedMode === "point" || selectedMode === "equipment"
                   ? "Ajouter"
                   : "Dessiner"}
             </Button>
@@ -257,6 +268,10 @@ function RouteComponent() {
             </div>
           )}
           <Separator className="m-1" />
+          {
+            selectedMode == 'equipment' && drawingMode &&
+              <EquipmentCreationForm points={newPolyline} projectId={projectId} onCancel={handleCancel} onSuccess={handleEquipmentCreated} />
+          }
           {selectedMode === "point" && (
             <>
               <div className="flex-1 min-h-0 overflow-auto">
@@ -353,8 +368,7 @@ function RouteComponent() {
           </div>
           <div className="w-full h-1/4 bg-gray-200">
             <TimelineController
-              onActiveSafetyEquipmentsChange={handleActiveSafetyEquipmentsChange}
-            />
+                onActiveSafetyEquipmentsChange={handleActiveSafetyEquipmentsChange} actions={actions} safetyEquipments={safetyEquipments}/>
           </div>
         </div>
       </div>
