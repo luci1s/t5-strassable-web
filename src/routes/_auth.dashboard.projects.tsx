@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useState } from "react";
 import ListViewer from "@/components/ListViewer";
 import { ProjectForm } from "@/components/projects/ProjectForm";
+import { ExternalLink } from "lucide-react";
 
 import {
   Dialog,
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 
 import type { Project, CreateProjectDto, UpdateProjectDto } from "@/api";
+ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_auth/dashboard/projects")({
   component: ProjectsPage,
@@ -108,6 +110,7 @@ function ProjectsPage() {
 
   return (
     <div className="flex flex-col gap-4 w-full p-4 h-screen">
+
       <ListViewer
         items={getProjectsQuery.data || []}
         getId={(p) => p.id}
@@ -117,6 +120,20 @@ function ProjectsPage() {
         onAdd={openCreateForm}
         onEdit={openEditForm}
         onDelete={handleDelete}
+        renderActions={(p) => (
+          <Button
+            size="icon"
+            variant="secondary"
+            onClick={() =>
+              router.navigate({
+                to: `/editor/$projectId/map`,
+                params: { projectId: p.id },
+              })
+            }
+          >
+            <ExternalLink className="size-4" />
+          </Button>
+        )}
       />
 
       <Dialog open={mode !== null} onOpenChange={(v) => !v && handleFormCancel()}>

@@ -5,18 +5,12 @@ import { Button } from "@/components/ui/button";
 import Map from "@/components/map/Map";
 import { useState } from "react";
 import type { LatLngTuple } from "leaflet";
-import type {
-  Course,
-  Geometry,
-  Area,
-  ApiGeometrySummary,
-  ApiPoint,
-  GeometryWithId,
-  PolylineEquipment,
-} from "@/types/geometry";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
-import type { InterestPoint } from "@/api";
+import type {
+  GetAllPointsToSecureResponse as InterestPoint,
+  GetGeometryResponse,
+} from "@/api";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
@@ -34,97 +28,60 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
-    null
-  );
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
 
-  const [polylines, setPolylines] = useState<PolylineEquipment[]>([]);
+  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
 
-  const [newCourse, setNewCourse] = useState<Course>([]);
-  const [newArea, setNewArea] = useState<Area>([]);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
-    null
-  );
-  const [newPolyline, setNewPolyline] = useState<PolylineEquipment>([]);
+  const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
+  const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [newPolyline, setNewPolyline] = useState<LatLngTuple[]>([]);
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
-    null
-  );
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
-  const [selectedEquipment, setSelectedEquipment] =
-    useState<EquipmentType | null>(null);
+
+  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
 
-  const [undoStack, setUndoStack] = useState<Geometry[]>([]);
-  const [redoStack, setRedoStack] = useState<Geometry[]>([]);
+  const [undoStack, setUndoStack] = useState<LatLngTuple[][]>([]);
+  const [redoStack, setRedoStack] = useState<LatLngTuple[][]>([]);
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
 
   const { data: pointListData } = useQuery({
-    queryKey: ["interestPoints", projectId],
-    queryFn: () =>
-      api.interestPoint.interestPointControllerFindAllV1(projectId),
+    queryKey: ["pointsToSecure", projectId],
+    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
   const interestPoints: InterestPoint[] = pointListData?.data ?? [];
 
   const { data: geometriesResponse } = useQuery({
     queryKey: ["geometries", projectId],
-    queryFn: () => api.geometry.geometryControllerFindAllV1(projectId),
+    queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
   });
 
-  const geometrySummaries = (geometriesResponse?.data ??
-    []) as ApiGeometrySummary[];
-  const courseSummaries = geometrySummaries.filter((g) => g.type === "ROUTE");
-  const areaSummaries = geometrySummaries.filter((g) => g.type === "AREA");
+  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
 
-  // Récupérations des parcours avec les points
-  const coursePointsQueries = useQuery({
-    queryKey: ["allCoursePoints", projectId, courseSummaries.map((g) => g.id)],
-    queryFn: async () => {
-      if (courseSummaries.length === 0) return [];
+  const courses = geometries
+    .filter((g) => g.type === "ROUTE")
+    .map((g) => ({
+      geometryId: g.id,
+      points: (g.geometryPoints ?? [])
+        .slice()
+        .sort((a, b) => a.rank - b.rank)
+        .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
+    }));
 
-      const results = await Promise.all(
-        courseSummaries.map((geom) =>
-          api.point.pointControllerFindAllV1(projectId, geom.id)
-        )
-      );
+  const areas = geometries
+    .filter((g) => g.type === "AREA")
+    .map((g) => ({
+      geometryId: g.id,
+      points: (g.geometryPoints ?? [])
+        .slice()
+        .sort((a, b) => a.rank - b.rank)
+        .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
+    }));
 
-      return results.map((res, idx) => ({
-        geometryId: courseSummaries[idx].id,
-        points: (res.data as ApiPoint[])
-          .sort((a, b) => a.rank - b.rank)
-          .map((p) => [p.latitude, p.longitude] as LatLngTuple),
-      }));
-    },
-    enabled: courseSummaries.length > 0,
-  });
-
-  const courses: GeometryWithId[] = coursePointsQueries.data ?? [];
-
-  // Récupérations des zones avec les points
-  const areaPointsQueries = useQuery({
-    queryKey: ["allAreaPoints", projectId, areaSummaries.map((g) => g.id)],
-    queryFn: async () => {
-      if (areaSummaries.length === 0) return [];
-
-      const results = await Promise.all(
-        areaSummaries.map((geom) =>
-          api.point.pointControllerFindAllV1(projectId, geom.id)
-        )
-      );
-
-      return results.map((res, idx) => ({
-        geometryId: areaSummaries[idx].id,
-        points: (res.data as ApiPoint[])
-          .sort((a, b) => a.rank - b.rank)
-          .map((p) => [p.latitude, p.longitude] as LatLngTuple),
-      }));
-    },
-    enabled: areaSummaries.length > 0,
-  });
-
-  const areas: GeometryWithId[] = areaPointsQueries.data ?? [];
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -165,13 +122,13 @@ function RouteComponent() {
     }
   };
 
-  const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
 
-  const projectName = useQuery({
+  const { data: projectRes } = useQuery({
     queryKey: ["project", projectId],
-    queryFn: () => api.project.projectControllerFindOneV1(projectId),
-  }).data?.data.name;
+    queryFn: () => api.project.projectControllerFindOneV2(projectId),
+  });
+  const projectName = projectRes?.data?.name;
 
   const openProjectInfos = () => {
     console.log("Open project infos DIALOG  ");
@@ -183,20 +140,19 @@ function RouteComponent() {
         {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           {/* ------- MODALE ------- */}
-          <h1 className="text-2xl font-bold truncate">
-            Project : {projectName}
-          </h1>
+          <h1 className="text-2xl font-bold truncate">Project : {projectName}</h1>
+
           <Separator className="m-1" />
-          <SearchBar
-            searchPosition={searchPosition}
-            setSearchPosition={setSearchPosition}
-          />
+
+          <SearchBar searchPosition={searchPosition} setSearchPosition={setSearchPosition} />
+
           <div className="flex justify-between items-center gap-2">
             <ModeSelector
               selectedMode={selectedMode}
               onModeChange={setSelectedMode}
               disabled={drawingMode !== null || editedPoint != null}
             />
+
             <Button
               disabled={
                 !selectedMode ||
@@ -207,13 +163,10 @@ function RouteComponent() {
               onClick={handleButtonClick}
               className="cursor-pointer w-1/4"
             >
-              {drawingMode !== null
-                ? "Dessin..."
-                : selectedMode === "point"
-                  ? "Ajouter"
-                  : "Dessiner"}
+              {drawingMode !== null ? "Dessin..." : selectedMode === "point" ? "Ajouter" : "Dessiner"}
             </Button>
           </div>
+
           {selectedMode == "equipment" && (
             <div>
               <EquipmentSelector
@@ -223,63 +176,64 @@ function RouteComponent() {
               />
             </div>
           )}
+
           <Separator className="m-1" />
+
           {selectedMode === "point" && (
-            <>
-              <div className="flex-1 min-h-0 overflow-auto">
-                {newPointPosition ? (
-                  <PointCreationForm
-                    latitude={newPointPosition[0]}
-                    longitude={newPointPosition[1]}
-                    setNewPointPosition={setNewPointPosition}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                  />
-                ) : editedPoint ? (
-                  <PointUpdateForm
-                    editedPoint={editedPoint}
-                    setEditedPoint={setEditedPoint}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                  />
-                ) : (
-                  <PointList
-                    pointList={interestPoints}
-                    selectedPoint={selectedPoint}
-                    setSelectedPoint={setSelectedPoint}
-                    setEditedPoint={setEditedPoint}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                  />
-                )}
-              </div>
-            </>
+            <div className="flex-1 min-h-0 overflow-auto">
+              {newPointPosition ? (
+                <PointCreationForm
+                  latitude={newPointPosition[0]}
+                  longitude={newPointPosition[1]}
+                  setNewPointPosition={setNewPointPosition}
+                  setDrawingMode={setDrawingMode}
+                  projectId={projectId}
+                />
+              ) : editedPoint ? (
+                <PointUpdateForm
+                  editedPoint={editedPoint}
+                  setEditedPoint={setEditedPoint}
+                  setDrawingMode={setDrawingMode}
+                  projectId={projectId}
+                />
+              ) : (
+                <PointList
+                  pointList={interestPoints}
+                  selectedPoint={selectedPoint}
+                  setSelectedPoint={setSelectedPoint}
+                  setEditedPoint={setEditedPoint}
+                  setDrawingMode={setDrawingMode}
+                  projectId={projectId}
+                />
+              )}
+            </div>
           )}
+
           <Separator className="bg-black mt-auto" />
+
           {/* Outlet */}
           <Outlet />
+
           {/* Les bouttons */}
-          <>
-            <div className="flex items-center justify-center gap-1 mt-2">
-              <Button
-                className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
-                onClick={triggerScreenshot}
-              >
-                <FileDown /> PDF
-              </Button>
-
-              <Button
-                className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
-                onClick={() => console.log("Export Excel")}
-              >
-                <FileDown /> Excel
-              </Button>
-            </div>
-
-            <Button variant={"outline"}>
-              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
+          <div className="flex items-center justify-center gap-1 mt-2">
+            <Button
+              className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
+              onClick={triggerScreenshot}
+            >
+              <FileDown /> PDF
             </Button>
-          </>
+
+            <Button
+              className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
+              onClick={() => console.log("Export Excel")}
+            >
+              <FileDown /> Excel
+            </Button>
+          </div>
+
+          <Button variant={"outline"}>
+            <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
+          </Button>
         </div>
 
         {/* Map side */}
@@ -318,6 +272,7 @@ function RouteComponent() {
               areas={areas}
             />
           </div>
+
           <div className="w-full h-1/4 bg-gray-200">
             <TimelineController
               onActiveEquipmentsChange={(activeEquipments) => {

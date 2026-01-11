@@ -1,6 +1,6 @@
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { InterestPoint } from "@/api";
+import type { GetAllPointsToSecureResponse as PointToSecure } from "@/api";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState } from "react";
 import { Collapsible } from "@/components/ui/collapsible";
@@ -11,7 +11,6 @@ import {
 import { ChevronDown, ChevronUp, Pencil, Trash2 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { equipmentTypeLabels } from "@/data/equipment";
 
 export default function PointList({
   pointList,
@@ -21,10 +20,10 @@ export default function PointList({
   setDrawingMode,
   projectId,
 }: {
-  pointList: InterestPoint[];
-  selectedPoint: InterestPoint | null;
-  setSelectedPoint: (p: InterestPoint | null) => void;
-  setEditedPoint: (p: InterestPoint | null) => void;
+  pointList: PointToSecure[];
+  selectedPoint: PointToSecure | null;
+  setSelectedPoint: (p: PointToSecure | null) => void;
+  setEditedPoint: (p: PointToSecure | null) => void;
   setDrawingMode: (m: string) => void;
   projectId: string;
 }) {
@@ -33,19 +32,19 @@ export default function PointList({
 
   const deleteMutation = useMutation({
     mutationFn: () =>
-      api.interestPoint.interestPointControllerRemoveV1(
+      api.pointToSecure.pointToSecureControllerRemoveV2(
         projectId,
         selectedPoint!.id
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["interestPoints", projectId],
+        queryKey: ["pointsToSecure", projectId],
       });
       setSelectedPoint(null);
     },
   });
 
-  const selectPoint = (p: InterestPoint) => {
+  const selectPoint = (p: PointToSecure) => {
     setSelectedPoint(p);
     setOpenId(null);
   };
@@ -53,10 +52,16 @@ export default function PointList({
   const formatDate = (d?: string | null) =>
     d ? new Date(d).toLocaleString("fr-FR") : "-";
 
+  const labelForList = (p: PointToSecure) => {
+    const lat = p.point.latitude.toFixed(5);
+    const lng = p.point.longitude.toFixed(5);
+    return `${lat}, ${lng} ${p.isTreated ? "✅" : "⏳"}`;
+  };
+
   return (
     <Card className="h-full flex flex-col border-0 shadow-xl p-0 gap-0">
       <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
-        Points d&apos;intérêt
+        Points à sécuriser
       </CardTitle>
 
       <CardContent className="flex-1 p-4 min-h-0">
@@ -66,21 +71,14 @@ export default function PointList({
               const isSelected = selectedPoint?.id === point.id;
               const isOpen = openId === point.id;
 
-              const label =
-                equipmentTypeLabels[point.securityElementType] ??
-                point.securityElementType;
-
               return (
-                /*  TODO: à revoir
-                N'a pas l'air clean comme code + crée des prblm d'affichage avec les couleurs et le hover 
-                 */
                 <Collapsible
                   key={point.id}
                   open={isOpen}
                   onOpenChange={(open) => setOpenId(open ? point.id : null)}
                   className={`border rounded-lg ${
                     isSelected
-                      ? "bg-blue-600 text-white hover"
+                      ? "bg-blue-600 text-white"
                       : "bg-white hover:bg-blue-50"
                   }`}
                 >
@@ -93,7 +91,7 @@ export default function PointList({
                       }`}
                       onClick={() => selectPoint(point)}
                     >
-                      {point.title}
+                      {labelForList(point)}
                     </Button>
 
                     {isSelected && (
@@ -116,25 +114,22 @@ export default function PointList({
                     <CollapsibleContent>
                       <div className="p-4 bg-gray-50 text-gray-700 border-t flex flex-col gap-3">
                         <div>
-                          <p className="text-xs">Type</p>
-                          <p className="text-sm font-semibold">{label}</p>
+                          <p className="text-xs">ID</p>
+                          <p className="text-sm font-semibold">{point.id}</p>
                         </div>
 
                         <div>
-                          <p className="text-xs">Quantité</p>
+                          <p className="text-xs">Coordonnées</p>
                           <p className="text-sm font-semibold">
-                            {point.securityElementCount}
+                            {point.point.latitude}, {point.point.longitude}
                           </p>
                         </div>
 
                         <div>
-                          <p className="text-xs">Pose</p>
-                          <p className="text-sm">{formatDate(point.setAt)}</p>
-                        </div>
-
-                        <div>
-                          <p className="text-xs">Dépose</p>
-                          <p className="text-sm">{formatDate(point.unsetAt)}</p>
+                          <p className="text-xs">Traité</p>
+                          <p className="text-sm font-semibold">
+                            {point.isTreated ? "Oui" : "Non"}
+                          </p>
                         </div>
 
                         {point.comment && (
@@ -143,6 +138,16 @@ export default function PointList({
                             <p className="text-sm">{point.comment}</p>
                           </div>
                         )}
+
+                        <div>
+                          <p className="text-xs">Créé</p>
+                          <p className="text-sm">{formatDate(point.createdAt)}</p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs">MAJ</p>
+                          <p className="text-sm">{formatDate(point.updatedAt)}</p>
+                        </div>
 
                         <div className="flex gap-2 mt-2">
                           <Button
