@@ -53,13 +53,7 @@ function RouteComponent() {
   });
 
   const createUserMutation = useMutation({
-    mutationFn: async ({
-      name,
-      email,
-    }: {
-      name: string;
-      email: string;
-    }) =>
+    mutationFn: async ({ name, email }: { name: string; email: string }) =>
       await authClient.admin.createUser({
         name,
         email,
@@ -69,13 +63,7 @@ function RouteComponent() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({
-      name,
-      email,
-    }: {
-      name: string;
-      email: string;
-    }) =>
+    mutationFn: async ({ name, email }: { name: string; email: string }) =>
       await authClient.admin.updateUser({
         userId: selectedUser!.id,
         data: {
@@ -119,8 +107,7 @@ function RouteComponent() {
   });
 
   const deleteTeamMutation = useMutation({
-    mutationFn: async (id: string) =>
-      await api.team.teamControllerRemoveV1(id),
+    mutationFn: async (id: string) => await api.team.teamControllerRemoveV1(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["getTeams"] });
     },
@@ -164,10 +151,7 @@ function RouteComponent() {
     setSelectedTeam(null);
   };
 
-  const handleUserFormSubmit = (data: {
-    name: string;
-    email: string;
-  }) => {
+  const handleUserFormSubmit = (data: { name: string; email: string }) => {
     if (mode === "createMember") {
       createUserMutation.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "updateMember" && selectedUser) {
@@ -231,7 +215,7 @@ function RouteComponent() {
 
   return (
     <div className="w-full h-full p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+      <div>
         <div className="w-full h-full">
           <ListViewer
             title="Personnes"
@@ -241,19 +225,6 @@ function RouteComponent() {
             onAdd={() => openForm("createMember")}
             onEdit={(p) => openForm("updateMember", p)}
             onDelete={(p) => openForm("deleteMember", p)}
-          />
-        </div>
-
-        <div className="w-full h-full">
-          <ListViewer
-            title="Equipes"
-            showAvatar={false}
-            items={getTeamsQuery.data?.data || []}
-            getId={(t) => t.id}
-            getLabel={(t) => t.name}
-            onAdd={() => openForm("createTeam")}
-            onEdit={(p) => openForm("updateTeam", p)}
-            onDelete={(p) => openForm("deleteTeam", p)}
           />
         </div>
       </div>
@@ -278,6 +249,7 @@ function RouteComponent() {
             </DialogTitle>
           </DialogHeader>
 
+          {/* Member Dialog */}
           {(mode === "createMember" || mode === "updateMember") && (
             <UserForm
               mode={mode === "createMember" ? "create" : "edit"}
@@ -294,12 +266,10 @@ function RouteComponent() {
           )}
 
           {(mode === "createTeam" || mode === "updateTeam") && (
-            <TeamForm
-              team={selectedTeam}
-              onSubmit={handleTeamFormSubmit}
-            />
+            <TeamForm team={selectedTeam} onSubmit={handleTeamFormSubmit} />
           )}
 
+          {/* Member Dialog */}
           {mode === "deleteMember" && (
             <div className="space-y-4">
               <p>

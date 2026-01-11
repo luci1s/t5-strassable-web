@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { mockEquipes } from "../types/equipe";
+import type { Team } from "./teamSelect/mockmembers";
 
 interface Equipe {
   id: string;
@@ -17,12 +18,14 @@ type SelectEquipeProps = {
   value?: string;
   onChange: (equipeId: string) => void;
   disabled?: boolean;
+  teams?: Team[]; // Nouvelles équipes créées dynamiquement
 };
 
 export function SelectEquipe({
   value,
   onChange,
   disabled = false,
+  teams = [], // Équipes créées dans le Sheet
 }: SelectEquipeProps) {
   const [equipes, setEquipes] = useState<Equipe[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +48,15 @@ export function SelectEquipe({
     }
   }, []);
 
+  // Combine les équipes du mock et les nouvelles équipes créées
+  const allEquipes = [
+    ...equipes,
+    ...teams.map((team) => ({
+      id: team.id,
+      nom: team.name,
+    })),
+  ];
+
   return (
     <Select
       value={value}
@@ -58,29 +70,25 @@ export function SelectEquipe({
           }
         />
       </SelectTrigger>
-
       <SelectContent>
         {loading && (
           <SelectItem value="loading" disabled>
             Chargement...
           </SelectItem>
         )}
-
         {error && (
           <SelectItem value="error" disabled>
             Erreur de chargement
           </SelectItem>
         )}
-
-        {!loading && !error && equipes.length === 0 && (
+        {!loading && !error && allEquipes.length === 0 && (
           <SelectItem value="empty" disabled>
             Aucune équipe
           </SelectItem>
         )}
-
         {!loading &&
           !error &&
-          equipes.map((equipe) => (
+          allEquipes.map((equipe) => (
             <SelectItem key={equipe.id} value={equipe.id}>
               {equipe.nom}
             </SelectItem>
