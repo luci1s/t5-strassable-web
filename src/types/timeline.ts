@@ -1,4 +1,4 @@
-import type {Action, SafetyEquipment, SafetyEquipmentType} from "@/types/equipment.ts";
+import type {Action, SafetyEquipment, SafetyEquipmentType} from "@/types/temp.ts";
 
 export interface TimelineStep {
     datetime: Date;

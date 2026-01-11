@@ -78,5 +78,50 @@ export interface Point {
     safetyEquipmentPoint?: SafetyEquipmentPoint;
 }
 
+export interface AttentionPoint {
+    'id': string;
+    'projectId': string;
+    'pointId': string;
+    'description': string;
+    'createdAt': string;
+}
+
+
+export interface CreateAttentionPointDto {
+    /**
+     * Coordonnées géographiques du point d\'attention. Objet contenant les informations de localisation du point. @required
+     */
+    'point': CreatePointDto;
+    /**
+     * Description du point d\'attention. Texte explicatif détaillant le point d\'attention à créer. @required
+     */
+    'description': string;
+}
+
+export interface CreatePointDto {
+    /**
+     * Latitude du point. Coordonnée géographique en degrés décimaux. @required
+     */
+    'latitude': number;
+    /**
+     * Longitude du point. Coordonnée géographique en degrés décimaux. @required
+     */
+    'longitude': number;
+}
+
+export interface GetAttentionPointsResponse {
+    'id': string;
+    'projectId': string;
+    'pointId': string;
+    'description': string;
+    'createdAt': string;
+    'point': Point;
+}
+
+
+
+
+
+
 
 

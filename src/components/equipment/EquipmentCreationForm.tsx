@@ -13,7 +13,7 @@ import { useRef, useState } from "react";
 import { mockSafetyEquipmentTypeLengths, mockSafetyEquipmentTypes } from "../TimelineSlider/timelineData.ts";
 import type {Equipment} from "@/types/geometry.ts";
 import type { LatLngTuple } from "leaflet";
-import type {SafetyEquipment, Action, SafetyEquipmentPoint, Point} from "@/types/equipment.ts";
+import type {SafetyEquipment, Action, SafetyEquipmentPoint, Point} from "@/types/temp.ts";
 
 interface EquipmentCreationFormProps {
     points: Equipment;

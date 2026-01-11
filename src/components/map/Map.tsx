@@ -1,4 +1,4 @@
-import { MapContainer, Marker, Rectangle, Polygon, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, Rectangle, Polygon, TileLayer, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import {useState } from "react";
@@ -16,6 +16,8 @@ import { api } from "@/lib/api.ts";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
 import CoursePolyline, {getCrossIcon} from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
+import type { GetAttentionPointsResponse} from "@/types/temp.ts";
+import { CircleAlert } from "lucide-react";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -47,6 +49,10 @@ interface MapProps {
   projectId: string;
   polylines: PolylineEquipment[];
   setPolylines: (polylines: PolylineEquipment[]) => void;
+  attentionPoints: GetAttentionPointsResponse[];
+  setAttentionPoints: (attentionPoints: GetAttentionPointsResponse[]) => void;
+  newAttentionPointPosition: LatLngTuple | null;
+  setNewAttentionPointPosition: (attentionPoint: LatLngTuple | null) => void;
 }
 
 interface CreateGeometryPayload {
@@ -82,7 +88,10 @@ export default function Map({
   courses,
   areas,
   polylines,
-  setPolylines
+  setPolylines,
+  attentionPoints,
+  newAttentionPointPosition,
+  setNewAttentionPointPosition
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -168,6 +177,7 @@ export default function Map({
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addInterestPoint(pos);
     if (drawingMode === "polylineEquipment") addPointToGeometry(newPolyline, setNewPolyline, pos);
+    if (drawingMode === "attentionPoint") addAttentionPoint(pos);
   };
 
   function addPointToGeometry(geom: Geometry, setGeom: any, pos: LatLngTuple) {
@@ -179,6 +189,11 @@ export default function Map({
   function addInterestPoint(pos: LatLngTuple) {
     setSelectedPoint(null);
     setNewPointPosition(pos);
+  }
+
+  function addAttentionPoint(pos: LatLngTuple) {
+    setSelectedPoint(null);
+    setNewAttentionPointPosition(pos);
   }
 
   /** Undo */
@@ -302,6 +317,24 @@ export default function Map({
     }
   };
 
+  const getAttentionPointIcon = () => {
+    return L.divIcon({
+      html: renderToString(
+          <div className="relative flex items-center justify-center">
+            <span className="absolute h-4 w-4 rounded-full bg-amber-400 opacity-30 animate-ping" />
+            <div className="relative bg-amber-500 rounded-full p-1 shadow-lg border border-white">
+              <CircleAlert color="white" size={14} strokeWidth={2.5} />
+            </div>
+          </div>
+      ),
+      className: "",
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+  };
+
+
+
   return (
     <MapContainer
       maxBounds={maxDisplayBounds}
@@ -386,6 +419,24 @@ export default function Map({
           <EquipmentPolyline positions={newPolyline} barLength={3}/>
           : <Marker position={newPolyline[0]} icon={getCrossIcon('#1767d0')} />
       )}
+
+      {
+        attentionPoints.map((attentionPoint) => (
+            <Marker
+                key={attentionPoint.id}
+                position={[attentionPoint.point.latitude, attentionPoint.point.longitude]}
+                icon={getAttentionPointIcon()}
+            >
+              <Popup>
+                <div className="text-sm">
+                  <p className="font-semibold text-amber-600">Point d'attention</p>
+                  <p className="text-gray-600">{attentionPoint.description || "Aucune description"}</p>
+                </div>
+              </Popup>
+            </Marker>
+        ))
+      }
+      { newAttentionPointPosition &&  <Marker position={newAttentionPointPosition} icon={getAttentionPointIcon()}/> }
     </MapContainer>
   );
 }

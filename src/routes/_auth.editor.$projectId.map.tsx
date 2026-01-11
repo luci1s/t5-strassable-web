@@ -26,9 +26,10 @@ import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
-import type {Action, SafetyEquipment} from "@/types/equipment.ts";
+import type {Action, GetAttentionPointsResponse, SafetyEquipment} from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
 import {mockActions, mockSafetyEquipments} from "@/components/TimelineSlider/timelineData.ts";
+import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -41,16 +42,17 @@ function RouteComponent() {
     null
   );
 
+  const [attentionPoints, setAttentionPoints] = useState<GetAttentionPointsResponse[]>([]);
+
   const [polylines, setPolylines] = useState<PolylineEquipment[]>([]);
   const [safetyEquipments, setSafetyEquipments] = useState<SafetyEquipment[]>(mockSafetyEquipments);
   const [actions, setActions] = useState<Action[]>(mockActions);
 
   const [newCourse, setNewCourse] = useState<Course>([]);
   const [newArea, setNewArea] = useState<Area>([]);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
-    null
-  );
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
   const [newPolyline, setNewPolyline] = useState<PolylineEquipment>([]);
+  const [newAttentionPointPosition, setNewAttentionPointPosition] = useState<LatLngTuple | null>(null);
 
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
     null
@@ -166,6 +168,8 @@ function RouteComponent() {
       setDrawingMode("area");
     } else if (selectedMode === "equipment") {
       setDrawingMode("polylineEquipment");
+    } else if (selectedMode === "attentionPoint") {
+      setDrawingMode("attentionPoint");
     }
   };
 
@@ -272,6 +276,17 @@ function RouteComponent() {
             selectedMode == 'equipment' && drawingMode &&
               <EquipmentCreationForm points={newPolyline} projectId={projectId} onCancel={handleCancel} onSuccess={handleEquipmentCreated} />
           }
+          {
+            selectedMode == 'attentionPoint' && drawingMode && newAttentionPointPosition &&
+            <AttentionPointCreationForm
+                setDrawingMode={setDrawingMode}
+                projectId={projectId}
+                setNewAttentionPointPosition={setNewAttentionPointPosition}
+                pointDto={{ latitude: newAttentionPointPosition[0], longitude: newAttentionPointPosition[1] }}
+                attentionPoints={attentionPoints}
+                setAttentionPoints={setAttentionPoints}
+            />
+          }
           {selectedMode === "point" && (
             <>
               <div className="flex-1 min-h-0 overflow-auto">
@@ -364,6 +379,10 @@ function RouteComponent() {
               setPolylines={setPolylines}
               courses={courses}
               areas={areas}
+              attentionPoints={attentionPoints}
+              setAttentionPoints={setAttentionPoints}
+              newAttentionPointPosition={newAttentionPointPosition}
+              setNewAttentionPointPosition={setNewAttentionPointPosition}
             />
           </div>
           <div className="w-full h-1/4 bg-gray-200">

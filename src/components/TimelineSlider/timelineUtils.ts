@@ -1,6 +1,6 @@
 // timelineUtils.ts - Fonctions utilitaires pour la Timeline
 
-import type { Action, SafetyEquipment, SafetyEquipmentType } from "@/types/equipment";
+import type { Action, SafetyEquipment, SafetyEquipmentType } from "@/types/temp.ts";
 import { mockSafetyEquipmentTypeLengths } from "./timelineData";
 import type {TimelineStep} from "@/types/timeline.ts";
 

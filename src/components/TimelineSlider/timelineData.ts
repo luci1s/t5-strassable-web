@@ -1,4 +1,4 @@
-import type { SafetyEquipment, SafetyEquipmentType, SafetyEquipmentTypeLength, Action, SafetyEquipmentPoint, Point } from "@/types/equipment";
+import type { SafetyEquipment, SafetyEquipmentType, SafetyEquipmentTypeLength, Action, SafetyEquipmentPoint, Point } from "@/types/temp.ts";
 
 // FICHIER TEMPORAIRE
 

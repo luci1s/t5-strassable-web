@@ -6,7 +6,7 @@ import {
 } from "./timelineData";
 import { generateTimelineSteps, getActiveSafetyEquipments, formatDateTime } from "./timelineUtils";
 import { TimelineBar } from "./TimelineBar";
-import type { SafetyEquipment, SafetyEquipmentType, Action } from "@/types/equipment";
+import type { SafetyEquipment, SafetyEquipmentType, Action } from "@/types/temp.ts";
 import type {TimelineStep} from "@/types/timeline.ts";
 
 interface TimelineControllerProps {
