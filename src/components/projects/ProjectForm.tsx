@@ -62,6 +62,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
+      {/* Nom du projet */}
       <div className="space-y-1">
         <label className="text-sm font-medium">Nom du projet</label>
         <Input
@@ -72,6 +73,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         />
       </div>
 
+      {/* Date & heure */}
       <div className="space-y-1">
         <DateAndTimePicker
           id="project-start"
@@ -97,7 +99,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         <Button type="button" variant="outline" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit">
+        <Button type="submit" disabled={!date || name.length < 3}>
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </div>

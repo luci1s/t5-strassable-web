@@ -1,12 +1,14 @@
-# Changements : Feature Timeline
+# Changements : 
 
-Le composant Timeline est dans la page principale.
+Merge des nouvelles fonctionnalitées : 
 
-- il est fait de 2 composants : Controller et Bar [Doc de Timeline](./TIMELINE.md)
+- Fix/teams
+- Lien avec l'api v2
+- Generation Planning
 
+Voir les Readme des branches respetives de ces fonctionnalités pour plus 
 ---
 
 ### Encore à faire
 
-- Update la carte avec les equipements actifs
-- Connecter avec l'API
+- finir de connecter l'API avec les Teams

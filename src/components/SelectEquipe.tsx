@@ -19,9 +19,13 @@ export function SelectEquipe({
   onChange,
   disabled = false,
 }: SelectEquipeProps) {
-  const { data: teamsData, isLoading, isError } = useQuery({
+  const {
+    data: teamsData,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["teams"],
-    queryFn: () => api.team.teamControllerFindAllV1(),
+    queryFn: () => api.team.teamControllerFindAllV2(),
   });
 
   const teams = teamsData?.data ?? [];
@@ -35,7 +39,11 @@ export function SelectEquipe({
       <SelectTrigger className="w-[180px]">
         <SelectValue
           placeholder={
-            isLoading ? "Chargement..." : isError ? "Erreur" : "Choisir une équipe"
+            isLoading
+              ? "Chargement..."
+              : isError
+                ? "Erreur"
+                : "Choisir une équipe"
           }
         />
       </SelectTrigger>

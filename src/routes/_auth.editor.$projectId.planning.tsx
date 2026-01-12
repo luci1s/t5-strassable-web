@@ -13,13 +13,13 @@ import { useMapStore } from "@/stores/mapStore";
 
 // Mapper les types d'équipement vers leurs noms français
 const EQUIPMENT_NAMES: Record<string, string> = {
-  'REINFORCED_CONCRETE_GUARDRAILS': 'Glissières béton armé',
-  'CONCRETE_BLOCKS': 'Blocs de béton',
-  'VAUBAN_BARRIERS': 'Barrières Vauban',
-  'HERAS_BARRIERS': 'Barrières Heras',
-  'OBSTACLES': 'Obstacles',
-  'BLOCKING_VEHICLE': 'Véhicule de blocage',
-  'OTHER': 'Autre'
+  REINFORCED_CONCRETE_GUARDRAILS: "Glissières béton armé",
+  CONCRETE_BLOCKS: "Blocs de béton",
+  VAUBAN_BARRIERS: "Barrières Vauban",
+  HERAS_BARRIERS: "Barrières Heras",
+  OBSTACLES: "Obstacles",
+  BLOCKING_VEHICLE: "Véhicule de blocage",
+  OTHER: "Autre",
 };
 
 export const Route = createFileRoute("/_auth/editor/$projectId/planning")({
@@ -45,7 +45,8 @@ function PlanningPage() {
   // Récupérer les points d'intérêt du projet
   const { data: pointsData } = useQuery({
     queryKey: ["interestPoints", projectId],
-    queryFn: () => api.interestPoint.interestPointControllerFindAllV1(projectId),
+    queryFn: () =>
+      api.interestPoint.interestPointControllerFindAllV1(projectId),
   });
 
   const interestPoints = pointsData?.data ?? [];
@@ -58,11 +59,12 @@ function PlanningPage() {
     if (!selectedTeam) return undefined;
 
     // Créer les actions à partir des points d'intérêt
-    const actions: Planning['actions'] = [];
-    const itinerary: Planning['itinerary'] = [];
+    const actions: Planning["actions"] = [];
+    const itinerary: Planning["itinerary"] = [];
 
     interestPoints.forEach((point: any) => {
-      const equipmentName = EQUIPMENT_NAMES[point.securityElementType] || point.securityElementType;
+      const equipmentName =
+        EQUIPMENT_NAMES[point.securityElementType] || point.securityElementType;
 
       // Ajouter le point à l'itinéraire
       itinerary.push({
@@ -75,9 +77,12 @@ function PlanningPage() {
         const setDate = new Date(point.setAt);
         actions.push({
           id: `${point.id}-pose`,
-          date: setDate.toLocaleDateString('fr-FR'),
-          time: setDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-          action: 'Pose',
+          date: setDate.toLocaleDateString("fr-FR"),
+          time: setDate.toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          action: "Pose",
           equipmentName: equipmentName,
           length: null,
           quantity: point.securityElementCount,
@@ -91,9 +96,12 @@ function PlanningPage() {
         const unsetDate = new Date(point.unsetAt);
         actions.push({
           id: `${point.id}-retrait`,
-          date: unsetDate.toLocaleDateString('fr-FR'),
-          time: unsetDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-          action: 'Retrait',
+          date: unsetDate.toLocaleDateString("fr-FR"),
+          time: unsetDate.toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          action: "Retrait",
           equipmentName: equipmentName,
           length: null,
           quantity: point.securityElementCount,
@@ -132,18 +140,6 @@ function PlanningPage() {
 
   return (
     <div className="flex h-[calc(100vh-4rem)] w-full flex-col p-8">
-      {/* Header avec tabs Projet/Personnel */}
-      <div className="flex items-center justify-start gap-4 mb-6">
-        <Button variant="outline" asChild>
-          <Link to="/dashboard/projects">Projet</Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link to="/dashboard/people">Personnel</Link>
-        </Button>
-      </div>
-
-      <Separator className="mb-6" />
-
       {/* Contenu principal */}
       <div className="flex-1 overflow-y-auto">
         {/* Bouton retour */}
@@ -170,9 +166,7 @@ function PlanningPage() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">
-                    Choix Équipe
-                  </label>
+                  <label className="text-sm font-medium">Choix Équipe</label>
                   <SelectEquipe
                     value={selectedEquipeId}
                     onChange={setSelectedEquipeId}
@@ -201,9 +195,7 @@ function PlanningPage() {
             {selectedPlanning && (
               <Card>
                 <CardHeader>
-                  <CardTitle>
-                    Aperçu - {selectedPlanning.equipe.name}
-                  </CardTitle>
+                  <CardTitle>Aperçu - {selectedPlanning.equipe.name}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <h3 className="font-semibold mb-3">Actions planifiées:</h3>
@@ -221,7 +213,10 @@ function PlanningPage() {
                       </thead>
                       <tbody>
                         {selectedPlanning.actions.map((actionItem) => (
-                          <tr key={actionItem.id} className="border-b hover:bg-muted/50">
+                          <tr
+                            key={actionItem.id}
+                            className="border-b hover:bg-muted/50"
+                          >
                             <td className="p-2">{actionItem.date}</td>
                             <td className="p-2">{actionItem.time}</td>
                             <td className="p-2">{actionItem.action}</td>

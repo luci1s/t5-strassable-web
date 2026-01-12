@@ -25,7 +25,6 @@ import AttentionPointCreationForm from "@/components/attention-point/AttentionPo
 import { MapDataTables } from "@/components/map/MapDataTables";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 
-
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
@@ -33,7 +32,9 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
-  const [activeTab, setActiveTab] = useState<"equipments" | "parcours" | "zones" | "points">("equipments");
+  const [activeTab, setActiveTab] = useState<
+    "equipments" | "parcours" | "zones" | "points"
+  >("equipments");
 
   const navigate = useNavigate();
 
@@ -100,7 +101,6 @@ function RouteComponent() {
         .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
     }));
 
-
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
   };
@@ -136,7 +136,6 @@ function RouteComponent() {
       setActiveTab("points");
     }
   };
-
 
   const handleButtonClick = () => {
     if (selectedMode === "point") {
@@ -227,7 +226,10 @@ function RouteComponent() {
 
           <Separator className="m-1" />
 
-          <SearchBar searchPosition={searchPosition} setSearchPosition={setSearchPosition} />
+          <SearchBar
+            searchPosition={searchPosition}
+            setSearchPosition={setSearchPosition}
+          />
 
           <div className="flex justify-between items-center gap-2">
             <ModeSelector
@@ -309,27 +311,20 @@ function RouteComponent() {
           <Outlet />
 
           {/* Les bouttons */}
-          <div>
+          <>
             <div className="flex items-center justify-center gap-1 mt-2">
               <Button
                 className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
                 onClick={handlePdfClick}
               >
-                <FileDown /> PDF
+                <FileDown /> Planning
               </Button>
 
-              <Button
-                className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
-                onClick={() => console.log("Export Excel")}
-              >
-                <FileDown /> Excel
+              <Button variant={"outline"}>
+                <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
               </Button>
             </div>
-
-            <Button variant={"outline"}>
-              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
-            </Button>
-          </div>
+          </>
         </div>
 
         {/* Map side */}
