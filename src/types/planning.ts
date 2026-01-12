@@ -5,9 +5,12 @@ export type PlanningActionType = "installation" | "retrait";
 
 export type PlanningAction = {
   id: string;
-  type: PlanningActionType;
-  equipmentName: string;
   date: string;
+  time: string;
+  action: string;
+  equipmentName: string;
+  length: number | null;
+  quantity: number;
   latitude: number;
   longitude: number;
 };
@@ -33,17 +36,23 @@ export const mockPlannings: Planning[] = [
     actions: [
       {
         id: "action-1",
-        type: "installation",
+        date: "05/01/2026",
+        time: "08:00",
+        action: "Pose",
         equipmentName: "Barrière Vauban",
-        date: "2026-01-05T08:00:00Z",
+        length: null,
+        quantity: 10,
         latitude: 48.8566,
         longitude: 2.3522,
       },
       {
         id: "action-2",
-        type: "retrait",
+        date: "05/01/2026",
+        time: "14:00",
+        action: "Retrait",
         equipmentName: "Portique de sécurité",
-        date: "2026-01-05T14:00:00Z",
+        length: null,
+        quantity: 5,
         latitude: 48.8606,
         longitude: 2.3376,
       },

@@ -41,7 +41,6 @@ import { PointsTable } from "@/components/point_table/PointsTable";
 import NavBar from "@/components/NavBar";
 import { DateAndTimePicker } from "@/components/DateAndTimePicker";
 import { generateTimelineSteps } from "@/components/TimelineSlider/timelineUtils";
-import { mockEquipments } from "@/components/TimelineSlider/timelineData";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
 import Map from "@/components/map/Map";
 
@@ -104,10 +103,6 @@ function RouteComponent() {
     }
   };
 
-  function generateSteps() {
-    const steps = generateTimelineSteps(mockEquipments);
-    console.log(steps);
-  }
   return (
     <>
       <NavBar />
