@@ -5,9 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**latitude** | **number** |  | [default to undefined]
-**longitude** | **number** |  | [default to undefined]
-**rank** | **number** |  | [default to undefined]
+**latitude** | **number** | Latitude du point. Coordonnée géographique en degrés décimaux. @required | [default to undefined]
+**longitude** | **number** | Longitude du point. Coordonnée géographique en degrés décimaux. @required | [default to undefined]
 
 ## Example
 
@@ -17,7 +16,6 @@ import { CreatePointDto } from './api';
 const instance: CreatePointDto = {
     latitude,
     longitude,
-    rank,
 };
 ```
 

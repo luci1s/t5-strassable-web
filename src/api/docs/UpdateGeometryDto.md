@@ -5,7 +5,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**type** | **string** |  | [optional] [default to undefined]
+**points** | [**Array&lt;CreateRankedPointDto&gt;**](CreateRankedPointDto.md) | Points constituant la géométrie. Liste ordonnée de points définissant la forme de la géométrie. Doit contenir au minimum 2 points. @required | [optional] [default to undefined]
+**route** | [**CreateRouteDto**](CreateRouteDto.md) | Informations sur la route. Données spécifiques à une route, requises uniquement si le type est ROUTE. @optional | [optional] [default to undefined]
+**name** | **string** | Nom de la géométrie. Libellé identifiant la géométrie. @required | [optional] [default to undefined]
 
 ## Example
 
@@ -13,7 +15,9 @@ Name | Type | Description | Notes
 import { UpdateGeometryDto } from './api';
 
 const instance: UpdateGeometryDto = {
-    type,
+    points,
+    route,
+    name,
 };
 ```
 

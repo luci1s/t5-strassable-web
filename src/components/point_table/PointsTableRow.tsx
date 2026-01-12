@@ -1,91 +1,119 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "@/components/ui/collapsible";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 
-import type { Point } from "./point";
+import type { GetAllPointsToSecureResponse as PointToSecure } from "@/api";
 import { PointsExpandedContent } from "./PointsExpandedContent";
 
 type Props = {
-  point: Point;
-  onToggleStatus?: (id: string) => void;
-  onEdit?: (id: string) => void;
-  onView?: (id: string) => void;
+  point: PointToSecure;
+
+  // sélection (synchro table <-> map)
+  isSelected: boolean;
+  onSelect: () => void;
+
+  // actions
+  onEdit: () => void;
+  onDelete: () => void;
+
+  // toggle traité
+  onToggleTreated?: (next: boolean) => void;
 };
 
 export function PointsTableRow({
   point,
-  onToggleStatus,
+  isSelected,
+  onSelect,
   onEdit,
-  onView,
+  onDelete,
+  onToggleTreated,
 }: Props) {
   const [open, setOpen] = useState(false);
 
-  const handleItemCheckedChange = (checked: boolean) => {
-    point.traite = checked;
-    console.log(`Status of point ${point.id} is now: ${point.traite}`);
+  // Si la ligne devient sélectionnée => on l’ouvre automatiquement
+  useEffect(() => {
+    setOpen(isSelected);
+  }, [isSelected]);
+
+  const localisation = useMemo(() => {
+    const lat = point.point?.latitude;
+    const lng = point.point?.longitude;
+    if (typeof lat !== "number" || typeof lng !== "number") return "—";
+    return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  }, [point.point?.latitude, point.point?.longitude]);
+
+  // Pour l’instant tu affiches l’id (pas top UX mais tu n’as pas encore le label type)
+  const equip = point.safetyEquipmentTypeId ? point.safetyEquipmentTypeId : "—";
+
+  const handleRowClick = () => {
+    onSelect();
+    setOpen((v) => !v);
+  };
+
+  const handleCellSelectOnly = () => {
+    onSelect();
+    setOpen(true);
   };
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} asChild>
-      <>
-        {/* ───────────── Row compacte ───────────── */}
-        <TableRow data-state={open && "selected"}>
-          {/* ✅ Checkbox indépendante */}
-          <TableCell>
-            <Checkbox
-              defaultChecked={point.traite}
-              onCheckedChange={handleItemCheckedChange}
+    <>
+      {/* Row compacte */}
+      <TableRow
+        data-state={open ? "selected" : undefined}
+        className={clsx(
+          "cursor-default",
+          isSelected && "bg-blue-50",
+          open && "border-b-0"
+        )}
+      >
+        <TableCell>
+          <Checkbox
+            checked={Boolean(point.isTreated)}
+            onCheckedChange={(checked) => onToggleTreated?.(Boolean(checked))}
+            onClick={(e) => e.stopPropagation()} // évite d’ouvrir/fermer en cliquant la checkbox
+          />
+        </TableCell>
+
+        <TableCell
+          className="cursor-pointer"
+          onClick={handleCellSelectOnly}
+          title={localisation}
+        >
+          {localisation}
+        </TableCell>
+
+        <TableCell className="cursor-pointer" onClick={handleCellSelectOnly}>
+          {equip}
+        </TableCell>
+
+        <TableCell className="text-right cursor-pointer" onClick={handleRowClick}>
+          <ChevronDown
+            className={clsx(
+              "inline h-4 w-4 transition-transform",
+              open && "rotate-180"
+            )}
+          />
+        </TableCell>
+      </TableRow>
+
+      {/* Row étendue */}
+      {open && (
+        <TableRow className={clsx(isSelected && "bg-blue-50")}>
+          <TableCell colSpan={4} className="bg-muted/40 p-4">
+            <PointsExpandedContent
+              projectId={point.projectId}
+              pointId={point.id}
+              pointListItem={point}
+              onEdit={onEdit}
+              onDelete={onDelete}
             />
           </TableCell>
-
-          {/* ✅ Ces cellules ouvrent le collapsible */}
-          <CollapsibleTrigger asChild>
-            <TableCell className="cursor-pointer">
-              {point.localisation}
-            </TableCell>
-          </CollapsibleTrigger>
-
-          <CollapsibleTrigger asChild>
-            <TableCell className="cursor-pointer">
-              {point.typeEquipement ?? "—"}
-            </TableCell>
-          </CollapsibleTrigger>
-
-          <CollapsibleTrigger asChild>
-            <TableCell className="text-right cursor-pointer">
-              <ChevronDown
-                className={clsx(
-                  "inline h-4 w-4 transition-transform",
-                  open && "rotate-180"
-                )}
-              />
-            </TableCell>
-          </CollapsibleTrigger>
         </TableRow>
-
-        {/* ───────────── Row étendue ───────────── */}
-        <CollapsibleContent asChild>
-          <TableRow>
-            <TableCell colSpan={4} className="bg-muted/40 p-4">
-              <PointsExpandedContent
-                point={point}
-                onToggleStatus={onToggleStatus}
-                onEdit={onEdit}
-                onView={onView}
-              />
-            </TableCell>
-          </TableRow>
-        </CollapsibleContent>
-      </>
-    </Collapsible>
+      )}
+    </>
   );
 }

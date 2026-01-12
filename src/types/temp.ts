@@ -1,4 +1,4 @@
-import type {InterestPoint, Project, Team} from "@/api";
+import type {GetAllPointsToSecureResponse as InterestPoint, Project, Team} from "@/api";
 
 // FICHIER TEMPORAIRE
 

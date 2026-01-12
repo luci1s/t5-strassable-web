@@ -4,14 +4,14 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**projectControllerCreateV1**](#projectcontrollercreatev1) | **POST** /v1/projects | |
-|[**projectControllerFindAllV1**](#projectcontrollerfindallv1) | **GET** /v1/projects | |
-|[**projectControllerFindOneV1**](#projectcontrollerfindonev1) | **GET** /v1/projects/{id} | |
-|[**projectControllerRemoveV1**](#projectcontrollerremovev1) | **DELETE** /v1/projects/{id} | |
-|[**projectControllerUpdateV1**](#projectcontrollerupdatev1) | **PUT** /v1/projects/{id} | |
+|[**projectControllerCreateV2**](#projectcontrollercreatev2) | **POST** /v2/projects | Crée un nouveau projet.|
+|[**projectControllerFindAllV2**](#projectcontrollerfindallv2) | **GET** /v2/projects | Récupère tous les projets.|
+|[**projectControllerFindOneV2**](#projectcontrollerfindonev2) | **GET** /v2/projects/{id} | Récupère un projet spécifique.|
+|[**projectControllerRemoveV2**](#projectcontrollerremovev2) | **DELETE** /v2/projects/{id} | Supprime un projet spécifique.|
+|[**projectControllerUpdateV2**](#projectcontrollerupdatev2) | **PUT** /v2/projects/{id} | Met à jour un projet spécifique.|
 
-# **projectControllerCreateV1**
-> Project projectControllerCreateV1(createProjectDto)
+# **projectControllerCreateV2**
+> Project projectControllerCreateV2(createProjectDto)
 
 
 ### Example
@@ -28,7 +28,7 @@ const apiInstance = new ProjectApi(configuration);
 
 let createProjectDto: CreateProjectDto; //
 
-const { status, data } = await apiInstance.projectControllerCreateV1(
+const { status, data } = await apiInstance.projectControllerCreateV2(
     createProjectDto
 );
 ```
@@ -61,8 +61,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **projectControllerFindAllV1**
-> Array<Project> projectControllerFindAllV1()
+# **projectControllerFindAllV2**
+> Array<Project> projectControllerFindAllV2()
 
 
 ### Example
@@ -76,7 +76,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ProjectApi(configuration);
 
-const { status, data } = await apiInstance.projectControllerFindAllV1();
+const { status, data } = await apiInstance.projectControllerFindAllV2();
 ```
 
 ### Parameters
@@ -104,8 +104,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **projectControllerFindOneV1**
-> Project projectControllerFindOneV1()
+# **projectControllerFindOneV2**
+> Project projectControllerFindOneV2()
 
 
 ### Example
@@ -121,7 +121,7 @@ const apiInstance = new ProjectApi(configuration);
 
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.projectControllerFindOneV1(
+const { status, data } = await apiInstance.projectControllerFindOneV2(
     id
 );
 ```
@@ -154,8 +154,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **projectControllerRemoveV1**
-> projectControllerRemoveV1()
+# **projectControllerRemoveV2**
+> projectControllerRemoveV2()
 
 
 ### Example
@@ -171,7 +171,7 @@ const apiInstance = new ProjectApi(configuration);
 
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.projectControllerRemoveV1(
+const { status, data } = await apiInstance.projectControllerRemoveV2(
     id
 );
 ```
@@ -204,8 +204,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **projectControllerUpdateV1**
-> projectControllerUpdateV1(updateProjectDto)
+# **projectControllerUpdateV2**
+> projectControllerUpdateV2(updateProjectDto)
 
 
 ### Example
@@ -223,7 +223,7 @@ const apiInstance = new ProjectApi(configuration);
 let id: string; // (default to undefined)
 let updateProjectDto: UpdateProjectDto; //
 
-const { status, data } = await apiInstance.projectControllerUpdateV1(
+const { status, data } = await apiInstance.projectControllerUpdateV2(
     id,
     updateProjectDto
 );

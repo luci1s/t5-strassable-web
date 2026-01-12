@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
+**projectId** | **string** |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
@@ -17,6 +18,7 @@ import { Team } from './api';
 
 const instance: Team = {
     id,
+    projectId,
     name,
     createdAt,
     updatedAt,
