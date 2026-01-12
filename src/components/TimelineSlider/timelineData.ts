@@ -5,29 +5,64 @@ import type { SafetyEquipment, SafetyEquipmentType, SafetyEquipmentTypeLength, A
 export const mockSafetyEquipmentTypes: SafetyEquipmentType[] = [
   {
     id: "set1",
-    name: "Bloc béton",
+    name: "Glissière béton armé (GBA)",
     model: "OBSTACLE",
     createdAt: new Date("2025-01-01"),
   },
   {
     id: "set2",
-    name: "Barrière Vauban",
+    name: "Bloc de béton",
     model: "OBSTACLE",
     createdAt: new Date("2025-01-01"),
   },
   {
     id: "set3",
-    name: "Véhicule sécurité",
+    name: "Barrière Vauban",
+    model: "OBSTACLE",
+    createdAt: new Date("2025-01-01"),
+  },
+  {
+    id: "set4",
+    name: "Barrière Héras",
+    model: "OBSTACLE",
+    createdAt: new Date("2025-01-01"),
+  },
+  {
+    id: "set5",
+    name: "Obstacle",
+    model: "OBSTACLE",
+    createdAt: new Date("2025-01-01"),
+  },
+  {
+    id: "set6",
+    name: "Engin de blocage",
     model: "VEHICLE",
     createdAt: new Date("2025-01-01"),
   },
 ];
 
 export const mockSafetyEquipmentTypeLengths: SafetyEquipmentTypeLength[] = [
+  // GBA
   { id: "setl1", safetyEquipmentTypeId: "set1", length: 2.0, createdAt: new Date("2025-01-01") },
-  { id: "setl2", safetyEquipmentTypeId: "set2", length: 3.5, createdAt: new Date("2025-01-01") },
-  { id: "setl3", safetyEquipmentTypeId: "set3", length: 5.0, createdAt: new Date("2025-01-01") },
+  { id: "setl2", safetyEquipmentTypeId: "set1", length: 1.0, createdAt: new Date("2025-01-01") },
+  // Bloc de béton
+  { id: "setl3", safetyEquipmentTypeId: "set2", length: 1.0, createdAt: new Date("2025-01-01") },
+  { id: "setl4", safetyEquipmentTypeId: "set2", length: 2.5, createdAt: new Date("2025-01-01") },
+  // Barrière Vauban
+  { id: "setl5", safetyEquipmentTypeId: "set3", length: 2.0, createdAt: new Date("2025-01-01") },
+  // Barrière Héras
+  { id: "setl6", safetyEquipmentTypeId: "set4", length: 3.5, createdAt: new Date("2025-01-01") },
+  // Obstacle
+  { id: "setl7", safetyEquipmentTypeId: "set5", length: 0.95, createdAt: new Date("2025-01-01") },
+  { id: "setl8", safetyEquipmentTypeId: "set5", length: 1.05, createdAt: new Date("2025-01-01") },
+  // Engin de blocage
+  { id: "setl9", safetyEquipmentTypeId: "set6", length: 8.0, createdAt: new Date("2025-01-01") },
+  { id: "setl10", safetyEquipmentTypeId: "set6", length: 9.35, createdAt: new Date("2025-01-01") },
+  { id: "setl11", safetyEquipmentTypeId: "set6", length: 9.5, createdAt: new Date("2025-01-01") },
+  { id: "setl12", safetyEquipmentTypeId: "set6", length: 11.0, createdAt: new Date("2025-01-01") },
+  { id: "setl13", safetyEquipmentTypeId: "set6", length: 16.0, createdAt: new Date("2025-01-01") },
 ];
+
 
 export const mockPoints: Point[] = [
   // Points pour se1 (Cathédrale)

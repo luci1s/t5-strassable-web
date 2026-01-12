@@ -5,11 +5,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select.tsx";
-import { EquipmentType, equipmentTypeLabels } from "@/data/equipment.ts";
+import {SafetyEquipmentTypeModel} from "@/api";
 
 interface EquipmentSelectorProps {
-  selectedEquipment: EquipmentType | null | undefined;
-  onEquipmentChange: (equipment: EquipmentType) => void;
+  selectedEquipment: SafetyEquipmentTypeModel | null | undefined;
+  onEquipmentChange: (equipment: SafetyEquipmentTypeModel) => void;
   disabled: boolean;
 }
 
@@ -20,7 +20,7 @@ export default function EquipmentSelector({
 }: EquipmentSelectorProps) {
   return (
     <Select
-      onValueChange={(value) => onEquipmentChange(value as EquipmentType)}
+      onValueChange={(value) => onEquipmentChange(value as SafetyEquipmentTypeModel)}
       disabled={disabled}
       value={selectedEquipment ?? undefined}
     >
@@ -28,15 +28,12 @@ export default function EquipmentSelector({
         <SelectValue placeholder="Type d'équipement" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={EquipmentType.HERAS_BARRIERS}>
-          {equipmentTypeLabels[EquipmentType.HERAS_BARRIERS]}
+        <SelectItem value={SafetyEquipmentTypeModel.Obstacle}>
+          {SafetyEquipmentTypeModel.Obstacle}
         </SelectItem>
-        <SelectItem value={EquipmentType.VAUBAN_BARRIERS}>
-          {equipmentTypeLabels[EquipmentType.VAUBAN_BARRIERS]}
-        </SelectItem>
-        <SelectItem value={EquipmentType.CONCRETE_BLOCKS}>
-          {equipmentTypeLabels[EquipmentType.CONCRETE_BLOCKS]}
-        </SelectItem>
+        {/*<SelectItem value={SafetyEquipmentTypeModel.Vehicle}>*/}
+        {/*  {SafetyEquipmentTypeModel.Vehicle}*/}
+        {/*</SelectItem>*/}
       </SelectContent>
     </Select>
   );

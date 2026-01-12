@@ -9,7 +9,7 @@ import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type {
   GetAllPointsToSecureResponse as InterestPoint,
-  GetGeometryResponse,
+  GetGeometryResponse, SafetyEquipmentTypeModel,
 } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
@@ -43,19 +43,19 @@ function RouteComponent() {
 
   const [attentionPoints, setAttentionPoints] = useState<GetAttentionPointsResponse[]>([]);
 
-    const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
-    const [safetyEquipments, setSafetyEquipments] = useState<SafetyEquipment[]>(mockSafetyEquipments);
+  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
+  const [safetyEquipments, setSafetyEquipments] = useState<SafetyEquipment[]>(mockSafetyEquipments);
   const [actions, setActions] = useState<Action[]>(mockActions);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
   const [newPolyline, setNewPolyline] = useState<LatLngTuple[]>([]);
-    const [newAttentionPointPosition, setNewAttentionPointPosition] = useState<LatLngTuple | null>(null);
+  const [newAttentionPointPosition, setNewAttentionPointPosition] = useState<LatLngTuple | null>(null);
 
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
-  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
+  const [selectedEquipment, setSelectedEquipment] = useState<SafetyEquipmentTypeModel | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -66,9 +66,9 @@ function RouteComponent() {
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
-    const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
+  const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
 
-    const { data: pointListData } = useQuery({
+  const { data: pointListData } = useQuery({
     queryKey: ["pointsToSecure", projectId],
     queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });

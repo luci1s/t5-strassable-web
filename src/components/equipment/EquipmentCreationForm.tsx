@@ -140,6 +140,11 @@ export default function EquipmentCreationForm({
         onSuccess(newEquipment, newActions);
     };
 
+    const filteredTypeLengths = mockSafetyEquipmentTypeLengths.filter((typeLength) => {
+        const type = mockSafetyEquipmentTypes.find(t => t.id === typeLength.safetyEquipmentTypeId);
+        return type?.model === "OBSTACLE";
+    });
+
     return (
         <Card className="flex flex-col gap-2 shadow-xl border-0 p-0">
             <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
@@ -158,12 +163,19 @@ export default function EquipmentCreationForm({
                                 <SelectValue placeholder="Sélectionner un type" />
                             </SelectTrigger>
                             <SelectContent>
-                                {mockSafetyEquipmentTypeLengths.map((typeLength) => (
-                                    <SelectItem key={typeLength.id} value={typeLength.id}>
-                                        {getTypeLengthLabel(typeLength)}
+                                {filteredTypeLengths.length > 0 ? (
+                                    filteredTypeLengths.map((typeLength) => (
+                                        <SelectItem key={typeLength.id} value={typeLength.id}>
+                                            {getTypeLengthLabel(typeLength)}
+                                        </SelectItem>
+                                    ))
+                                ) : (
+                                    <SelectItem value="none" disabled>
+                                        Aucun type disponible
                                     </SelectItem>
-                                ))}
+                                )}
                             </SelectContent>
+
                         </Select>
                     </div>
 
