@@ -1,13 +1,14 @@
-# Changements : Fix teams
+# Changements : 
 
-- Le composant CreateTeamDialog a été créé
-Dans le EditSheet d'un equipement, on peut créer une equipe => CreateTeamDialog apparait
+Merge des nouvelles fonctionnalitées : 
 
-- Il n'y a plus de TeamList dans  /dashboard/people 
-- on n'affecte plus de team dans le ProjectForm (dialog création d 'un projet)
+- Fix/teams
+- Lien avec l'api v2
+- Generation Planning
 
+Voir les Readme des branches respetives de ces fonctionnalités pour plus 
 ---
 
 ### Encore à faire
 
-- Connecter avec l'API (fetch les People, fetch la liste des teams existantes...)
+- finir de connecter l'API avec les Teams
