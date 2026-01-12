@@ -156,7 +156,6 @@ export default function Map({
     },
   });
 
-
   /** Bounds */
   const maxDisplayBounds: LatLngBoundsExpression = [
     [48.6890802, 7.548794611111111],
@@ -164,8 +163,8 @@ export default function Map({
   ];
 
   const maxDrawBounds: LatLngBoundsExpression = [
-    [48.52420807969109, 7.683563232421876],
-    [48.61264887246965, 7.814369201660157],
+    [48.6890802, 7.548794611111111],
+    [48.4584682, 7.846059027777778],
   ];
 
   const isPositionInDrawBounds = ([lat, lng]: LatLngTuple): boolean => {
