@@ -8,27 +8,28 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
+import type { Team } from "@/api";
+
 type SelectEquipeProps = {
+  projectId: string;
   value?: string;
   onChange: (equipeId: string) => void;
   disabled?: boolean;
 };
 
 export function SelectEquipe({
+  projectId,
   value,
   onChange,
   disabled = false,
 }: SelectEquipeProps) {
-  const {
-    data: teamsData,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["teams"],
-    queryFn: () => api.team.teamControllerFindAllV2(),
+  const { data: teamsData, isLoading, isError } = useQuery({
+    queryKey: ["teams", projectId],
+    enabled: Boolean(projectId),
+    queryFn: () => api.team.teamControllerFindAllV2(projectId),
   });
 
-  const teams = teamsData?.data ?? [];
+  const teams = (teamsData?.data ?? []) as Team[];
 
   return (
     <Select
@@ -39,11 +40,7 @@ export function SelectEquipe({
       <SelectTrigger className="w-[180px]">
         <SelectValue
           placeholder={
-            isLoading
-              ? "Chargement..."
-              : isError
-                ? "Erreur"
-                : "Choisir une équipe"
+            isLoading ? "Chargement..." : isError ? "Erreur" : "Choisir une équipe"
           }
         />
       </SelectTrigger>
@@ -69,7 +66,7 @@ export function SelectEquipe({
 
         {!isLoading &&
           !isError &&
-          teams.map((team: any) => (
+          teams.map((team) => (
             <SelectItem key={team.id} value={team.id}>
               {team.name}
             </SelectItem>

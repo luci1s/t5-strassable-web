@@ -37,11 +37,11 @@ export function MapDataTables({
           </TabsList>
 
           <TabsContent value="equipments">
-            <EquipmentTable />
+            <EquipmentTable projectId={projectId} />
           </TabsContent>
 
           <TabsContent value="parcours">
-            <ParcoursTable />
+            <ParcoursTable projectId={projectId} />
           </TabsContent>
 
           <TabsContent value="zones">

@@ -2,8 +2,6 @@ import { type FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DateAndTimePicker } from "../DateAndTimePicker";
-
-// ✅ types OpenAPI
 import type { CreateProjectDto, UpdateProjectDto, Project } from "@/api";
 
 type ProjectFormProps = {
@@ -40,13 +38,10 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
 
-    // ✅ validation minimaliste
     const trimmed = name.trim();
     if (trimmed.length < 3) return;
 
-    // Si end < start, on refuse (sinon tu vas stocker un truc incohérent)
     if (startAt && endAt && endAt.getTime() < startAt.getTime()) {
-      // à remplacer par un toast si tu veux
       alert("La date de fin doit être après la date de début.");
       return;
     }
@@ -89,7 +84,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
           timeLabel="Heure"
           value={endAt}
           onChange={(d) => setEndAt(d)}
-          disabled={!startAt} // optionnel: force à choisir un début d'abord
+          disabled={!startAt}
         />
       </div>
 
@@ -97,7 +92,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         <Button type="button" variant="outline" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit">
+        <Button type="submit" disabled={!endAt || !startAt || name.length < 3}>
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </div>

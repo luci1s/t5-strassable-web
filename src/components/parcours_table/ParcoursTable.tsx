@@ -14,41 +14,51 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 
-import { type Parcours, mockParcours } from "./parcours";
+import { api } from "@/lib/api";
+import type { GetGeometryResponse } from "@/api";
+
 import { ParcoursTableRow } from "./ParcoursTableRow";
 import { ParcoursEditSheet } from "./ParcoursEditSheet";
 
-/**
- * (A CHANGER PLUS TARD)
- * Fonction simulant un appel API
- * Ici on ne filtre rien, mais la signature est prête
- */
-async function fetchParcoursMock() {
-  await new Promise((r) => setTimeout(r, 200));
-  return mockParcours;
-}
-
-export function ParcoursTable() {
-  const [data, setData] = useState<Parcours[]>([]);
+export function ParcoursTable({ projectId }: { projectId: string }) {
+  const [data, setData] = useState<GetGeometryResponse[]>([]);
 
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedParcours, setSelectedParcours] = useState<Parcours | null>(
-    null
-  );
+  const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
+
+  async function fetchParcours() {
+    try {
+      const res = await api.geometry.geometryControllerFindAllV2(projectId);
+      const geometries = res.data ?? [];
+
+      const routes = geometries
+        .filter((g) => g.type === "ROUTE" && !!g.route)
+        .sort((a, b) => {
+          const da = new Date(a.route!.startAt).getTime();
+          const db = new Date(b.route!.startAt).getTime();
+          return db - da;
+        });
+
+      setData(routes);
+    } catch (e) {
+      console.error("Erreur chargement parcours:", e);
+      setData([]);
+    }
+  }
 
   useEffect(() => {
-    fetchParcoursMock().then(setData);
-  }, []);
+    fetchParcours();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
 
   function handleEdit(id: string) {
-    const p = data.find((p) => p.id === id);
+    const p = data.find((x) => x.id === id);
     if (!p) return;
-    setSelectedParcours(p);
+    setSelected(p);
     setSheetOpen(true);
   }
 
-  function handleSave(updated: Parcours) {
-    console.log("Parcours mis à jour:", updated);
+  async function handleSave(updated: GetGeometryResponse) {
     setData((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
   }
 
@@ -56,14 +66,18 @@ export function ParcoursTable() {
     alert(`Voir le parcours sur la carte: ${id}`);
   }
 
-  function handleDelete(id: string) {
-    setData((prev) => prev.filter((p) => p.id !== id));
+  async function handleDelete(id: string) {
+    try {
+      await api.geometry.geometryControllerRemoveV2(projectId, id);
+      setData((prev) => prev.filter((p) => p.id !== id));
+    } catch (e) {
+      console.error("Erreur suppression parcours:", e);
+    }
   }
 
   return (
     <>
       <div className="space-y-4">
-        {/* Placeholder pour futurs filtres (date, couleur, etc.) */}
         <div className="flex justify-end gap-4">
           <Select disabled>
             <SelectTrigger className="w-40">
@@ -79,6 +93,7 @@ export function ParcoursTable() {
           <TableHeader>
             <TableHead>Nom</TableHead>
             <TableHead>Début</TableHead>
+            <TableHead className="text-right"></TableHead>
           </TableHeader>
 
           <TableBody>
@@ -96,9 +111,10 @@ export function ParcoursTable() {
       </div>
 
       <ParcoursEditSheet
+        projectId={projectId}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        parcours={selectedParcours}
+        parcours={selected}
         onSave={handleSave}
       />
     </>

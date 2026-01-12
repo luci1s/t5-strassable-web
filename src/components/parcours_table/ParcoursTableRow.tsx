@@ -8,11 +8,13 @@ import {
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 
-import { type Parcours } from "./parcours";
+import type { GetGeometryResponse } from "@/api";
 import { ParcoursExpandedContent } from "./ParcoursExpandedContent";
 
+const ALWAYS_BLUE = "#3b82f6";
+
 type Props = {
-  parcours: Parcours;
+  parcours: GetGeometryResponse;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onViewMap?: (id: string) => void;
@@ -26,10 +28,14 @@ export function ParcoursTableRow({
 }: Props) {
   const [open, setOpen] = useState(false);
 
+  // route peut être undefined dans le type -> garde-fou
+  const startDate = parcours.route?.startAt
+    ? new Date(parcours.route.startAt)
+    : null;
+
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
       <>
-        {/* Row compacte */}
         <CollapsibleTrigger asChild>
           <TableRow
             className="cursor-pointer transition-colors hover:bg-muted"
@@ -37,14 +43,15 @@ export function ParcoursTableRow({
           >
             <TableCell className="font-medium">
               <div className="flex items-center gap-2">
-                <div
-                  className="w-4 h-4 rounded"
-                  style={{ backgroundColor: parcours.couleur }}
-                ></div>
-                {parcours.nom}
+                <div className="w-4 h-4 rounded" style={{ backgroundColor: ALWAYS_BLUE }} />
+                {parcours.name}
               </div>
             </TableCell>
-            <TableCell>{parcours.debut.toLocaleDateString("fr-FR")}</TableCell>
+
+            <TableCell>
+              {startDate ? startDate.toLocaleDateString("fr-FR") : "—"}
+            </TableCell>
+
             <TableCell className="text-right">
               <ChevronDown
                 className={clsx(
@@ -56,7 +63,6 @@ export function ParcoursTableRow({
           </TableRow>
         </CollapsibleTrigger>
 
-        {/* Row étendue */}
         <CollapsibleContent asChild>
           <TableRow>
             <TableCell colSpan={3} className="bg-muted/40 p-4">

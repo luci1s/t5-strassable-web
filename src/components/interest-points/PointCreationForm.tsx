@@ -1,13 +1,24 @@
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreatePointToSecureDto, PointType } from "@/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  CreatePointToSecureDto,
+  GetSafetyEquipmentTypeResponse,
+} from "@/api";
 import { api } from "@/lib/api";
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { LatLngTuple } from "leaflet";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function PointCreationForm({
   latitude,
@@ -25,8 +36,19 @@ export default function PointCreationForm({
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
 
-  // si tu as une select plus tard pour choisir, tu la branches ici
   const [isTreated, setIsTreated] = useState<boolean>(false);
+  const [safetyEquipmentTypeId, setSafetyEquipmentTypeId] = useState<
+    string | undefined
+  >(undefined);
+
+  // Récupération des types d'équipements de sécurité
+  const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+  });
+
+  const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
+    (safetyEquipmentTypesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
 
   const createPointMutation = useMutation({
     mutationFn: (dto: CreatePointToSecureDto) =>
@@ -38,6 +60,9 @@ export default function PointCreationForm({
       });
 
       formRef.current?.reset();
+      setSafetyEquipmentTypeId(undefined);
+      setIsTreated(false);
+
       setNewPointPosition(null);
       setDrawingMode(null);
     },
@@ -47,8 +72,6 @@ export default function PointCreationForm({
     setNewPointPosition(null);
     setDrawingMode(null);
   };
-
-  const defaultPointType: PointType = "POINT_TO_SECURE" as PointType;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -61,8 +84,8 @@ export default function PointCreationForm({
         longitude,
       },
       comment: (form.get("comment") as string) || undefined,
-      safetyEquipmentTypeId: (form.get("safetyEquipmentTypeId") as string) || undefined,
       isTreated,
+      ...(safetyEquipmentTypeId ? { safetyEquipmentTypeId } : {}),
     };
 
     createPointMutation.mutate(dto);
@@ -75,17 +98,46 @@ export default function PointCreationForm({
       </CardTitle>
 
       <CardContent className="px-4 py-1">
-        <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4"
+        >
+          {/* Commentaire */}
           <div className="flex flex-col gap-1">
             <Label>Commentaire</Label>
             <Input name="comment" />
           </div>
 
+          {/* Type équipement (optionnel) */}
           <div className="flex flex-col gap-1">
-            <Label>Safety equipment type id (temp)</Label>
-            <Input name="safetyEquipmentTypeId" placeholder="optionnel" />
+            <Label>Type d’équipement (optionnel)</Label>
+
+            <Select
+              value={safetyEquipmentTypeId ?? "__none__"}
+              onValueChange={(v) => {
+                if (v === "__none__") setSafetyEquipmentTypeId(undefined);
+                else setSafetyEquipmentTypeId(v);
+              }}
+              disabled={isLoadingTypes}
+            >
+              <SelectTrigger>
+                <SelectValue
+                  placeholder={isLoadingTypes ? "Chargement..." : "— Aucun —"}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">— Aucun —</SelectItem>
+                {safetyEquipmentTypes.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
+          {/* Traité */}
           <div className="flex flex-col gap-1">
             <Label>Traité</Label>
             <div className="flex gap-2">
@@ -108,12 +160,22 @@ export default function PointCreationForm({
             </div>
           </div>
 
+          {/* Actions */}
           <div className="flex gap-2">
-            <Button variant={"outline"} className="w-1/2 cursor-pointer" type="button" onClick={handleCancel}>
+            <Button
+              variant={"outline"}
+              className="w-1/2 cursor-pointer"
+              type="button"
+              onClick={handleCancel}
+            >
               Annuler
             </Button>
-            <Button className="w-1/2 cursor-pointer" type="submit">
-              Créer
+            <Button
+              className="w-1/2 cursor-pointer"
+              type="submit"
+              disabled={createPointMutation.isPending}
+            >
+              {createPointMutation.isPending ? "Création..." : "Créer"}
             </Button>
           </div>
         </form>

@@ -1,4 +1,4 @@
-import type { Equipment, EquipmentType } from "./equipement";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -15,182 +15,162 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEffect, useState } from "react";
 import { DateAndTimePicker } from "../DateAndTimePicker";
-import { SelectEquipe } from "../SelectEquipe";
-import { Badge } from "../ui/badge";
-import { Plus } from "lucide-react";
-import { CreateTeamDialog } from "../teamSelect/CreateTeamDialog";
-import type { Team } from "../teamSelect/mockmembers";
+
+import { useMutation } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+
+import type { UpdateSafetyEquipmentDto } from "@/api";
+
+type UiEquipment = {
+  id: string;
+  safetyEquipmentTypeLengthId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  points: Array<{ latitude: number; longitude: number; rank: number }>;
+  count: number;
+};
+
+type TypeOption = { id: string; label: string };
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  equipment: Equipment | null;
-  onSave: (updated: Equipment) => void;
+
+  projectId: string;
+  equipment: UiEquipment | null;
+
+  typeOptions: TypeOption[];
+  onSaved: () => void;
+};
+
+type FormState = {
+  safetyEquipmentTypeLengthId: string;
+  setAt: Date;
+  unsetAt: Date;
 };
 
 export function EquipmentEditSheet({
   open,
   onOpenChange,
+  projectId,
   equipment,
-  onSave,
+  typeOptions,
+  onSaved,
 }: Props) {
-  const [form, setForm] = useState<Equipment | null>(null);
-
-  // État pour les équipes créées dynamiquement
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [createTeamDialogOpen, setCreateTeamDialogOpen] = useState(false);
-  const [activeTeamType, setActiveTeamType] = useState<"pose" | "retrait">(
-    "pose"
-  );
+  const [form, setForm] = useState<FormState | null>(null);
 
   useEffect(() => {
-    setForm(equipment);
+    if (!equipment) {
+      setForm(null);
+      return;
+    }
+
+    // IMPORTANT: list endpoint ne donne pas setAt/unsetAt, donc on init best-effort
+    setForm({
+      safetyEquipmentTypeLengthId: equipment.safetyEquipmentTypeLengthId,
+      setAt: equipment.createdAt,
+      unsetAt: equipment.updatedAt,
+    });
   }, [equipment]);
 
-  const handleTeamCreated = (newTeam: Team) => {
-    setTeams([...teams, newTeam]);
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      if (!equipment || !form) return;
 
-    // Auto-sélectionne la nouvelle équipe dans le bon Select
-    if (form) {
-      if (activeTeamType === "pose") {
-        setForm({ ...form, equipePose: newTeam.id });
-      } else {
-        setForm({ ...form, equipeRetrait: newTeam.id });
-      }
-    }
-  };
+      const dto: UpdateSafetyEquipmentDto = {
+        safetyEquipmentTypeLengthId: form.safetyEquipmentTypeLengthId,
+        setAt: form.setAt.toISOString(),
+        unsetAt: form.unsetAt.toISOString(),
+        points: equipment.points.map((p) => ({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          rank: p.rank,
+        })),
+      };
 
-  const openCreateTeamDialog = (type: "pose" | "retrait") => {
-    setActiveTeamType(type);
-    setCreateTeamDialogOpen(true);
-  };
+      return api.safetyEquipment.safetyEquipmentControllerUpdateV2(
+        projectId,
+        equipment.id,
+        dto
+      );
+    },
+    onSuccess: () => {
+      onSaved();
+      onOpenChange(false);
+    },
+  });
 
-  if (!form) return null;
+  if (!equipment || !form) return null;
 
   return (
-    <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Modifier l'équipement</SheetTitle>
-          </SheetHeader>
-          <div className="grid flex-1 auto-rows-min gap-6 px-4">
-            <div className="grid gap-3">
-              <Label>Type</Label>
-              <Select
-                value={form.type}
-                onValueChange={(value) =>
-                  setForm({
-                    ...form,
-                    type: value as EquipmentType,
-                  } as Equipment)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="gba">GBA</SelectItem>
-                  <SelectItem value="bloc_beton">Bloc Béton</SelectItem>
-                  <SelectItem value="vauban">Vauban</SelectItem>
-                  <SelectItem value="heras">Heras</SelectItem>
-                  <SelectItem value="obstacle">Obstacle</SelectItem>
-                  <SelectItem value="engin_blocage">Engin Blocage</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-3">
-              <Label>Nombre d'équipements</Label>
-              <Badge>{form.nombreEquipement.toString()} unités</Badge>
-            </div>
-            <div className="grid gap-3">
-              <Label>Date de pose</Label>
-              <DateAndTimePicker
-                value={form.datePose}
-                onChange={(date) =>
-                  date && setForm({ ...form, datePose: date })
-                }
-                dateLabel="Date"
-                timeLabel="Heure"
-                placeholder="Choisir la date"
-                showSeconds={false}
-              />
-            </div>
-            <div className="grid gap-3">
-              <Label>Date de retrait</Label>
-              <DateAndTimePicker
-                value={form.dateRetrait}
-                onChange={(date) =>
-                  date && setForm({ ...form, dateRetrait: date })
-                }
-                dateLabel="Date"
-                timeLabel="Heure"
-                placeholder="Choisir la date"
-                showSeconds={false}
-              />
-            </div>
-            <div className="flex gap-3">
-              <div className="grid gap-2 flex-1">
-                <Label>Équipe - Pose</Label>
-                <SelectEquipe
-                  value={form.equipePose || ""}
-                  onChange={(value) => setForm({ ...form, equipePose: value })}
-                  teams={teams}
-                />
-                {/*  <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-fit"
-                  type="button"
-                  onClick={() => openCreateTeamDialog("pose")}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nouvelle équipe
-                </Button> */}
-              </div>
-              <div className="grid gap-2 flex-1">
-                <Label>Équipe - Retrait</Label>
-                <SelectEquipe
-                  value={form.equipeRetrait || ""}
-                  onChange={(value) =>
-                    setForm({ ...form, equipeRetrait: value })
-                  }
-                  teams={teams}
-                />
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Modifier l'équipement</SheetTitle>
+        </SheetHeader>
 
-                {/* <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-fit"
-                  type="button"
-                  onClick={() => openCreateTeamDialog("retrait")}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nouvelle équipe
-                </Button> */}
-              </div>
-            </div>
-          </div>
-          <SheetFooter>
-            <Button
-              onClick={() => {
-                onSave(form);
-                onOpenChange(false);
-              }}
+        <div className="grid flex-1 auto-rows-min gap-6 px-4">
+          <div className="grid gap-3">
+            <Label>Type</Label>
+            <Select
+              value={form.safetyEquipmentTypeLengthId}
+              onValueChange={(value) =>
+                setForm({ ...form, safetyEquipmentTypeLengthId: value })
+              }
             >
-              Sauvegarder
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+              <SelectTrigger>
+                <SelectValue placeholder="Type d'équipement" />
+              </SelectTrigger>
+              <SelectContent>
+                {typeOptions.map((opt) => (
+                  <SelectItem key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-      <CreateTeamDialog
-        open={createTeamDialogOpen}
-        onOpenChange={setCreateTeamDialogOpen}
-        onTeamCreated={handleTeamCreated}
-      />
-    </>
+          <div className="grid gap-3">
+            <Label>Nombre d'équipements</Label>
+            <div className="text-sm">{equipment.count} unités</div>
+          </div>
+
+          <div className="grid gap-3">
+            <Label>Date de pose (setAt)</Label>
+            <DateAndTimePicker
+              value={form.setAt}
+              onChange={(date) => date && setForm({ ...form, setAt: date })}
+              dateLabel="Date"
+              timeLabel="Heure"
+              placeholder="Choisir la date"
+              showSeconds={false}
+            />
+          </div>
+
+          <div className="grid gap-3">
+            <Label>Date de retrait (unsetAt)</Label>
+            <DateAndTimePicker
+              value={form.unsetAt}
+              onChange={(date) => date && setForm({ ...form, unsetAt: date })}
+              dateLabel="Date"
+              timeLabel="Heure"
+              placeholder="Choisir la date"
+              showSeconds={false}
+            />
+          </div>
+        </div>
+
+        <SheetFooter>
+          <Button
+            disabled={updateMutation.isPending}
+            onClick={() => updateMutation.mutate()}
+          >
+            Sauvegarder
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
