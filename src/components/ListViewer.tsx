@@ -67,7 +67,9 @@ export default function ListViewer<T>({
         <div className="flex items-center gap-3">
           <Button onClick={onAdd}>Ajouter</Button>
 
-          {filters.length > 0 && (
+          {/* J'ai mis en commentaire pcq ce n'est plus utile
+          
+           {filters.length > 0 && (
             <Select value={selectedFilter} onValueChange={setSelectedFilter}>
               <SelectTrigger className="min-w-[140px]">
                 <SelectValue placeholder="Filtrer" />
@@ -80,7 +82,7 @@ export default function ListViewer<T>({
                 ))}
               </SelectContent>
             </Select>
-          )}
+          )} */}
         </div>
       </div>
 
