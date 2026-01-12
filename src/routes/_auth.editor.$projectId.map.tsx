@@ -276,11 +276,11 @@ function RouteComponent() {
               >
                 <FileDown /> Planning
               </Button>
-            </div>
 
-            <Button variant={"outline"}>
-              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
-            </Button>
+              <Button variant={"outline"}>
+                <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
+              </Button>
+            </div>
           </>
         </div>
 
