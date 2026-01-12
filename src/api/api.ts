@@ -190,6 +190,8 @@ export interface CreateSafetyEquipmentDto {
      * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
      */
     'unsetAt': string;
+    'setTeamId'?: string;
+    'unsetTeamId'?: string;
 }
 export interface CreateTeamDto {
     /**
@@ -570,6 +572,8 @@ export interface UpdateSafetyEquipmentDto {
      * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
      */
     'unsetAt'?: string;
+    'setTeamId'?: string;
+    'unsetTeamId'?: string;
 }
 export interface UpdateTeamDto {
     'addMembers': Array<string>;

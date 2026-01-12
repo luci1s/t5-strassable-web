@@ -28,7 +28,7 @@ type Props = {
   projectId: string;
 };
 
-type UiEquipment = {
+export type UiEquipment = {
   id: string;
   safetyEquipmentTypeLengthId: string;
   label: string; // "Type — 3m"
@@ -66,7 +66,7 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
 function buildTypeOptions(types: GetSafetyEquipmentTypeResponse[]): TypeOption[] {
   return (types ?? []).flatMap((t) =>
     (t.lengths ?? []).map((len) => ({
-      id: len.id, // <-- safetyEquipmentTypeLengthId
+      id: len.id, // safetyEquipmentTypeLengthId
       label: `${t.name} — ${len.length}m`,
     }))
   );
@@ -75,8 +75,6 @@ function buildTypeOptions(types: GetSafetyEquipmentTypeResponse[]): TypeOption[]
 export function EquipmentTable({ projectId }: Props) {
   const qc = useQueryClient();
 
-  // NOTE: tu avais un filtre "action". L’API list ne donne pas setAt/unsetAt, donc on ne peut
-  // pas filtrer “pose/retrait” proprement ici. Je le supprime (sinon c’est un fake filter).
   const [typeFilter, setTypeFilter] = useState<string>("all");
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -172,7 +170,10 @@ export function EquipmentTable({ projectId }: Props) {
 
       <EquipmentEditSheet
         open={sheetOpen}
-        onOpenChange={setSheetOpen}
+        onOpenChange={(v) => {
+          setSheetOpen(v);
+          if (!v) setSelectedEquipment(null);
+        }}
         projectId={projectId}
         equipment={selectedEquipment}
         typeOptions={typeOptions}
