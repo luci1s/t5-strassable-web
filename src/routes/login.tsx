@@ -34,7 +34,7 @@ function RouteComponent() {
   const router = useRouter();
   const isAnyAdminQuery = useQuery({
     queryKey: ["isAnyAdmin"],
-    queryFn: async () => await api.user.userControllerFindOneAdminV1(),
+    queryFn: async () => await api.user.userControllerFindOneAdminV2(),
   });
 
   const [fullname, setFullname] = useState("");

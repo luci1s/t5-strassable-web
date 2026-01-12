@@ -346,12 +346,12 @@ export default function Map({
       className="h-full w-full rounded-xl"
       center={[48.583726, 7.759735]}
       zoom={14}
-      minZoom={10}
+      minZoom={12}
       maxZoom={18}
     >
       <TileLayer
         attribution="&copy; OpenStreetMap"
-        url={import.meta.env.VITE_HTTP_TILES_API_URL as string}
+        url={`${import.meta.env.VITE_HTTP_API_URL}/v2/maps/tiles/{z}/{x}/{y}`}
       />
 
       <MapScreenshotEvent getBounds={getScreenshotBounds} />

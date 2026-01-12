@@ -4,9 +4,9 @@ import { CardContent, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { type FormEvent, useState } from "react";
 
-type UserFormData = {
+export type UserFormData = {
   name: string;
-  email?: string;
+  email: string;
   phone?: string;
 };
 
@@ -30,7 +30,7 @@ export default function UserForm({
 
     onSubmit({
       name,
-      email: email || undefined,
+      email,
       phone: phone || undefined,
     });
   };
@@ -53,10 +53,11 @@ export default function UserForm({
 
         {/* Email (optionnel) */}
         <div className="space-y-2">
-          <Label htmlFor="email">Email (optionnel)</Label>
+          <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             type="email"
+            required
             value={email}
             placeholder="john@email.com"
             onChange={(e) => setEmail(e.target.value)}
