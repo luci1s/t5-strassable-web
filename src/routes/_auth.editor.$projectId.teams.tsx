@@ -32,6 +32,8 @@ export const Route = createFileRoute("/_auth/editor/$projectId/teams")({
 });
 
 function RouteComponent() {
+  const { projectId } = Route.useParams();
+
   const [mode, setMode] = useState<
     | "createMember"
     | "updateMember"
@@ -257,8 +259,6 @@ function RouteComponent() {
   if (getUsersQuery.isError) {
     return <div>Error: {(getUsersQuery.error as Error).message}</div>;
   }
-
-  const { projectId } = Route.useParams();
 
   const mapUrl = `/editor/${projectId}/map`;
 
