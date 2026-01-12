@@ -28,10 +28,21 @@ function toIso(value: Date | undefined): string | undefined {
   return value ? value.toISOString() : undefined;
 }
 
-export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormProps) {
+export function ProjectForm({
+  mode,
+  project,
+  onCancel,
+  onSubmit,
+}: ProjectFormProps) {
   const initialName = project?.name ?? "";
-  const initialStart = useMemo(() => parseIsoDate(project?.startAtDate), [project?.startAtDate]);
-  const initialEnd = useMemo(() => parseIsoDate(project?.endAtDate), [project?.endAtDate]);
+  const initialStart = useMemo(
+    () => parseIsoDate(project?.startAtDate),
+    [project?.startAtDate]
+  );
+  const initialEnd = useMemo(
+    () => parseIsoDate(project?.endAtDate),
+    [project?.endAtDate]
+  );
 
   const [name, setName] = useState(initialName);
   const [startAt, setStartAt] = useState<Date | undefined>(initialStart);
@@ -62,7 +73,6 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      {/* Nom du projet */}
       <div className="space-y-1">
         <label className="text-sm font-medium">Nom du projet</label>
         <Input
@@ -73,7 +83,6 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         />
       </div>
 
-      {/* Date & heure */}
       <div className="space-y-1">
         <DateAndTimePicker
           id="project-start"
@@ -99,7 +108,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         <Button type="button" variant="outline" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit" disabled={!date || name.length < 3}>
+        <Button type="submit">
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </div>
