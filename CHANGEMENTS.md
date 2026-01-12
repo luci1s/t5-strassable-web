@@ -1,12 +1,13 @@
-# Changements : Feature Timeline
+# Changements : Fix teams
 
-Le composant Timeline est dans la page principale.
+- Le composant CreateTeamDialog a été créé
+Dans le EditSheet d'un equipement, on peut créer une equipe => CreateTeamDialog apparait
 
-- il est fait de 2 composants : Controller et Bar [Doc de Timeline](./TIMELINE.md)
+- Il n'y a plus de TeamList dans  /dashboard/people 
+- on n'affecte plus de team dans le ProjectForm (dialog création d 'un projet)
 
 ---
 
 ### Encore à faire
 
-- Update la carte avec les equipements actifs
-- Connecter avec l'API
+- Connecter avec l'API (fetch les People, fetch la liste des teams existantes...)
