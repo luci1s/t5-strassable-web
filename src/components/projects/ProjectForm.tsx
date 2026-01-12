@@ -2,8 +2,6 @@ import { type FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DateAndTimePicker } from "../DateAndTimePicker";
-
-// ✅ types OpenAPI
 import type { CreateProjectDto, UpdateProjectDto, Project } from "@/api";
 
 type ProjectFormProps = {
@@ -59,7 +57,6 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      {/* Nom du projet */}
       <div className="space-y-1">
         <label className="text-sm font-medium">Nom du projet</label>
         <Input
@@ -70,7 +67,6 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         />
       </div>
 
-      {/* Date & heure */}
       <div className="space-y-1">
         <DateAndTimePicker
           id="project-start"
