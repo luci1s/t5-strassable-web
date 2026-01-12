@@ -3,7 +3,6 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { SelectEquipe } from "@/components/SelectEquipe";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, FileText } from "lucide-react";
 import { generatePlanningPdf } from "@/lib/planningPdfGenerator";
 import type { Planning } from "@/types/planning";
@@ -11,16 +10,10 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useMapStore } from "@/stores/mapStore";
 
-// Mapper les types d'équipement vers leurs noms français
-const EQUIPMENT_NAMES: Record<string, string> = {
-  REINFORCED_CONCRETE_GUARDRAILS: "Glissières béton armé",
-  CONCRETE_BLOCKS: "Blocs de béton",
-  VAUBAN_BARRIERS: "Barrières Vauban",
-  HERAS_BARRIERS: "Barrières Heras",
-  OBSTACLES: "Obstacles",
-  BLOCKING_VEHICLE: "Véhicule de blocage",
-  OTHER: "Autre",
-};
+import type {
+  Team,
+  ActionsAndSafetyEquipmentTypeLength,
+} from "@/api";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/planning")({
   component: PlanningPage,
@@ -34,87 +27,95 @@ function PlanningPage() {
   // Récupérer le screenshot de la carte depuis le store
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
 
-  // Récupérer les équipes depuis l'API
+  // ✅ Récupérer les équipes depuis l'API (V2 + scope projet)
   const { data: teamsData } = useQuery({
-    queryKey: ["teams"],
-    queryFn: () => api.team.teamControllerFindAllV1(),
+    queryKey: ["teams", projectId],
+    queryFn: () => api.team.teamControllerFindAllV2(projectId),
   });
 
-  const teams = teamsData?.data ?? [];
+  const teams = (teamsData?.data ?? []) as Team[];
 
-  // Récupérer les points d'intérêt du projet
-  const { data: pointsData } = useQuery({
-    queryKey: ["interestPoints", projectId],
+  // ✅ Récupérer le planning de l'équipe sélectionnée (V2)
+  const { data: planningData } = useQuery({
+    queryKey: ["teamPlanning", projectId, selectedEquipeId],
+    enabled: Boolean(projectId && selectedEquipeId),
     queryFn: () =>
-      api.interestPoint.interestPointControllerFindAllV1(projectId),
+      api.team.teamControllerFindOnePlanningV2(projectId, selectedEquipeId),
   });
 
-  const interestPoints = pointsData?.data ?? [];
+  const planningItems = (planningData?.data ?? []) as ActionsAndSafetyEquipmentTypeLength[];
 
-  // Créer le planning à partir des points d'intérêt
+  // Créer le planning à partir de la réponse /teams/{id}/planning
   const selectedPlanning: Planning | undefined = useMemo(() => {
     if (!selectedEquipeId) return undefined;
 
-    const selectedTeam = teams.find((t: any) => t.id === selectedEquipeId);
+    const selectedTeam = teams.find((t) => t.id === selectedEquipeId);
     if (!selectedTeam) return undefined;
 
-    // Créer les actions à partir des points d'intérêt
     const actions: Planning["actions"] = [];
     const itinerary: Planning["itinerary"] = [];
 
-    interestPoints.forEach((point: any) => {
-      const equipmentName =
-        EQUIPMENT_NAMES[point.securityElementType] || point.securityElementType;
+    // Itinéraire: concat points des safetyEquipments (triés par rank)
+    planningItems.forEach((item) => {
+      const pts = (item.safetyEquipmentPoints ?? [])
+        .slice()
+        .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
 
-      // Ajouter le point à l'itinéraire
-      itinerary.push({
-        latitude: point.latitude,
-        longitude: point.longitude,
+      pts.forEach((p) => {
+        itinerary.push({
+          latitude: p.point.latitude,
+          longitude: p.point.longitude,
+        });
       });
-
-      // Action de pose
-      if (point.setAt) {
-        const setDate = new Date(point.setAt);
-        actions.push({
-          id: `${point.id}-pose`,
-          date: setDate.toLocaleDateString("fr-FR"),
-          time: setDate.toLocaleTimeString("fr-FR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          action: "Pose",
-          equipmentName: equipmentName,
-          length: null,
-          quantity: point.securityElementCount,
-          latitude: point.latitude,
-          longitude: point.longitude,
-        });
-      }
-
-      // Action de retrait
-      if (point.unsetAt) {
-        const unsetDate = new Date(point.unsetAt);
-        actions.push({
-          id: `${point.id}-retrait`,
-          date: unsetDate.toLocaleDateString("fr-FR"),
-          time: unsetDate.toLocaleTimeString("fr-FR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          action: "Retrait",
-          equipmentName: equipmentName,
-          length: null,
-          quantity: point.securityElementCount,
-          latitude: point.latitude,
-          longitude: point.longitude,
-        });
-      }
     });
 
-    // Trier les actions par date/heure
+    // Actions: pour chaque safetyEquipment, on génère une ligne par action (SET/UNSET)
+    planningItems.forEach((item) => {
+      const equipmentName =
+        item.safetyEquipmentTypeLength?.safetyEquipmentType?.name ?? "Équipement";
+
+      const length = item.safetyEquipmentTypeLength?.length ?? null;
+      const quantity = item.safetyEquipmentTypeLengthCount ?? 0;
+
+      // Position associée à l'action: on prend le 1er point (rank min) si dispo
+      const firstPoint = (item.safetyEquipmentPoints ?? [])
+        .slice()
+        .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))[0]?.point;
+
+      const latitude = firstPoint?.latitude ?? 0;
+      const longitude = firstPoint?.longitude ?? 0;
+
+      (item.actions ?? []).forEach((a) => {
+        const dt = new Date(a.realizedAt);
+
+        actions.push({
+          id: a.id,
+          date: dt.toLocaleDateString("fr-FR"),
+          time: dt.toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          action: a.type === "SET" ? "Pose" : "Retrait",
+          equipmentName,
+          length,
+          quantity,
+          latitude,
+          longitude,
+        });
+      });
+    });
+
+    // Trier les actions par timestamp réel (reconstruit à partir de date+time FR = fragile)
+    // => on retrie en recalculant avec un Date basé sur realizedAt original est impossible ici (perdu),
+    // donc on trie par (date,time) mais en ISO local. (suffisant pour l'UI)
     actions.sort((a, b) => {
-      const dateA = new Date(`${a.date} ${a.time}`);
-      const dateB = new Date(`${b.date} ${b.time}`);
+      const [dA, mA, yA] = a.date.split("/").map(Number);
+      const [hA, minA] = a.time.split(":").map(Number);
+      const [dB, mB, yB] = b.date.split("/").map(Number);
+      const [hB, minB] = b.time.split(":").map(Number);
+
+      const dateA = new Date(yA, mA - 1, dA, hA, minA);
+      const dateB = new Date(yB, mB - 1, dB, hB, minB);
       return dateA.getTime() - dateB.getTime();
     });
 
@@ -129,7 +130,7 @@ function PlanningPage() {
       actions,
       itinerary,
     };
-  }, [selectedEquipeId, teams, interestPoints]);
+  }, [selectedEquipeId, teams, planningItems]);
 
   const handleGeneratePlanning = () => {
     if (!selectedPlanning) return;
@@ -168,6 +169,7 @@ function PlanningPage() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Choix Équipe</label>
                   <SelectEquipe
+                    projectId={projectId}
                     value={selectedEquipeId}
                     onChange={setSelectedEquipeId}
                   />
