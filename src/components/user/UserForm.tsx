@@ -1,65 +1,87 @@
-import {Input} from "@/components/ui/input.tsx";
-import {Button} from "@/components/ui/button.tsx";
-import {CardContent, CardFooter} from "@/components/ui/card.tsx";
-import {Label} from "@/components/ui/label.tsx";
-import {type FormEvent, useState} from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { CardContent, CardFooter } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { type FormEvent, useState } from "react";
+
+export type UserFormData = {
+  name: string;
+  email: string;
+  phone?: string;
+};
 
 type UserFormProps = {
-    mode: "create" | "edit";
-    initialState: { name: string, email: string } | null;
-    onSubmit: (data: { name: string, email: string }) => void;
+  mode: "create" | "edit";
+  initialState: UserFormData | null;
+  onSubmit: (data: UserFormData) => void;
 };
 
 export default function UserForm({
-    mode,
-    initialState,
-    onSubmit,
+  mode,
+  initialState,
+  onSubmit,
 }: UserFormProps) {
-    const [name, setName] = useState<string>(initialState?.name || "");
-    const [email, setEmail] = useState<string>(initialState?.email || "");
+  const [name, setName] = useState(initialState?.name || "");
+  const [email, setEmail] = useState(initialState?.email || "");
+  const [phone, setPhone] = useState(initialState?.phone || "");
 
-    const handleSubmit = (event: FormEvent) => {
-        event.preventDefault();
-        onSubmit({ name, email });
-    };
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
 
-    return (
-        <form onSubmit={handleSubmit}>
-            <div className="space-y-4">
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name-signup">Nom</Label>
-                        <Input
-                            id="name-signup"
-                            type="text"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                        />
-                    </div>
+    onSubmit({
+      name,
+      email,
+      phone: phone || undefined,
+    });
+  };
 
-                    <div className="space-y-2">
-                        <Label htmlFor="email-signup">Email</Label>
-                        <Input
-                            id="email-signup"
-                            type="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </div>
-                </CardContent>
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <CardContent className="space-y-4">
+        {/* Nom */}
+        <div className="space-y-2">
+          <Label htmlFor="name">Nom</Label>
+          <Input
+            id="name"
+            type="text"
+            required
+            placeholder="John Doe"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
 
-                <CardFooter>
-                    <Button
-                        type="submit"
-                        className="w-full"
-                    >
-                        {mode === "create" ? "Créer" : "Enregistrer"}
-                    </Button>
-                </CardFooter>
-            </div>
-        </form>
-    )
+        {/* Email (optionnel) */}
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            placeholder="john@email.com"
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+
+        {/* Téléphone (optionnel) */}
+        <div className="space-y-2">
+          <Label htmlFor="phone">Téléphone (optionnel)</Label>
+          <Input
+            id="phone"
+            type="tel"
+            placeholder="06 12 34 56 78"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </div>
+      </CardContent>
+
+      <CardFooter>
+        <Button type="submit" className="w-full">
+          {mode === "create" ? "Créer" : "Enregistrer"}
+        </Button>
+      </CardFooter>
+    </form>
+  );
 }
-

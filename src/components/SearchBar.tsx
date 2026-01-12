@@ -3,6 +3,8 @@ import type { SearchResult } from "leaflet-geosearch/lib/providers/provider.js";
 import type { LatLngTuple } from "leaflet";
 import type { LocalRawResult } from '@/providers/LocalAddressProvider';
 import LocalAddressProvider from "@/providers/LocalAddressProvider";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface SearchBarProps {
   searchPosition: LatLngTuple | null;
@@ -18,7 +20,7 @@ export default function SearchBar({
     useState<SearchResult<LocalRawResult>[]>();
 
   const provider = new LocalAddressProvider(
-    import.meta.env.VITE_HTTP_ADDRESS_API_URL,
+    `${import.meta.env.VITE_HTTP_API_URL}/v2/maps/search`,
   );
 
   const handleSubmit = async (e: React.FormEvent, search: string) => {
@@ -29,16 +31,7 @@ export default function SearchBar({
   async function fetchResults(search: string) {
     const searchResults = await provider.search({ query: search });
 
-    if (!searchResults) {
-      setSearchResults([]);
-      return;
-    }
-
-    const filteredSearchResults = searchResults.filter((searchResult) =>
-      searchResult.raw.display_name.includes("Strasbourg")
-    );
-
-    setSearchResults(filteredSearchResults);
+    setSearchResults(searchResults);
   }
 
   return (
@@ -49,8 +42,8 @@ export default function SearchBar({
           handleSubmit(e, search);
         }}
       >
-        <input
-          className="h-10 flex-1 rounded-lg border-2 border-gray-300 p-2"
+        <Input
+          className="flex-1 border-2 border-gray-300 p-2"
           onChange={(e) => {
             setSearch(e.target.value);
           }}
@@ -59,26 +52,28 @@ export default function SearchBar({
           type="text"
         />
         {searchPosition ? (
-          <button
-            className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
+          <Button
+            variant={"outline"}
+            className=" hover:cursor-pointer"
             onClick={() => setSearchPosition(null)}
           >
             Annuler
-          </button>
+          </Button>
         ) : (
-          <button
-            className="h-10 rounded-lg bg-gray-300 p-2 px-4 hover:cursor-pointer hover:bg-gray-200"
+          <Button
+            variant={"outline"}
+            className='cursor-pointer'
             type="submit"
           >
             Rechercher
-          </button>
+          </Button>
         )}
       </form>
       {searchResults && searchResults.length > 0 && (
         <div className="absolute top-full z-50 mt-1 max-h-96 w-full overflow-y-auto rounded-lg border-2 border-gray-300 bg-white shadow-lg">
           {searchResults.map((result) => (
             <button
-              className="w-full border-b border-gray-200 p-3 text-left last:border-b-0 hover:bg-gray-100"
+              className="cursor-pointer w-full border-b border-gray-200 p-3 text-left last:border-b-0 hover:bg-gray-100"
               onClick={() => {
                 setSearchPosition([+result.raw.lat, +result.raw.lon]);
                 setSearchResults([]);

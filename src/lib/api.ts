@@ -1,13 +1,20 @@
 // src/lib/api.ts
-import { Configuration } from "@/api/configuration.ts";
+
+import axios from "axios";
+import { Configuration } from "@/api/configuration";
 import {
   ProjectApi,
   GeometryApi,
-  InterestPointApi,
-  PointApi,
-  MemberApi, UserApi, TeamApi,
+  AttentionPointApi,
+  PointToSecureApi,
+  SafetyEquipmentApi,
+  MemberApi,
+  UserApi,
+  TeamApi,
+  MapApi,
+  ActionApi,
+  AppApi, TransferApi,
 } from "@/api";
-import axios from "axios";
 
 /**
  * 1. Global Axios instance
@@ -19,30 +26,42 @@ export const axiosInstance = axios.create({
 });
 
 /**
- * 2. OpenAPI Configuration using axios
+ * 2. OpenAPI configuration
+ * basePath est déjà porté par axios.baseURL → inutile de le dupliquer ici
  */
-const configuration = new Configuration({});
+const configuration = new Configuration({
+});
 
 /**
- * 3. Instantiate all API clients with axios
+ * 3. API clients
  */
 const projectApi = new ProjectApi(configuration, undefined, axiosInstance);
 const geometryApi = new GeometryApi(configuration, undefined, axiosInstance);
-const interestPointApi = new InterestPointApi(configuration, undefined, axiosInstance);
-const pointApi = new PointApi(configuration, undefined, axiosInstance);
+const attentionPointApi = new AttentionPointApi(configuration, undefined, axiosInstance);
+const pointToSecureApi = new PointToSecureApi(configuration, undefined, axiosInstance);
+const safetyEquipmentApi = new SafetyEquipmentApi(configuration, undefined, axiosInstance);
 const memberApi = new MemberApi(configuration, undefined, axiosInstance);
 const userApi = new UserApi(configuration, undefined, axiosInstance);
 const teamApi = new TeamApi(configuration, undefined, axiosInstance);
+const mapApi = new MapApi(configuration, undefined, axiosInstance);
+const actionApi = new ActionApi(configuration, undefined, axiosInstance);
+const appApi = new AppApi(configuration, undefined, axiosInstance);
+const transferApi = new TransferApi(configuration, undefined, axiosInstance);
 
 /**
- * 4. Export a container if you want simple grouping
+ * 4. Export API container
  */
 export const api = {
   project: projectApi,
+  app: appApi,
   geometry: geometryApi,
-  interestPoint: interestPointApi,
-  point: pointApi,
+  attentionPoint: attentionPointApi,
+  pointToSecure: pointToSecureApi,
+  safetyEquipment: safetyEquipmentApi,
   member: memberApi,
   user: userApi,
   team: teamApi,
+  map: mapApi,
+  action: actionApi,
+  transfer: transferApi,
 };

@@ -1,4 +1,4 @@
-# [05.12.2025 21H  | LIRE LES CHANGEMENTS FAITS](CHANGEMENTS.md) 
+# [12.01.2026 2h00 | LIRE LES CHANGEMENTS FAITS](CHANGEMENTS.md)
 
 # 🧱 Tech Stack
 
@@ -153,11 +153,7 @@ git push origin feature/nouvelle-fonction
 # 🧰 Variables d’environnement
 
 ```
-VITE_WEBSOCKET_URL="your_websocket_url"
-VITE_HTTP_API_URL="your_api_http_url"
-
-VITE_HTTP_ADDRESS_API_URL="your_api_http_url"
-VITE_HTTP_TILES_API_URL="your_tiles_api_url" # Entrer la base URL de l'api et ajouter ensuite /v1/maps/tiles/{z}/{x}/{y}
+VITE_HTTP_API_URL="your_api_http_url" # localhost:[port]
 ```
 
 ---

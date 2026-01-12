@@ -1,52 +1,37 @@
 import { useMap } from "react-leaflet";
-import { useEffect, useState } from "react";
-import "leaflet-easyprint";
-import L, {type LatLngBoundsExpression} from "leaflet";
-import {useMapStore} from "@/stores/mapStore.ts";
+import { useEffect } from "react";
+import { type LatLngBoundsExpression } from "leaflet";
+import { useMapStore } from "@/stores/mapStore.ts";
+import { captureMapElement } from "@/lib/mapCapture.ts";
 
 interface MapScreenshotButtonProps {
-    getCourseAndAreaBounds: () => LatLngBoundsExpression | null
+    getBounds: () => LatLngBoundsExpression | null
 }
 
-export default function MapScreenshotEvent({ getCourseAndAreaBounds } : MapScreenshotButtonProps): null {
+export default function MapScreenshotEvent({ getBounds } : MapScreenshotButtonProps): null {
     const map = useMap();
-    const [printer, setPrinter] = useState<any>(null);
     const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
     const setScreenshotTrigger = useMapStore((state) => state.setScreenshotTrigger);
+    const setMapScreenshot = useMapStore((state) => state.setMapScreenshot);
 
-    useEffect(() => {
-        const printerInstance = L.easyPrint({
-            hidden: true,
-            exportOnly: false,
-        });
+  useEffect(() => {
+    if (screenshotTrigger > 0) {
+      const bounds = getBounds();
 
-        printerInstance.addTo(map);
-        setPrinter(printerInstance);
+      if (bounds) {
+        map.fitBounds(bounds, { padding: [50, 50] });
 
-        return () => {
-            if (printer) {
-                map.removeControl(printerInstance);
-            }
-        };
-    }, [map]);
+        // Capture la carte après l'ajustement des limites
+        setTimeout(async () => {
+          const screenshot = await captureMapElement(bounds, map);
+          setMapScreenshot(screenshot);
+          setScreenshotTrigger(0);
+        }, 500);
+      } else {
+        setScreenshotTrigger(0);
+      }
+    }
+  }, [screenshotTrigger, map, getBounds, setScreenshotTrigger, setMapScreenshot]);
 
-    useEffect(() => {
-        if (screenshotTrigger > 0 && printer) {
-            const bounds = getCourseAndAreaBounds();
-
-            if (bounds) {
-                map.fitBounds(bounds, { padding: [50, 50] });
-
-                setTimeout(() => {
-                    printer.printMap('CurrentSize', 'map');
-                    setScreenshotTrigger(0);
-                }, 500);
-            } else {
-                printer.printMap('CurrentSize', 'map');
-                setScreenshotTrigger(0);
-            }
-        }
-    }, [screenshotTrigger, printer]);
-
-    return null;
+  return null;
 }

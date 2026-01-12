@@ -5,9 +5,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **string** |  | [default to undefined]
-**teamIds** | **Array&lt;string&gt;** |  | [default to undefined]
-**date** | **string** |  | [optional] [default to undefined]
+**name** | **string** | Nom du projet. Doit contenir au minimum 5 caractères. @required | [default to undefined]
+**startAtDate** | **string** | Date de début du projet. Date à laquelle le projet commence. @optional | [optional] [default to undefined]
+**endAtDate** | **string** | Date de fin du projet. Date à laquelle le projet se termine. Doit être supérieure à la date de début. @optional | [optional] [default to undefined]
 
 ## Example
 
@@ -16,8 +16,8 @@ import { CreateProjectDto } from './api';
 
 const instance: CreateProjectDto = {
     name,
-    teamIds,
-    date,
+    startAtDate,
+    endAtDate,
 };
 ```
 

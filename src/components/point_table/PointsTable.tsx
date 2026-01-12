@@ -1,0 +1,188 @@
+import { useMemo, useState } from "react";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+
+import type { LatLngTuple } from "leaflet";
+import type {
+  GetAllPointsToSecureResponse as PointToSecure,
+  GetSafetyEquipmentTypeResponse,
+  UpdatePointToSecureDto,
+} from "@/api";
+
+import { PointsTableRow } from "./PointsTableRow";
+import { PointsEditSheet } from "./PointEditSheet";
+
+type Props = {
+  projectId: string;
+  selectedPoint: PointToSecure | null;
+  setSelectedPoint: (p: PointToSecure | null) => void;
+  onViewPosition: (pos: LatLngTuple) => void;
+};
+
+export function PointsTable({
+  projectId,
+  selectedPoint,
+  setSelectedPoint,
+  onViewPosition,
+}: Props) {
+  const queryClient = useQueryClient();
+
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "traite" | "non_traite"
+  >("all");
+
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetPointId, setSheetPointId] = useState<string | null>(null);
+
+  /** Types d’équipements (pour le select) */
+  const { data: typesRes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(), // si ton nom diffère, adapte
+  });
+  const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
+    (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
+
+  /** Liste points */
+  const { data: listRes, isLoading } = useQuery({
+    queryKey: ["pointsToSecure", projectId],
+    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+  });
+
+  const rawPoints: PointToSecure[] = (listRes?.data ?? []) as PointToSecure[];
+
+  const points = useMemo(() => {
+    if (statusFilter === "all") return rawPoints;
+    if (statusFilter === "traite") return rawPoints.filter((p) => p.isTreated);
+    return rawPoints.filter((p) => !p.isTreated);
+  }, [rawPoints, statusFilter]);
+
+  /** Delete */
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) =>
+      api.pointToSecure.pointToSecureControllerRemoveV2(projectId, id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["pointsToSecure", projectId] });
+      // si on supprime celui sélectionné
+      if (selectedPoint && sheetPointId === selectedPoint.id) {
+        setSelectedPoint(null);
+      }
+    },
+  });
+
+  /** Update */
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, dto }: { id: string; dto: UpdatePointToSecureDto }) =>
+      api.pointToSecure.pointToSecureControllerUpdateV2(projectId, id, dto),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["pointsToSecure", projectId] });
+      if (sheetPointId) {
+        await queryClient.invalidateQueries({ queryKey: ["pointToSecure", projectId, sheetPointId] });
+      }
+    },
+  });
+
+  function handleView(p: PointToSecure) {
+    setSelectedPoint(p);
+    onViewPosition([p.point.latitude, p.point.longitude]);
+  }
+
+  function handleEdit(p: PointToSecure) {
+    setSelectedPoint(p);
+    setSheetPointId(p.id);
+    setSheetOpen(true);
+  }
+
+  function handleDelete(p: PointToSecure) {
+    // tu peux ajouter un confirm si tu veux
+    deleteMutation.mutate(p.id);
+  }
+
+  return (
+    <>
+      <div className="space-y-4">
+        {/* Filtres */}
+        <div className="flex justify-end gap-4">
+          <Select
+            value={statusFilter}
+            onValueChange={(v) =>
+              setStatusFilter(v as "all" | "traite" | "non_traite")
+            }
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les points</SelectItem>
+              <SelectItem value="non_traite">Non traités</SelectItem>
+              <SelectItem value="traite">Traités</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Table */}
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-12" />
+              <TableHead>Localisation</TableHead>
+              <TableHead>Type équipement</TableHead>
+              <TableHead className="w-12" />
+            </TableRow>
+          </TableHeader>
+
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <td colSpan={4} className="p-4 text-sm text-muted-foreground">
+                  Chargement...
+                </td>
+              </TableRow>
+            ) : (
+              points.map((p) => (
+                <PointsTableRow
+                  key={p.id}
+                  point={p}
+                  isSelected={selectedPoint?.id === p.id}
+                  onSelect={() => handleView(p)}
+                  onEdit={() => handleEdit(p)}
+                  onDelete={() => handleDelete(p)}
+                  // update rapide "traité" possible depuis la ligne si tu veux
+                  onToggleTreated={(next) =>
+                    updateMutation.mutate({ id: p.id, dto: { isTreated: next } })
+                  }
+                />
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <PointsEditSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        projectId={projectId}
+        pointId={sheetPointId}
+        safetyEquipmentTypes={safetyEquipmentTypes}
+        onSave={(dto) => {
+          if (!sheetPointId) return;
+          updateMutation.mutate({ id: sheetPointId, dto });
+        }}
+      />
+    </>
+  );
+}

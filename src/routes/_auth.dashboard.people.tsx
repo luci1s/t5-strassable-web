@@ -12,10 +12,9 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog.tsx";
 import { useState } from "react";
-import UserForm from "@/components/user/UserForm.tsx";
+import UserForm, {type UserFormData} from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
-import type { Team, CreateTeamDto, UpdateTeamDto } from "@/api";
-import TeamForm from "@/components/team/TeamForm.tsx";
+import type { Project } from "@/api";
 
 export const Route = createFileRoute("/_auth/dashboard/people")({
   component: RouteComponent,
@@ -25,14 +24,11 @@ function RouteComponent() {
   const [mode, setMode] = useState<
     | "createMember"
     | "updateMember"
-    | "createTeam"
-    | "updateTeam"
     | "deleteMember"
-    | "deleteTeam"
     | null
   >(null);
-  const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
   const queryClient = useQueryClient();
 
   /**
@@ -53,13 +49,7 @@ function RouteComponent() {
   });
 
   const createUserMutation = useMutation({
-    mutationFn: async ({
-      name,
-      email,
-    }: {
-      name: string;
-      email: string;
-    }) =>
+    mutationFn: async ({ name, email }: { name: string; email: string }) =>
       await authClient.admin.createUser({
         name,
         email,
@@ -69,13 +59,7 @@ function RouteComponent() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({
-      name,
-      email,
-    }: {
-      name: string;
-      email: string;
-    }) =>
+    mutationFn: async ({ name, email }: { name: string; email: string }) =>
       await authClient.admin.updateUser({
         userId: selectedUser!.id,
         data: {
@@ -95,34 +79,13 @@ function RouteComponent() {
   });
 
   /**
-   * TEAMS
+   * PROJECTS (pour sélectionner le contexte teams V2)
    */
-  const getTeamsQuery = useQuery({
-    queryKey: ["getTeams"],
-    queryFn: async () => await api.team.teamControllerFindAllV1(),
-  });
-
-  const createTeamMutation = useMutation({
-    mutationFn: async (dto: CreateTeamDto) =>
-      await api.team.teamControllerCreateV1(dto),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["getTeams"] });
-    },
-  });
-
-  const updateTeamMutation = useMutation({
-    mutationFn: async (payload: { id: string; data: UpdateTeamDto }) =>
-      await api.team.teamControllerUpdateV1(payload.id, payload.data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["getTeams"] });
-    },
-  });
-
-  const deleteTeamMutation = useMutation({
-    mutationFn: async (id: string) =>
-      await api.team.teamControllerRemoveV1(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["getTeams"] });
+  const getProjectsQuery = useQuery({
+    queryKey: ["getProjectsV2"],
+    queryFn: async () => {
+      const res = await api.project.projectControllerFindAllV2();
+      return res.data as Project[];
     },
   });
 
@@ -133,41 +96,20 @@ function RouteComponent() {
     newMode:
       | "createMember"
       | "updateMember"
-      | "createTeam"
-      | "updateTeam"
       | "deleteMember"
-      | "deleteTeam"
       | null,
-    item?: User | Team
+    item?: User
   ) => {
     setMode(newMode);
-
-    if (!item) {
-      setSelectedUser(null);
-      setSelectedTeam(null);
-      return;
-    }
-
-    if ("id" in item && (item as Team).name !== undefined) {
-      // On distingue Team de User via la présence de name côté Team
-      setSelectedTeam(item as Team);
-      setSelectedUser(null);
-    } else {
-      setSelectedUser(item as User);
-      setSelectedTeam(null);
-    }
+    setSelectedUser(item || null);
   };
 
   const handleFormCancel = () => {
     setMode(null);
     setSelectedUser(null);
-    setSelectedTeam(null);
   };
 
-  const handleUserFormSubmit = (data: {
-    name: string;
-    email: string;
-  }) => {
+  const handleUserFormSubmit = (data: UserFormData) => {
     if (mode === "createMember") {
       createUserMutation.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "updateMember" && selectedUser) {
@@ -183,45 +125,12 @@ function RouteComponent() {
   };
 
   /**
-   * Team form submit handler :
-   * - createTeam => CreateTeamDto (name + members[])
-   * - updateTeam => UpdateTeamDto (name uniquement)
-   */
-  const handleTeamFormSubmit = (data: {
-    name: string;
-    memberIds: string[];
-  }) => {
-    if (mode === "createTeam") {
-      const dto: CreateTeamDto = {
-        name: data.name,
-        members: data.memberIds,
-      };
-
-      createTeamMutation.mutate(dto, { onSuccess: handleFormCancel });
-    } else if (mode === "updateTeam" && selectedTeam) {
-      const dto: UpdateTeamDto = {
-        name: data.name,
-        members: data.memberIds,
-      };
-
-      updateTeamMutation.mutate(
-        { id: selectedTeam.id, data: dto },
-        { onSuccess: handleFormCancel }
-      );
-    }
-  };
-
-  const handleTeamDelete = () => {
-    if (!selectedTeam) return;
-    deleteTeamMutation.mutate(selectedTeam.id, {
-      onSuccess: handleFormCancel,
-    });
-  };
-
-  /**
    * Loading / error states
    */
-  if (getUsersQuery.isLoading || getTeamsQuery.isLoading) {
+  if (
+    getUsersQuery.isLoading ||
+    getProjectsQuery.isLoading
+  ) {
     return <div>Loading...</div>;
   }
 
@@ -231,7 +140,7 @@ function RouteComponent() {
 
   return (
     <div className="w-full h-full p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+      <div>
         <div className="w-full h-full">
           <ListViewer
             title="Personnes"
@@ -243,27 +152,12 @@ function RouteComponent() {
             onDelete={(p) => openForm("deleteMember", p)}
           />
         </div>
-
-        <div className="w-full h-full">
-          <ListViewer
-            title="Equipes"
-            showAvatar={false}
-            items={getTeamsQuery.data?.data || []}
-            getId={(t) => t.id}
-            getLabel={(t) => t.name}
-            onAdd={() => openForm("createTeam")}
-            onEdit={(p) => openForm("updateTeam", p)}
-            onDelete={(p) => openForm("deleteTeam", p)}
-          />
-        </div>
       </div>
 
       <Dialog
         open={mode !== null}
         onOpenChange={(v) => {
-          if (!v) {
-            handleFormCancel();
-          }
+          if (!v) handleFormCancel();
         }}
       >
         <DialogContent>
@@ -271,13 +165,11 @@ function RouteComponent() {
             <DialogTitle>
               {mode === "createMember" && "Ajouter une personne"}
               {mode === "updateMember" && "Modifier une personne"}
-              {mode === "createTeam" && "Ajouter une équipe"}
-              {mode === "updateTeam" && "Modifier une équipe"}
               {mode === "deleteMember" && "Supprimer une personne"}
-              {mode === "deleteTeam" && "Supprimer une équipe"}
             </DialogTitle>
           </DialogHeader>
 
+          {/* Member Dialog */}
           {(mode === "createMember" || mode === "updateMember") && (
             <UserForm
               mode={mode === "createMember" ? "create" : "edit"}
@@ -287,19 +179,14 @@ function RouteComponent() {
                   : {
                       name: selectedUser?.name || "",
                       email: selectedUser?.email || "",
+                      phone: "",
                     }
               }
               onSubmit={handleUserFormSubmit}
             />
           )}
 
-          {(mode === "createTeam" || mode === "updateTeam") && (
-            <TeamForm
-              team={selectedTeam}
-              onSubmit={handleTeamFormSubmit}
-            />
-          )}
-
+          {/* Member Dialog */}
           {mode === "deleteMember" && (
             <div className="space-y-4">
               <p>
@@ -314,27 +201,6 @@ function RouteComponent() {
                   variant="destructive"
                   type="button"
                   onClick={handleUserFormDelete}
-                >
-                  Confirmer
-                </Button>
-              </DialogFooter>
-            </div>
-          )}
-
-          {mode === "deleteTeam" && (
-            <div className="space-y-4">
-              <p>
-                Êtes-vous sûr de vouloir supprimer l&apos;équipe{" "}
-                <strong>{selectedTeam?.name}</strong> ?
-              </p>
-              <DialogFooter>
-                <Button variant="outline" onClick={handleFormCancel}>
-                  Annuler
-                </Button>
-                <Button
-                  variant="destructive"
-                  type="button"
-                  onClick={handleTeamDelete}
                 >
                   Confirmer
                 </Button>

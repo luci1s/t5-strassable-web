@@ -1,9 +1,16 @@
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CreateInterestPointDto, SecurityElementType } from "@/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  CreatePointToSecureDto,
+  GetSafetyEquipmentTypeResponse,
+} from "@/api";
 import { api } from "@/lib/api";
+
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { LatLngTuple } from "leaflet";
 
 import {
   Select,
@@ -12,11 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-import { equipmentTypeLabels, EquipmentType } from "@/data/equipment";
-import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import type { LatLngTuple } from "leaflet";
 
 export default function PointCreationForm({
   latitude,
@@ -32,21 +34,35 @@ export default function PointCreationForm({
   projectId: string;
 }) {
   const queryClient = useQueryClient();
-  const [securityElementType, setSecurityElementType] =
-    useState<EquipmentType | "">("");
   const formRef = useRef<HTMLFormElement>(null);
 
+  const [isTreated, setIsTreated] = useState<boolean>(false);
+  const [safetyEquipmentTypeId, setSafetyEquipmentTypeId] = useState<
+    string | undefined
+  >(undefined);
+
+  // Récupération des types d'équipements de sécurité
+  const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+  });
+
+  const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
+    (safetyEquipmentTypesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
+
   const createPointMutation = useMutation({
-    mutationFn: (dto: CreateInterestPointDto) =>
-      api.interestPoint.interestPointControllerCreateV1(projectId, dto),
+    mutationFn: (dto: CreatePointToSecureDto) =>
+      api.pointToSecure.pointToSecureControllerCreateV2(projectId, dto),
 
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["interestPoints", projectId],
+        queryKey: ["pointsToSecure", projectId],
       });
 
       formRef.current?.reset();
-      setSecurityElementType("");
+      setSafetyEquipmentTypeId(undefined);
+      setIsTreated(false);
+
       setNewPointPosition(null);
       setDrawingMode(null);
     },
@@ -57,104 +73,109 @@ export default function PointCreationForm({
     setDrawingMode(null);
   };
 
-  const buildDateTime = (dateStr: string | null, timeStr: string | null) => {
-    if (!dateStr || !timeStr) return undefined;
-    return new Date(`${dateStr}T${timeStr}`);
-  };
-
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!securityElementType) return;
 
     const form = new FormData(e.currentTarget);
 
-    const dto: CreateInterestPointDto = {
-      title: form.get("title") as string,
-      securityElementType: securityElementType, // ENUM PRISMA DIRECT
-      securityElementCount: Number(form.get("securityElementCount") || 0),
+    const dto: CreatePointToSecureDto = {
+      point: {
+        latitude,
+        longitude,
+      },
       comment: (form.get("comment") as string) || undefined,
-      latitude,
-      longitude,
-
-      setAt: buildDateTime(
-        form.get("installDate") as string,
-        form.get("installTime") as string
-      ),
-
-      unsetAt: buildDateTime(
-        form.get("removalDate") as string,
-        form.get("removalTime") as string
-      ),
+      isTreated,
+      ...(safetyEquipmentTypeId ? { safetyEquipmentTypeId } : {}),
     };
 
     createPointMutation.mutate(dto);
   };
 
   return (
-    <Card className="flex flex-col gap-2 py-4 shadow-xl border-0">
-      <CardTitle className="bg-black text-white px-6 py-2 rounded-t-lg font-semibold text-lg text-center">
-        Création d&apos;un point d&apos;intérêt
+    <Card className="flex flex-col gap-2 shadow-xl border-0 p-0">
+      <CardTitle className="bg-black text-white text-center rounded-t-lg px-6 py-2">
+        Création d&apos;un point à sécuriser
       </CardTitle>
 
       <CardContent className="px-4 py-1">
-        <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <Label>Titre</Label>
-            <Input name="title" required />
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4"
+        >
+          {/* Commentaire */}
+          <div className="flex flex-col gap-1">
+            <Label>Commentaire</Label>
+            <Input name="comment" />
           </div>
 
-          <div>
-            <Label>Type d&apos;élément de sécurité</Label>
+          {/* Type équipement (optionnel) */}
+          <div className="flex flex-col gap-1">
+            <Label>Type d’équipement (optionnel)</Label>
+
             <Select
-              value={securityElementType}
-              onValueChange={(v) => setSecurityElementType(v as EquipmentType)}
+              value={safetyEquipmentTypeId ?? "__none__"}
+              onValueChange={(v) => {
+                if (v === "__none__") setSafetyEquipmentTypeId(undefined);
+                else setSafetyEquipmentTypeId(v);
+              }}
+              disabled={isLoadingTypes}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Type" />
+                <SelectValue
+                  placeholder={isLoadingTypes ? "Chargement..." : "— Aucun —"}
+                />
               </SelectTrigger>
-
               <SelectContent>
-                {Object.entries(equipmentTypeLabels).map(([key, label]) => (
-                  <SelectItem key={key} value={key}>
-                    {label}
+                <SelectItem value="__none__">— Aucun —</SelectItem>
+                {safetyEquipmentTypes.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div>
-            <Label>Nombre d&apos;éléments</Label>
-            <Input name="securityElementCount" type="number" min={1} required />
-          </div>
-
-          <div>
-            <Label>Pose prévue</Label>
+          {/* Traité */}
+          <div className="flex flex-col gap-1">
+            <Label>Traité</Label>
             <div className="flex gap-2">
-              <Input name="installDate" type="date" className="w-1/2" />
-              <Input name="installTime" type="time" className="w-1/2" />
+              <Button
+                type="button"
+                variant={isTreated ? "default" : "outline"}
+                onClick={() => setIsTreated(true)}
+                className="w-1/2"
+              >
+                Oui
+              </Button>
+              <Button
+                type="button"
+                variant={!isTreated ? "default" : "outline"}
+                onClick={() => setIsTreated(false)}
+                className="w-1/2"
+              >
+                Non
+              </Button>
             </div>
           </div>
 
-          <div>
-            <Label>Dépose prévue</Label>
-            <div className="flex gap-2">
-              <Input name="removalDate" type="date" className="w-1/2" />
-              <Input name="removalTime" type="time" className="w-1/2" />
-            </div>
-          </div>
-
-          <div>
-            <Label>Commentaire</Label>
-            <Input name="comment" />
-          </div>
-
+          {/* Actions */}
           <div className="flex gap-2">
-            <Button type="button" className="w-1/2" onClick={handleCancel}>
+            <Button
+              variant={"outline"}
+              className="w-1/2 cursor-pointer"
+              type="button"
+              onClick={handleCancel}
+            >
               Annuler
             </Button>
-            <Button className="w-1/2" type="submit">
-              Créer
+            <Button
+              className="w-1/2 cursor-pointer"
+              type="submit"
+              disabled={createPointMutation.isPending}
+            >
+              {createPointMutation.isPending ? "Création..." : "Créer"}
             </Button>
           </div>
         </form>
