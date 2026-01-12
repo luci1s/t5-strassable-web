@@ -25,7 +25,9 @@ import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import SecurityPointMarker from "@/components/map/SecurityPointMarker.tsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
-import CoursePolyline, { getCrossIcon } from "@/components/map/CoursePolyline.tsx";
+import CoursePolyline, {
+  getCrossIcon,
+} from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
 import { api } from "@/lib/api.ts";
@@ -173,17 +175,17 @@ export default function Map({
 
   /** Bounds */
   const maxDisplayBounds: LatLngBoundsExpression = [
-    [48.511071957473185, 7.66312274969549],
-    [48.64329300751539, 7.837764715486158],
+    [48.6890802, 7.548794611111111],
+    [48.4584682, 7.846059027777778],
   ];
 
   const maxDrawBounds: LatLngBoundsExpression = [
-    [48.52420807969109, 7.683563232421876],
-    [48.61264887246965, 7.814369201660157],
+    [48.6890802, 7.548794611111111],
+    [48.4584682, 7.846059027777778],
   ];
 
   const isPositionInDrawBounds = ([lat, lng]: LatLngTuple): boolean => {
-    const [[minLat, minLng], [maxLat, maxLng]] = maxDrawBounds;
+    const [[maxLat, minLng], [minLat, maxLng]] = maxDrawBounds;
     return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
   };
 
@@ -213,7 +215,8 @@ export default function Map({
       return;
     }
 
-    if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
+    if (drawingMode === "course")
+      addPointToGeometry(newCourse, setNewCourse, pos);
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addPointToSecure(pos);
     if (drawingMode === "polylineEquipment")
@@ -235,7 +238,8 @@ export default function Map({
   const handleUndo = () => {
     if (drawingMode === "course") undoAction(newCourse, setNewCourse);
     if (drawingMode === "area") undoAction(newArea, setNewArea);
-    if (drawingMode === "polylineEquipment") undoAction(newPolyline, setNewPolyline);
+    if (drawingMode === "polylineEquipment")
+      undoAction(newPolyline, setNewPolyline);
   };
 
   function undoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
@@ -247,7 +251,8 @@ export default function Map({
   const handleRedo = () => {
     if (drawingMode === "course") redoAction(newCourse, setNewCourse);
     if (drawingMode === "area") redoAction(newArea, setNewArea);
-    if (drawingMode === "polylineEquipment") redoAction(newPolyline, setNewPolyline);
+    if (drawingMode === "polylineEquipment")
+      redoAction(newPolyline, setNewPolyline);
   };
 
   function redoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
@@ -358,7 +363,9 @@ export default function Map({
         });
       }
 
-      await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["geometries", projectId],
+      });
       handleValidate();
     } catch {
       showWarning("Erreur lors de l’enregistrement.");
@@ -409,7 +416,10 @@ export default function Map({
       )}
 
       {drawingMode && (
-        <Rectangle bounds={maxDrawBounds} pathOptions={{ color: "gray", weight: 2 }} />
+        <Rectangle
+          bounds={maxDrawBounds}
+          pathOptions={{ color: "gray", weight: 2 }}
+        />
       )}
 
       {/* Parcours */}
@@ -426,7 +436,9 @@ export default function Map({
           pathOptions={{ color: "black" }}
         />
       ))}
-      {newArea.length > 0 && <Polygon positions={newArea} pathOptions={{ color: "black" }} />}
+      {newArea.length > 0 && (
+        <Polygon positions={newArea} pathOptions={{ color: "black" }} />
+      )}
 
       {/* Points à sécuriser */}
       {securityPoints.map((p) => (
@@ -441,7 +453,9 @@ export default function Map({
         />
       ))}
 
-      {newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} />}
+      {newPointPosition && (
+        <Marker position={newPointPosition} icon={getNewPointIcon()} />
+      )}
 
       {/* Equipments polylines (API source) */}
       {polylines?.map((polyline, index) => (
@@ -449,7 +463,9 @@ export default function Map({
       ))}
 
       {/* Preview current drawing */}
-      {newPolyline && <EquipmentPolyline positions={newPolyline} barLength={3} />}
+      {newPolyline && (
+        <EquipmentPolyline positions={newPolyline} barLength={3} />
+      )}
 
       {newPolyline.length > 0 &&
         (newPolyline.length > 1 ? (

@@ -138,7 +138,7 @@ export function EquipmentEditSheet({
           </div>
 
           <div className="grid gap-3">
-            <Label>Date de pose (setAt)</Label>
+            <Label>Date de pose</Label>
             <DateAndTimePicker
               value={form.setAt}
               onChange={(date) => date && setForm({ ...form, setAt: date })}
@@ -150,7 +150,7 @@ export function EquipmentEditSheet({
           </div>
 
           <div className="grid gap-3">
-            <Label>Date de retrait (unsetAt)</Label>
+            <Label>Date de retrait</Label>
             <DateAndTimePicker
               value={form.unsetAt}
               onChange={(date) => date && setForm({ ...form, unsetAt: date })}
