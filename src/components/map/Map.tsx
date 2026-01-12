@@ -152,7 +152,6 @@ export default function Map({
           : {}),
       };
 
-
       return api.geometry.geometryControllerCreateV2(projectId, payload);
     },
   });

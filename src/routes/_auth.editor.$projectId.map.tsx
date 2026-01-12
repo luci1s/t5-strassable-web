@@ -14,7 +14,6 @@ import type {
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 
-import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
@@ -24,6 +23,7 @@ import {mockActions, mockSafetyEquipments} from "@/components/TimelineSlider/tim
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
+import RouteCreationForm from "@/components/route/RouteCreationForm.tsx";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
@@ -129,7 +129,6 @@ function RouteComponent() {
   };
 
   const selectSecurityPoint = (p: InterestPoint | null) => {
-    console.log("test");
     setSelectedPoint(p);
     if (p) {
       setSelectedMode("point");
@@ -276,6 +275,12 @@ function RouteComponent() {
                     setNewPointPosition={setNewPointPosition}
                     setDrawingMode={setDrawingMode}
                     projectId={projectId}
+                />
+            ) : selectedMode === "course" && drawingMode ? (
+                <RouteCreationForm
+                    points={newCourse}
+                    projectId={projectId}
+                    onFinish={handleCancel}
                 />
             ) : selectedMode === "equipment" && drawingMode ? (
                 <EquipmentCreationForm
