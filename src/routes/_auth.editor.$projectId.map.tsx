@@ -188,6 +188,7 @@ function RouteComponent() {
   }, [waitingForScreenshot, screenshotTrigger, mapScreenshot, navigate, projectId]);
 
   const syncUrl = `/editor/${projectId}/app-connect`;
+  const teamUrl = `/editor/${projectId}/teams`;
 
   const { data: projectRes } = useQuery({
     queryKey: ["project", projectId],
@@ -272,17 +273,20 @@ function RouteComponent() {
 
           <Separator className="bg-black mt-auto" />
 
-          <Outlet />
-
-          <div className="flex items-center justify-center gap-1 mt-2">
+          {/* Les boutons */}
+          <div className="flex flex-col items-center justify-center gap-2 mt-2">
             <Button
-              className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
+              className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-full"
               onClick={handlePdfClick}
             >
               <FileDown /> Planning
             </Button>
 
-            <Button variant={"outline"}>
+            <Button className="w-full">
+              <Link to={teamUrl}>Équipe</Link>
+            </Button>
+
+            <Button variant={"outline"} className="w-full">
               <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
             </Button>
           </div>
