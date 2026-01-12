@@ -160,8 +160,8 @@ export default function Map({
 
   /** Bounds */
   const maxDisplayBounds: LatLngBoundsExpression = [
-    [48.511071957473185, 7.66312274969549],
-    [48.64329300751539, 7.837764715486158],
+    [48.6890802, 7.548794611111111],
+    [48.4584682, 7.846059027777778],
   ];
 
   const maxDrawBounds: LatLngBoundsExpression = [
