@@ -46,18 +46,20 @@ function RouteComponent() {
 
   // affichage équipements => source API
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
+  const [vehicles, setVehicles] = useState<LatLngTuple[]>([]);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
   const [newPolyline, setNewPolyline] = useState<LatLngTuple[]>([]);
+  const [newVehicle, setNewVehicle] = useState<LatLngTuple | null>(null);
 
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
   // IMPORTANT: on stock reminding ce que veut le POST -> safetyEquipmentTypeLengthId
-  const [selectedSafetyEquipmentTypeLengthId, setSelectedSafetyEquipmentTypeLengthId] =
-    useState<string | null>(null);
+  const [selectedSafetyEquipmentTypeLengthId, setSelectedSafetyEquipmentTypeLengthId] = useState<string | null>(null);
+  const [selectedSafetyEquipmentTypeModel, setSelectedSafetyEquipmentTypeModel] = useState<string | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -120,7 +122,13 @@ function RouteComponent() {
   const safetyEquipments: GetAllSafetyEquipmentsResponse[] =
     (safetyEquipmentsRes?.data ?? []) as any[];
 
-  const polylinesFromApi: LatLngTuple[][] = safetyEquipments.map((se: any) =>
+  const obstacleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'OBSTACLE');
+  const vehicleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'VEHICLE');
+  const vehicleEquipmentsPoints: LatLngTuple[] = vehicleEquipments.flatMap((vehicleEquipment) =>
+      vehicleEquipment.safetyEquipmentPoints.map((point) => [point.point.latitude, point.point.longitude] as LatLngTuple)
+  );
+
+  const polylinesFromApi: LatLngTuple[][] = obstacleEquipments.map((se: any) =>
     (se.safetyEquipmentPoints ?? [])
       .slice()
       .sort((a: any, b: any) => a.rank - b.rank)
@@ -129,6 +137,7 @@ function RouteComponent() {
 
   useEffect(() => {
     setPolylines(polylinesFromApi);
+    setVehicles(vehicleEquipmentsPoints);
   }, [safetyEquipmentsRes?.data]);
 
   const deleteGeometry = () => {
@@ -170,7 +179,14 @@ function RouteComponent() {
     if (selectedMode === "point") setDrawingMode("createPoint");
     else if (selectedMode === "course") setDrawingMode("course");
     else if (selectedMode === "area") setDrawingMode("area");
-    else if (selectedMode === "equipment") setDrawingMode("polylineEquipment");
+    else if (selectedMode === "equipment") {
+      if (selectedSafetyEquipmentTypeModel == 'OBSTACLE') {
+        setDrawingMode("polylineEquipment");
+      }
+      if (selectedSafetyEquipmentTypeModel == 'VEHICLE') {
+        setDrawingMode("vehicleEquipment");
+      }
+    }
   };
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
@@ -194,6 +210,14 @@ function RouteComponent() {
     queryFn: () => api.project.projectControllerFindOneV2(projectId),
   });
   const projectName = projectRes?.data?.name;
+
+  function handleEquipmentChange(lengthId: string) {
+    const type = safetyEquipmentTypes.find((t) =>
+        t.lengths?.some((len) => len.id === lengthId)
+    );
+    setSelectedSafetyEquipmentTypeLengthId(lengthId);
+    setSelectedSafetyEquipmentTypeModel(type?.model ?? null);
+  }
 
   return (
     <>
@@ -241,7 +265,7 @@ function RouteComponent() {
               <EquipmentSelector
                 safetyEquipmentTypes={safetyEquipmentTypes}
                 selectedSafetyEquipmentTypeLengthId={selectedSafetyEquipmentTypeLengthId}
-                onEquipmentChange={setSelectedSafetyEquipmentTypeLengthId}
+                onEquipmentChange={handleEquipmentChange}
                 disabled={drawingMode !== null || editedPoint != null}
               />
             </div>
@@ -325,6 +349,9 @@ function RouteComponent() {
               courses={courses}
               areas={areas}
               selectedSafetyEquipmentTypeLengthId={selectedSafetyEquipmentTypeLengthId}
+              vehicles={vehicles}
+              newVehicle={newVehicle}
+              setNewVehicle={setNewVehicle}
             />
           </div>
 
