@@ -9,28 +9,31 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
-import { type Equipment } from "./equipement";
 import { EquipmentExpandedContent } from "./EquipmentExpandedContent";
 
+type UiEquipment = {
+  id: string;
+  label: string;
+  count: number;
+  createdAt: Date;
+  updatedAt: Date;
+  safetyEquipmentTypeLengthId: string;
+  points: Array<{ latitude: number; longitude: number; rank: number }>;
+};
+
 type Props = {
-  equipment: Equipment;
+  equipment: UiEquipment;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onView?: (id: string) => void;
 };
 
-export function EquipmentTableRow({
-  equipment,
-  onEdit,
-  onDelete,
-  onView,
-}: Props) {
+export function EquipmentTableRow({ equipment, onEdit, onDelete, onView }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
       <>
-        {/* Row compact */}
         <CollapsibleTrigger asChild>
           <TableRow
             className={clsx(
@@ -40,17 +43,19 @@ export function EquipmentTableRow({
             data-state={open && "selected"}
           >
             <TableCell>
-              {equipment.type} (x{equipment.nombreEquipement})
+              {equipment.label} (x{equipment.count})
             </TableCell>
+
             <TableCell>
-              {equipment.datePose.toLocaleString("fr-FR", {
+              {equipment.createdAt.toLocaleString("fr-FR", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
                 hour: "2-digit",
                 minute: "2-digit",
-              }) || "N/A"}
+              })}
             </TableCell>
+
             <TableCell className="text-right">
               <ChevronDown
                 className={clsx(
@@ -62,7 +67,6 @@ export function EquipmentTableRow({
           </TableRow>
         </CollapsibleTrigger>
 
-        {/* Row étendue */}
         <CollapsibleContent asChild>
           <TableRow>
             <TableCell colSpan={3} className="bg-muted/40 p-4">

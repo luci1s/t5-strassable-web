@@ -16,11 +16,11 @@ import type {
   GetAllPointsToSecureResponse as InterestPoint,
   GetGeometryResponse,
   GetAllSafetyEquipmentsResponse,
+  GetSafetyEquipmentTypeResponse,
 } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 
-import { type EquipmentType } from "@/data/equipment.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
@@ -44,7 +44,7 @@ function RouteComponent() {
   const [securityPointPosition, setSecurityPointPosition] =
     useState<LatLngTuple | null>(null);
 
-  // on garde le state pour rester minimal, mais source = API
+  // affichage équipements => source API
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
@@ -55,7 +55,9 @@ function RouteComponent() {
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
-  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
+  // IMPORTANT: on stock reminding ce que veut le POST -> safetyEquipmentTypeLengthId
+  const [selectedSafetyEquipmentTypeLengthId, setSelectedSafetyEquipmentTypeLengthId] =
+    useState<string | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -66,18 +68,28 @@ function RouteComponent() {
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
+  /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
+  const { data: safetyTypesRes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+  });
+  const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
+    (safetyTypesRes?.data ?? []) as any[];
+
+  /** ---------- POINTS ---------- */
   const { data: pointListData } = useQuery({
     queryKey: ["pointsToSecure", projectId],
     queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
   const interestPoints: InterestPoint[] = pointListData?.data ?? [];
 
+  /** ---------- GEOMETRIES ---------- */
   const { data: geometriesResponse } = useQuery({
     queryKey: ["geometries", projectId],
     queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
   });
 
-  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
+  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as any[];
 
   const courses = geometries
     .filter((g) => g.type === "ROUTE")
@@ -85,8 +97,8 @@ function RouteComponent() {
       geometryId: g.id,
       points: (g.geometryPoints ?? [])
         .slice()
-        .sort((a, b) => a.rank - b.rank)
-        .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
+        .sort((a: any, b: any) => a.rank - b.rank)
+        .map((gp: any) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
     }));
 
   const areas = geometries
@@ -95,50 +107,29 @@ function RouteComponent() {
       geometryId: g.id,
       points: (g.geometryPoints ?? [])
         .slice()
-        .sort((a, b) => a.rank - b.rank)
-        .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
+        .sort((a: any, b: any) => a.rank - b.rank)
+        .map((gp: any) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
     }));
 
-  /** ----------- NEW: SAFETY EQUIPMENTS FROM API ----------- */
+  /** ---------- SAFETY EQUIPMENTS (API) => polylines ---------- */
   const { data: safetyEquipmentsRes } = useQuery({
     queryKey: ["safetyEquipments", projectId],
     queryFn: () => api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
   });
 
-  const safetyEquipments: GetAllSafetyEquipmentsResponse[] = (safetyEquipmentsRes?.data ?? []) as any[];
+  const safetyEquipments: GetAllSafetyEquipmentsResponse[] =
+    (safetyEquipmentsRes?.data ?? []) as any[];
 
-  const polylinesFromApi: LatLngTuple[][] = safetyEquipments.map((se) => {
-    const pts = (se.safetyEquipmentPoints ?? [])
+  const polylinesFromApi: LatLngTuple[][] = safetyEquipments.map((se: any) =>
+    (se.safetyEquipmentPoints ?? [])
       .slice()
       .sort((a: any, b: any) => a.rank - b.rank)
-      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple);
-
-    return pts;
-  });
+      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple)
+  );
 
   useEffect(() => {
     setPolylines(polylinesFromApi);
-  }, [safetyEquipmentsRes?.data]); // minimal / ok
-
-  /** Resolve selected equipment type length id (à adapter à ton vrai modèle) */
-  const resolveLengthId = (eq: EquipmentType | null): string | null => {
-    if (!eq) return null;
-
-    // TODO: adapte à la structure réelle de "@/data/equipment.ts"
-    // exemples possibles:
-    // - return eq.safetyEquipmentTypeLengthId
-    // - return eq.lengthId
-    // - return eq.id
-    const anyEq = eq as any;
-    return (
-      anyEq.safetyEquipmentTypeLengthId ??
-      anyEq.lengthId ??
-      anyEq.id ??
-      null
-    );
-  };
-
-  const selectedSafetyEquipmentTypeLengthId = resolveLengthId(selectedEquipment);
+  }, [safetyEquipmentsRes?.data]);
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -176,15 +167,10 @@ function RouteComponent() {
   };
 
   const handleButtonClick = () => {
-    if (selectedMode === "point") {
-      setDrawingMode("createPoint");
-    } else if (selectedMode === "course") {
-      setDrawingMode("course");
-    } else if (selectedMode === "area") {
-      setDrawingMode("area");
-    } else if (selectedMode === "equipment") {
-      setDrawingMode("polylineEquipment");
-    }
+    if (selectedMode === "point") setDrawingMode("createPoint");
+    else if (selectedMode === "course") setDrawingMode("course");
+    else if (selectedMode === "area") setDrawingMode("area");
+    else if (selectedMode === "equipment") setDrawingMode("polylineEquipment");
   };
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
@@ -237,7 +223,7 @@ function RouteComponent() {
                 !selectedMode ||
                 drawingMode !== null ||
                 editedPoint != null ||
-                (selectedMode == "equipment" && !selectedEquipment)
+                (selectedMode === "equipment" && !selectedSafetyEquipmentTypeLengthId)
               }
               onClick={handleButtonClick}
               className="cursor-pointer w-1/4"
@@ -250,11 +236,12 @@ function RouteComponent() {
             </Button>
           </div>
 
-          {selectedMode == "equipment" && (
+          {selectedMode === "equipment" && (
             <div>
               <EquipmentSelector
-                selectedEquipment={selectedEquipment}
-                onEquipmentChange={setSelectedEquipment}
+                safetyEquipmentTypes={safetyEquipmentTypes}
+                selectedSafetyEquipmentTypeLengthId={selectedSafetyEquipmentTypeLengthId}
+                onEquipmentChange={setSelectedSafetyEquipmentTypeLengthId}
                 disabled={drawingMode !== null || editedPoint != null}
               />
             </div>

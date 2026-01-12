@@ -66,13 +66,10 @@ interface MapProps {
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
 
-  // affichage
   polylines: PolylineEquipment[];
   setPolylines: (polylines: PolylineEquipment[]) => void;
 
-  // IMPORTANT: pour créer via API il faut l’ID "safetyEquipmentTypeLengthId"
-  // -> on le passe depuis le parent (RouteComponent) pour rester "minimal"
-  selectedSafetyEquipmentTypeLengthId?: string | null;
+  selectedSafetyEquipmentTypeLengthId: string | null;
 
   onSelectSecurityPoint?: (p: PointToSecure | null) => void;
 }
@@ -216,8 +213,7 @@ export default function Map({
       return;
     }
 
-    if (drawingMode === "course")
-      addPointToGeometry(newCourse, setNewCourse, pos);
+    if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addPointToSecure(pos);
     if (drawingMode === "polylineEquipment")
@@ -239,8 +235,7 @@ export default function Map({
   const handleUndo = () => {
     if (drawingMode === "course") undoAction(newCourse, setNewCourse);
     if (drawingMode === "area") undoAction(newArea, setNewArea);
-    if (drawingMode === "polylineEquipment")
-      undoAction(newPolyline, setNewPolyline);
+    if (drawingMode === "polylineEquipment") undoAction(newPolyline, setNewPolyline);
   };
 
   function undoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
@@ -252,8 +247,7 @@ export default function Map({
   const handleRedo = () => {
     if (drawingMode === "course") redoAction(newCourse, setNewCourse);
     if (drawingMode === "area") redoAction(newArea, setNewArea);
-    if (drawingMode === "polylineEquipment")
-      redoAction(newPolyline, setNewPolyline);
+    if (drawingMode === "polylineEquipment") redoAction(newPolyline, setNewPolyline);
   };
 
   function redoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
@@ -337,9 +331,8 @@ export default function Map({
       }
 
       if (drawingMode === "polylineEquipment" && newPolyline.length > 0) {
-        // ---- API LINK HERE ----
         if (!selectedSafetyEquipmentTypeLengthId) {
-          showWarning("Choisis un équipement.");
+          showWarning("Choisis un type d’équipement.");
           return;
         }
 
@@ -350,17 +343,16 @@ export default function Map({
         }));
 
         const now = new Date();
-        // minimal: 1h par défaut (à remplacer par ton timeline plus tard)
         const payload: CreateSafetyEquipmentDto = {
           points,
           safetyEquipmentTypeLengthId: selectedSafetyEquipmentTypeLengthId,
+          // minimal: 1h (à remplacer par la timeline plus tard)
           setAt: now.toISOString(),
           unsetAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
         };
 
         await createSafetyEquipmentMutation.mutateAsync(payload);
 
-        // On ne push plus en local, on laisse l’API devenir la source de vérité
         await queryClient.invalidateQueries({
           queryKey: ["safetyEquipments", projectId],
         });
@@ -449,9 +441,7 @@ export default function Map({
         />
       ))}
 
-      {newPointPosition && (
-        <Marker position={newPointPosition} icon={getNewPointIcon()} />
-      )}
+      {newPointPosition && <Marker position={newPointPosition} icon={getNewPointIcon()} />}
 
       {/* Equipments polylines (API source) */}
       {polylines?.map((polyline, index) => (
