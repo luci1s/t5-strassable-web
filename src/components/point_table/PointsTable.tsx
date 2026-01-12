@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Table,
   TableBody,
@@ -14,63 +14,102 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 
-import { type Point, mockPoints } from "./point";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+
+import type { LatLngTuple } from "leaflet";
+import type {
+  GetAllPointsToSecureResponse as PointToSecure,
+  GetSafetyEquipmentTypeResponse,
+  UpdatePointToSecureDto,
+} from "@/api";
+
 import { PointsTableRow } from "./PointsTableRow";
 import { PointsEditSheet } from "./PointEditSheet";
 
-// ------------------------------------------------------------------
-// Mock fetch (à remplacer par API)
-// ------------------------------------------------------------------
+type Props = {
+  projectId: string;
+  selectedPoint: PointToSecure | null;
+  setSelectedPoint: (p: PointToSecure | null) => void;
+  onViewPosition: (pos: LatLngTuple) => void;
+};
 
-async function fetchPointsMock(status?: "all" | "traite" | "non_traite") {
-  await new Promise((r) => setTimeout(r, 200));
+export function PointsTable({
+  projectId,
+  selectedPoint,
+  setSelectedPoint,
+  onViewPosition,
+}: Props) {
+  const queryClient = useQueryClient();
 
-  if (!status || status === "all") return mockPoints;
-
-  if (status === "traite") {
-    return mockPoints.filter((p) => p.traite);
-  }
-
-  return mockPoints.filter((p) => !p.traite);
-}
-
-// ------------------------------------------------------------------
-// Table
-// ------------------------------------------------------------------
-
-export function PointsTable() {
   const [statusFilter, setStatusFilter] = useState<
     "all" | "traite" | "non_traite"
   >("all");
 
-  const [data, setData] = useState<Point[]>([]);
-
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedPoint, setSelectedPoint] = useState<Point | null>(null);
+  const [sheetPointId, setSheetPointId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchPointsMock(statusFilter).then(setData);
-  }, [statusFilter]);
+  /** Types d’équipements (pour le select) */
+  const { data: typesRes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(), // si ton nom diffère, adapte
+  });
+  const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
+    (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
 
-  function handleToggleTraite(id: string) {
-    setData((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, traite: !p.traite } : p))
-    );
-  }
+  /** Liste points */
+  const { data: listRes, isLoading } = useQuery({
+    queryKey: ["pointsToSecure", projectId],
+    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+  });
 
-  function handleView(id: string) {
-    alert(`Voir sur la carte – point ${id}`);
-  }
+  const rawPoints: PointToSecure[] = (listRes?.data ?? []) as PointToSecure[];
 
-  function handleEdit(id: string) {
-    const p = data.find((p) => p.id === id);
-    if (!p) return;
+  const points = useMemo(() => {
+    if (statusFilter === "all") return rawPoints;
+    if (statusFilter === "traite") return rawPoints.filter((p) => p.isTreated);
+    return rawPoints.filter((p) => !p.isTreated);
+  }, [rawPoints, statusFilter]);
+
+  /** Delete */
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) =>
+      api.pointToSecure.pointToSecureControllerRemoveV2(projectId, id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["pointsToSecure", projectId] });
+      // si on supprime celui sélectionné
+      if (selectedPoint && sheetPointId === selectedPoint.id) {
+        setSelectedPoint(null);
+      }
+    },
+  });
+
+  /** Update */
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, dto }: { id: string; dto: UpdatePointToSecureDto }) =>
+      api.pointToSecure.pointToSecureControllerUpdateV2(projectId, id, dto),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["pointsToSecure", projectId] });
+      if (sheetPointId) {
+        await queryClient.invalidateQueries({ queryKey: ["pointToSecure", projectId, sheetPointId] });
+      }
+    },
+  });
+
+  function handleView(p: PointToSecure) {
     setSelectedPoint(p);
+    onViewPosition([p.point.latitude, p.point.longitude]);
+  }
+
+  function handleEdit(p: PointToSecure) {
+    setSelectedPoint(p);
+    setSheetPointId(p.id);
     setSheetOpen(true);
   }
 
-  function handleSave(updated: Point) {
-    setData((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+  function handleDelete(p: PointToSecure) {
+    // tu peux ajouter un confirm si tu veux
+    deleteMutation.mutate(p.id);
   }
 
   return (
@@ -107,14 +146,28 @@ export function PointsTable() {
           </TableHeader>
 
           <TableBody>
-            {data.map((point) => (
-              <PointsTableRow
-                key={point.id}
-                point={point}
-                onView={handleView}
-                onEdit={handleEdit}
-              />
-            ))}
+            {isLoading ? (
+              <TableRow>
+                <td colSpan={4} className="p-4 text-sm text-muted-foreground">
+                  Chargement...
+                </td>
+              </TableRow>
+            ) : (
+              points.map((p) => (
+                <PointsTableRow
+                  key={p.id}
+                  point={p}
+                  isSelected={selectedPoint?.id === p.id}
+                  onSelect={() => handleView(p)}
+                  onEdit={() => handleEdit(p)}
+                  onDelete={() => handleDelete(p)}
+                  // update rapide "traité" possible depuis la ligne si tu veux
+                  onToggleTreated={(next) =>
+                    updateMutation.mutate({ id: p.id, dto: { isTreated: next } })
+                  }
+                />
+              ))
+            )}
           </TableBody>
         </Table>
       </div>
@@ -122,8 +175,13 @@ export function PointsTable() {
       <PointsEditSheet
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        point={selectedPoint}
-        onSave={handleSave}
+        projectId={projectId}
+        pointId={sheetPointId}
+        safetyEquipmentTypes={safetyEquipmentTypes}
+        onSave={(dto) => {
+          if (!sheetPointId) return;
+          updateMutation.mutate({ id: sheetPointId, dto });
+        }}
       />
     </>
   );

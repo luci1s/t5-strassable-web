@@ -4,10 +4,10 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**userControllerFindOneAdminV1**](#usercontrollerfindoneadminv1) | **GET** /v1/users/admin | |
+|[**userControllerFindOneAdminV2**](#usercontrollerfindoneadminv2) | **GET** /v2/users/admin | Récupère les informations de l\&#39;administrateur. Cet endpoint est accessible sans authentification.|
 
-# **userControllerFindOneAdminV1**
-> PartialTypeClass userControllerFindOneAdminV1()
+# **userControllerFindOneAdminV2**
+> GetAdminResponse userControllerFindOneAdminV2()
 
 
 ### Example
@@ -21,7 +21,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new UserApi(configuration);
 
-const { status, data } = await apiInstance.userControllerFindOneAdminV1();
+const { status, data } = await apiInstance.userControllerFindOneAdminV2();
 ```
 
 ### Parameters
@@ -30,7 +30,7 @@ This endpoint does not have any parameters.
 
 ### Return type
 
-**PartialTypeClass**
+**GetAdminResponse**
 
 ### Authorization
 

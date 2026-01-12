@@ -1,39 +1,37 @@
-# PointApi
+# SafetyEquipmentApi
 
 All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**pointControllerCreateV1**](#pointcontrollercreatev1) | **POST** /v1/projects/{projectId}/geometries/{geometryId}/points | |
-|[**pointControllerFindAllV1**](#pointcontrollerfindallv1) | **GET** /v1/projects/{projectId}/geometries/{geometryId}/points | |
-|[**pointControllerFindOneV1**](#pointcontrollerfindonev1) | **GET** /v1/projects/{projectId}/geometries/{geometryId}/points/{id} | |
-|[**pointControllerRemoveV1**](#pointcontrollerremovev1) | **DELETE** /v1/projects/{projectId}/geometries/{geometryId}/points/{id} | |
-|[**pointControllerUpdateV1**](#pointcontrollerupdatev1) | **PATCH** /v1/projects/{projectId}/geometries/{geometryId}/points/{id} | |
+|[**safetyEquipmentControllerCreateV2**](#safetyequipmentcontrollercreatev2) | **POST** /v2/projects/{projectId}/safety-equipment | Crée un nouvel équipement de sécurité pour un projet spécifique.|
+|[**safetyEquipmentControllerFindAllV2**](#safetyequipmentcontrollerfindallv2) | **GET** /v2/projects/{projectId}/safety-equipment | Récupère tous les équipements de sécurité d\&#39;un projet spécifique.|
+|[**safetyEquipmentControllerFindOneV2**](#safetyequipmentcontrollerfindonev2) | **GET** /v2/projects/{projectId}/safety-equipment/{id} | Récupère un équipement de sécurité spécifique d\&#39;un projet.|
+|[**safetyEquipmentControllerRemoveV2**](#safetyequipmentcontrollerremovev2) | **DELETE** /v2/projects/{projectId}/safety-equipment/{id} | Supprime un équipement de sécurité spécifique d\&#39;un projet.|
+|[**safetyEquipmentControllerUpdateV2**](#safetyequipmentcontrollerupdatev2) | **PUT** /v2/projects/{projectId}/safety-equipment/{id} | Met à jour un équipement de sécurité spécifique d\&#39;un projet.|
 
-# **pointControllerCreateV1**
-> Point pointControllerCreateV1(createPointDto)
+# **safetyEquipmentControllerCreateV2**
+> SafetyEquipment safetyEquipmentControllerCreateV2(createSafetyEquipmentDto)
 
 
 ### Example
 
 ```typescript
 import {
-    PointApi,
+    SafetyEquipmentApi,
     Configuration,
-    CreatePointDto
+    CreateSafetyEquipmentDto
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new PointApi(configuration);
+const apiInstance = new SafetyEquipmentApi(configuration);
 
 let projectId: string; // (default to undefined)
-let geometryId: string; // (default to undefined)
-let createPointDto: CreatePointDto; //
+let createSafetyEquipmentDto: CreateSafetyEquipmentDto; //
 
-const { status, data } = await apiInstance.pointControllerCreateV1(
+const { status, data } = await apiInstance.safetyEquipmentControllerCreateV2(
     projectId,
-    geometryId,
-    createPointDto
+    createSafetyEquipmentDto
 );
 ```
 
@@ -41,14 +39,13 @@ const { status, data } = await apiInstance.pointControllerCreateV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **createPointDto** | **CreatePointDto**|  | |
+| **createSafetyEquipmentDto** | **CreateSafetyEquipmentDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
-| **geometryId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Point**
+**SafetyEquipment**
 
 ### Authorization
 
@@ -67,27 +64,25 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **pointControllerFindAllV1**
-> Array<Point> pointControllerFindAllV1()
+# **safetyEquipmentControllerFindAllV2**
+> Array<GetAllSafetyEquipmentsResponse> safetyEquipmentControllerFindAllV2()
 
 
 ### Example
 
 ```typescript
 import {
-    PointApi,
+    SafetyEquipmentApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new PointApi(configuration);
+const apiInstance = new SafetyEquipmentApi(configuration);
 
 let projectId: string; // (default to undefined)
-let geometryId: string; // (default to undefined)
 
-const { status, data } = await apiInstance.pointControllerFindAllV1(
-    projectId,
-    geometryId
+const { status, data } = await apiInstance.safetyEquipmentControllerFindAllV2(
+    projectId
 );
 ```
 
@@ -96,12 +91,11 @@ const { status, data } = await apiInstance.pointControllerFindAllV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | [**string**] |  | defaults to undefined|
-| **geometryId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Array<Point>**
+**Array<GetAllSafetyEquipmentsResponse>**
 
 ### Authorization
 
@@ -120,28 +114,26 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **pointControllerFindOneV1**
-> Point pointControllerFindOneV1()
+# **safetyEquipmentControllerFindOneV2**
+> GetSafetyEquipmentResponse safetyEquipmentControllerFindOneV2()
 
 
 ### Example
 
 ```typescript
 import {
-    PointApi,
+    SafetyEquipmentApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new PointApi(configuration);
+const apiInstance = new SafetyEquipmentApi(configuration);
 
 let projectId: string; // (default to undefined)
-let geometryId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.pointControllerFindOneV1(
+const { status, data } = await apiInstance.safetyEquipmentControllerFindOneV2(
     projectId,
-    geometryId,
     id
 );
 ```
@@ -151,13 +143,12 @@ const { status, data } = await apiInstance.pointControllerFindOneV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | [**string**] |  | defaults to undefined|
-| **geometryId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**Point**
+**GetSafetyEquipmentResponse**
 
 ### Authorization
 
@@ -176,28 +167,26 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **pointControllerRemoveV1**
-> pointControllerRemoveV1()
+# **safetyEquipmentControllerRemoveV2**
+> safetyEquipmentControllerRemoveV2()
 
 
 ### Example
 
 ```typescript
 import {
-    PointApi,
+    SafetyEquipmentApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new PointApi(configuration);
+const apiInstance = new SafetyEquipmentApi(configuration);
 
 let projectId: string; // (default to undefined)
-let geometryId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.pointControllerRemoveV1(
+const { status, data } = await apiInstance.safetyEquipmentControllerRemoveV2(
     projectId,
-    geometryId,
     id
 );
 ```
@@ -207,7 +196,6 @@ const { status, data } = await apiInstance.pointControllerRemoveV1(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | [**string**] |  | defaults to undefined|
-| **geometryId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
@@ -228,36 +216,34 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**200** |  |  -  |
+|**204** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **pointControllerUpdateV1**
-> pointControllerUpdateV1(updatePointDto)
+# **safetyEquipmentControllerUpdateV2**
+> safetyEquipmentControllerUpdateV2(updateSafetyEquipmentDto)
 
 
 ### Example
 
 ```typescript
 import {
-    PointApi,
+    SafetyEquipmentApi,
     Configuration,
-    UpdatePointDto
+    UpdateSafetyEquipmentDto
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new PointApi(configuration);
+const apiInstance = new SafetyEquipmentApi(configuration);
 
 let projectId: string; // (default to undefined)
-let geometryId: string; // (default to undefined)
 let id: string; // (default to undefined)
-let updatePointDto: UpdatePointDto; //
+let updateSafetyEquipmentDto: UpdateSafetyEquipmentDto; //
 
-const { status, data } = await apiInstance.pointControllerUpdateV1(
+const { status, data } = await apiInstance.safetyEquipmentControllerUpdateV2(
     projectId,
-    geometryId,
     id,
-    updatePointDto
+    updateSafetyEquipmentDto
 );
 ```
 
@@ -265,9 +251,8 @@ const { status, data } = await apiInstance.pointControllerUpdateV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **updatePointDto** | **UpdatePointDto**|  | |
+| **updateSafetyEquipmentDto** | **UpdateSafetyEquipmentDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
-| **geometryId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 
 
@@ -288,7 +273,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**200** |  |  -  |
+|**204** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

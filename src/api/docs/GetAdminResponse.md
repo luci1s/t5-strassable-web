@@ -1,4 +1,4 @@
-# PartialTypeClass
+# GetAdminResponse
 
 
 ## Properties
@@ -10,9 +10,9 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PartialTypeClass } from './api';
+import { GetAdminResponse } from './api';
 
-const instance: PartialTypeClass = {
+const instance: GetAdminResponse = {
     id,
 };
 ```

@@ -6,10 +6,9 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
-**geometryId** | **string** |  | [default to undefined]
+**type** | [**PointType**](PointType.md) |  | [default to undefined]
 **latitude** | **number** |  | [default to undefined]
 **longitude** | **number** |  | [default to undefined]
-**rank** | **number** |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
 
@@ -20,10 +19,9 @@ import { Point } from './api';
 
 const instance: Point = {
     id,
-    geometryId,
+    type,
     latitude,
     longitude,
-    rank,
     createdAt,
     updatedAt,
 };

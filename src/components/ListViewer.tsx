@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Pencil, Trash2 } from "lucide-react";
@@ -25,6 +25,9 @@ type ListViewerProps<T> = {
   onAdd?: () => void;
   onEdit?: (item: T) => void;
   onDelete?: (item: T) => void;
+
+  // ✅ NEW: custom per-item actions (optional)
+  renderActions?: (item: T) => React.ReactNode;
 };
 
 export default function ListViewer<T>({
@@ -39,6 +42,7 @@ export default function ListViewer<T>({
   onAdd,
   onEdit,
   onDelete,
+  renderActions,
 }: ListViewerProps<T>) {
   const [selectedFilter, setSelectedFilter] = useState(filters[0]);
 
@@ -105,8 +109,10 @@ export default function ListViewer<T>({
                   <p className="font-medium truncate min-w-0">{label}</p>
                 </div>
 
-                {/* RIGHT: Edit/Delete */}
+                {/* RIGHT: Custom actions + Edit/Delete */}
                 <div className="flex items-center gap-2">
+                  {renderActions?.(item)}
+
                   {onEdit && (
                     <Button
                       size="icon"
