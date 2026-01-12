@@ -28,21 +28,10 @@ function toIso(value: Date | undefined): string | undefined {
   return value ? value.toISOString() : undefined;
 }
 
-export function ProjectForm({
-  mode,
-  project,
-  onCancel,
-  onSubmit,
-}: ProjectFormProps) {
+export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormProps) {
   const initialName = project?.name ?? "";
-  const initialStart = useMemo(
-    () => parseIsoDate(project?.startAtDate),
-    [project?.startAtDate]
-  );
-  const initialEnd = useMemo(
-    () => parseIsoDate(project?.endAtDate),
-    [project?.endAtDate]
-  );
+  const initialStart = useMemo(() => parseIsoDate(project?.startAtDate), [project?.startAtDate]);
+  const initialEnd = useMemo(() => parseIsoDate(project?.endAtDate), [project?.endAtDate]);
 
   const [name, setName] = useState(initialName);
   const [startAt, setStartAt] = useState<Date | undefined>(initialStart);
