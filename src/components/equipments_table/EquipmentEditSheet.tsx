@@ -139,7 +139,7 @@ export function EquipmentEditSheet({
                   onChange={(value) => setForm({ ...form, equipePose: value })}
                   teams={teams}
                 />
-                <Button
+                {/*  <Button
                   variant="outline"
                   size="sm"
                   className="w-fit"
@@ -148,7 +148,7 @@ export function EquipmentEditSheet({
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Nouvelle équipe
-                </Button>
+                </Button> */}
               </div>
               <div className="grid gap-2 flex-1">
                 <Label>Équipe - Retrait</Label>
@@ -159,7 +159,8 @@ export function EquipmentEditSheet({
                   }
                   teams={teams}
                 />
-                <Button
+
+                {/* <Button
                   variant="outline"
                   size="sm"
                   className="w-fit"
@@ -168,7 +169,7 @@ export function EquipmentEditSheet({
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Nouvelle équipe
-                </Button>
+                </Button> */}
               </div>
             </div>
           </div>
