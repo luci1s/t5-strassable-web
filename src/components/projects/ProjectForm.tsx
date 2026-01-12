@@ -99,7 +99,7 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
         <Button type="button" variant="outline" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit" disabled={!date || name.length < 3}>
+        <Button type="submit" disabled={!startAt || !endAt || name.length < 3}>
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </div>
