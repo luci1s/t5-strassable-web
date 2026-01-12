@@ -17,10 +17,10 @@ import {
 } from "@/components/ui/select";
 import { DateAndTimePicker } from "../DateAndTimePicker";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
-import type { UpdateSafetyEquipmentDto } from "@/api";
+import type { UpdateSafetyEquipmentDto, Team } from "@/api";
 
 type UiEquipment = {
   id: string;
@@ -29,6 +29,7 @@ type UiEquipment = {
   updatedAt: Date;
   points: Array<{ latitude: number; longitude: number; rank: number }>;
   count: number;
+  actionId?: string; // ID de l'action SET / UNSET à associer
 };
 
 type TypeOption = { id: string; label: string };
@@ -59,14 +60,22 @@ export function EquipmentEditSheet({
   onSaved,
 }: Props) {
   const [form, setForm] = useState<FormState | null>(null);
+  const [teamId, setTeamId] = useState<string | null>(null);
+
+  /** ---------- TEAMS ---------- */
+  const { data: teamsRes } = useQuery({
+    queryKey: ["teams", projectId],
+    queryFn: () => api.team.teamControllerFindAllV2(projectId),
+  });
+  const teams: Team[] = teamsRes?.data ?? [];
 
   useEffect(() => {
     if (!equipment) {
       setForm(null);
+      setTeamId(null);
       return;
     }
 
-    // IMPORTANT: list endpoint ne donne pas setAt/unsetAt, donc on init best-effort
     setForm({
       safetyEquipmentTypeLengthId: equipment.safetyEquipmentTypeLengthId,
       setAt: equipment.createdAt,
@@ -78,6 +87,7 @@ export function EquipmentEditSheet({
     mutationFn: async () => {
       if (!equipment || !form) return;
 
+      /** 1️⃣ update équipement */
       const dto: UpdateSafetyEquipmentDto = {
         safetyEquipmentTypeLengthId: form.safetyEquipmentTypeLengthId,
         setAt: form.setAt.toISOString(),
@@ -89,11 +99,21 @@ export function EquipmentEditSheet({
         })),
       };
 
-      return api.safetyEquipment.safetyEquipmentControllerUpdateV2(
+      await api.safetyEquipment.safetyEquipmentControllerUpdateV2(
         projectId,
         equipment.id,
         dto
       );
+
+      /** 2️⃣ associer team à l'action (si sélectionnée) */
+      if (teamId && equipment.actionId) {
+        await api.action.actionControllerUpdateV2(
+          projectId,
+          equipment.id,
+          equipment.actionId,
+          { teamId }
+        );
+      }
     },
     onSuccess: () => {
       onSaved();
@@ -107,10 +127,11 @@ export function EquipmentEditSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Modifier l'équipement</SheetTitle>
+          <SheetTitle>Modifier l&apos;équipement</SheetTitle>
         </SheetHeader>
 
         <div className="grid flex-1 auto-rows-min gap-6 px-4">
+          {/* TYPE */}
           <div className="grid gap-3">
             <Label>Type</Label>
             <Select
@@ -132,11 +153,30 @@ export function EquipmentEditSheet({
             </Select>
           </div>
 
+          {/* TEAM */}
           <div className="grid gap-3">
-            <Label>Nombre d'équipements</Label>
+            <Label>Équipe responsable</Label>
+            <Select value={teamId ?? ""} onValueChange={setTeamId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionner une équipe" />
+              </SelectTrigger>
+              <SelectContent>
+                {teams.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* COUNT */}
+          <div className="grid gap-3">
+            <Label>Nombre d&apos;équipements</Label>
             <div className="text-sm">{equipment.count} unités</div>
           </div>
 
+          {/* SET */}
           <div className="grid gap-3">
             <Label>Date de pose (setAt)</Label>
             <DateAndTimePicker
@@ -149,6 +189,7 @@ export function EquipmentEditSheet({
             />
           </div>
 
+          {/* UNSET */}
           <div className="grid gap-3">
             <Label>Date de retrait (unsetAt)</Label>
             <DateAndTimePicker

@@ -44,7 +44,7 @@ function RouteComponent() {
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  // ✅ nouveau : projectId requis pour TeamApi V2
+  // nouveau : projectId requis pour TeamApi V2
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null
   );
