@@ -13,7 +13,7 @@ import {
   TeamApi,
   MapApi,
   ActionApi,
-  AppApi,
+  AppApi, TransferApi,
 } from "@/api";
 
 /**
@@ -46,6 +46,7 @@ const teamApi = new TeamApi(configuration, undefined, axiosInstance);
 const mapApi = new MapApi(configuration, undefined, axiosInstance);
 const actionApi = new ActionApi(configuration, undefined, axiosInstance);
 const appApi = new AppApi(configuration, undefined, axiosInstance);
+const transferApi = new TransferApi(configuration, undefined, axiosInstance);
 
 /**
  * 4. Export API container
@@ -62,4 +63,5 @@ export const api = {
   team: teamApi,
   map: mapApi,
   action: actionApi,
+  transfer: transferApi,
 };

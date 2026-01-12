@@ -6,10 +6,7 @@ services:
     build:
       context: .
       args:
-        - VITE_WEBSOCKET_URL=${VITE_WEBSOCKET_URL}
         - VITE_HTTP_API_URL=${VITE_HTTP_API_URL}
-        - VITE_HTTP_ADDRESS_API_URL=${VITE_HTTP_ADDRESS_API_URL}
-        - VITE_HTTP_TILES_API_URL=${VITE_HTTP_TILES_API_URL}
     container_name: strassable
     restart: always
     ports:
