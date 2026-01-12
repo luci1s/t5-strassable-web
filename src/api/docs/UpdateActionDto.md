@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**teamId** | **string** | Identifiant de l\&#39;équipe responsable. Référence l\&#39;équipe chargée d\&#39;effectuer l\&#39;action. @required | [default to undefined]
+**teamId** | **string** | Identifiant de l\&#39;équipe responsable. Référence l\&#39;équipe chargée d\&#39;effectuer l\&#39;action. @required | [optional] [default to undefined]
 
 ## Example
 

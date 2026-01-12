@@ -23,7 +23,6 @@ docs/CreateSafetyEquipmentDto.md
 docs/CreateTeamDto.md
 docs/CreateTransferDto.md
 docs/CreateTransferResponse.md
-docs/ExportPlanningDataDto.md
 docs/Geometry.md
 docs/GeometryApi.md
 docs/GeometryType.md
