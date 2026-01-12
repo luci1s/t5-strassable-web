@@ -1,3 +1,4 @@
+// EquipmentEditSheet.tsx
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,15 +22,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 import type { UpdateSafetyEquipmentDto, Team } from "@/api";
-
-type UiEquipment = {
-  id: string;
-  safetyEquipmentTypeLengthId: string;
-  createdAt: Date;
-  updatedAt: Date;
-  points: Array<{ latitude: number; longitude: number; rank: number }>;
-  count: number;
-};
+import type { UiEquipment } from "./EquipmentTable";
 
 type TypeOption = { id: string; label: string };
 
@@ -46,9 +39,12 @@ type Props = {
 
 type FormState = {
   safetyEquipmentTypeLengthId: string;
+
+  // ✅ vraies dates métier
   setAt: Date;
   unsetAt: Date;
 
+  // ✅ teams métier
   setTeamId: string | null;
   unsetTeamId: string | null;
 };
@@ -71,7 +67,6 @@ export function EquipmentEditSheet({
       return res.data as Team[];
     },
   });
-
   const teams: Team[] = teamsQuery.data ?? [];
 
   useEffect(() => {
@@ -82,12 +77,14 @@ export function EquipmentEditSheet({
 
     setForm({
       safetyEquipmentTypeLengthId: equipment.safetyEquipmentTypeLengthId,
-      setAt: equipment.createdAt,
-      unsetAt: equipment.updatedAt,
 
-      // pas dispo dans UiEquipment -> init à null
-      setTeamId: null,
-      unsetTeamId: null,
+      // ✅ prérempli avec actions.realizedAt
+      setAt: equipment.setAt,
+      unsetAt: equipment.unsetAt,
+
+      // ✅ prérempli avec actions.teamId
+      setTeamId: equipment.setTeamId ?? null,
+      unsetTeamId: equipment.unsetTeamId ?? null,
     });
   }, [equipment]);
 
@@ -99,6 +96,7 @@ export function EquipmentEditSheet({
         safetyEquipmentTypeLengthId: form.safetyEquipmentTypeLengthId,
         setAt: form.setAt.toISOString(),
         unsetAt: form.unsetAt.toISOString(),
+
         points: equipment.points.map((p) => ({
           latitude: p.latitude,
           longitude: p.longitude,
