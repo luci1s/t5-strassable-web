@@ -1,4 +1,9 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  useNavigate,
+} from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -21,7 +26,6 @@ import { TimelineController } from "@/components/TimelineSlider/TimelineControll
 import { MapDataTables } from "@/components/map/MapDataTables";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
 
-
 export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
@@ -29,24 +33,34 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 function RouteComponent() {
   const { projectId } = Route.useParams();
 
-  const [activeTab, setActiveTab] = useState<"equipments" | "parcours" | "zones" | "points">("equipments");
+  const [activeTab, setActiveTab] = useState<
+    "equipments" | "parcours" | "zones" | "points"
+  >("equipments");
 
   const navigate = useNavigate();
 
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
-  const [securityPointPosition, setSecurityPointPosition] = useState<LatLngTuple | null>(null);
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
+    null
+  );
+  const [securityPointPosition, setSecurityPointPosition] =
+    useState<LatLngTuple | null>(null);
 
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
+    null
+  );
   const [newPolyline, setNewPolyline] = useState<LatLngTuple[]>([]);
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
+    null
+  );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
 
-  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentType | null>(null);
+  const [selectedEquipment, setSelectedEquipment] =
+    useState<EquipmentType | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -59,7 +73,8 @@ function RouteComponent() {
 
   const { data: pointListData } = useQuery({
     queryKey: ["pointsToSecure", projectId],
-    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+    queryFn: () =>
+      api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
   const interestPoints: InterestPoint[] = pointListData?.data ?? [];
 
@@ -68,7 +83,8 @@ function RouteComponent() {
     queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
   });
 
-  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
+  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ??
+    []) as GetGeometryResponse[];
 
   const courses = geometries
     .filter((g) => g.type === "ROUTE")
@@ -89,7 +105,6 @@ function RouteComponent() {
         .sort((a, b) => a.rank - b.rank)
         .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
     }));
-
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -127,7 +142,6 @@ function RouteComponent() {
     }
   };
 
-
   const handleButtonClick = () => {
     if (selectedMode === "point") {
       setDrawingMode("createPoint");
@@ -152,7 +166,13 @@ function RouteComponent() {
       setWaitingForScreenshot(false);
       navigate({ to: `/editor/${projectId}/planning` });
     }
-  }, [waitingForScreenshot, screenshotTrigger, mapScreenshot, navigate, projectId]);
+  }, [
+    waitingForScreenshot,
+    screenshotTrigger,
+    mapScreenshot,
+    navigate,
+    projectId,
+  ]);
 
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
@@ -173,11 +193,16 @@ function RouteComponent() {
         {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           {/* ------- MODALE ------- */}
-          <h1 className="text-2xl font-bold truncate">Project : {projectName}</h1>
+          <h1 className="text-2xl font-bold truncate">
+            Project : {projectName}
+          </h1>
 
           <Separator className="m-1" />
 
-          <SearchBar searchPosition={searchPosition} setSearchPosition={setSearchPosition} />
+          <SearchBar
+            searchPosition={searchPosition}
+            setSearchPosition={setSearchPosition}
+          />
 
           <div className="flex justify-between items-center gap-2">
             <ModeSelector
@@ -196,7 +221,11 @@ function RouteComponent() {
               onClick={handleButtonClick}
               className="cursor-pointer w-1/4"
             >
-              {drawingMode !== null ? "Dessin..." : selectedMode === "point" ? "Ajouter" : "Dessiner"}
+              {drawingMode !== null
+                ? "Dessin..."
+                : selectedMode === "point"
+                  ? "Ajouter"
+                  : "Dessiner"}
             </Button>
           </div>
 
@@ -221,7 +250,7 @@ function RouteComponent() {
                 setDrawingMode={setDrawingMode}
                 projectId={projectId}
               />
-            ) : (          
+            ) : (
               <MapDataTables
                 projectId={projectId}
                 selectedPoint={selectedPoint}
@@ -232,7 +261,6 @@ function RouteComponent() {
               />
             )}
           </div>
-          
 
           <Separator className="bg-black mt-auto" />
 
@@ -240,27 +268,20 @@ function RouteComponent() {
           <Outlet />
 
           {/* Les bouttons */}
-          <div>
+          <>
             <div className="flex items-center justify-center gap-1 mt-2">
               <Button
                 className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
                 onClick={handlePdfClick}
               >
-                <FileDown /> PDF
-              </Button>
-
-              <Button
-                className="bg-green-600 hover:bg-green-500 cursor-pointer w-1/2"
-                onClick={() => console.log("Export Excel")}
-              >
-                <FileDown /> Excel
+                <FileDown /> Planning
               </Button>
             </div>
 
             <Button variant={"outline"}>
               <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
             </Button>
-          </div>
+          </>
         </div>
 
         {/* Map side */}
@@ -306,7 +327,6 @@ function RouteComponent() {
             <TimelineController
               onActiveEquipmentsChange={(activeEquipments) => {
                 console.log("Équipements actifs:", activeEquipments);
-
               }}
             />
           </div>
