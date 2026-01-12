@@ -20,7 +20,7 @@ export default function SearchBar({
     useState<SearchResult<LocalRawResult>[]>();
 
   const provider = new LocalAddressProvider(
-    import.meta.env.VITE_HTTP_ADDRESS_API_URL,
+    `${import.meta.env.VITE_HTTP_API_URL}/v2/maps/search`,
   );
 
   const handleSubmit = async (e: React.FormEvent, search: string) => {
@@ -31,11 +31,7 @@ export default function SearchBar({
   async function fetchResults(search: string) {
     const searchResults = await provider.search({ query: search });
 
-    const filteredSearchResults = searchResults.filter((searchResult) =>
-      searchResult.raw.display_name.includes("Strasbourg")
-    );
-
-    setSearchResults(filteredSearchResults);
+    setSearchResults(searchResults);
   }
 
   return (
