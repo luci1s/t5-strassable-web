@@ -25,9 +25,7 @@ import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
 import SecurityPointMarker from "@/components/map/SecurityPointMarker.tsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
-import CoursePolyline, {
-  getCrossIcon,
-} from "@/components/map/CoursePolyline.tsx";
+import CoursePolyline, { getCrossIcon } from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
 import { api } from "@/lib/api.ts";
@@ -35,8 +33,8 @@ import type {
   GetAllPointsToSecureResponse as PointToSecure,
   PointType,
   CreateGeometryDto,
+  CreateSafetyEquipmentDto,
 } from "@/api";
-
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -67,8 +65,15 @@ interface MapProps {
   editedPoint: PointToSecure | null;
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
+
+  // affichage
   polylines: PolylineEquipment[];
   setPolylines: (polylines: PolylineEquipment[]) => void;
+
+  // IMPORTANT: pour créer via API il faut l’ID "safetyEquipmentTypeLengthId"
+  // -> on le passe depuis le parent (RouteComponent) pour rester "minimal"
+  selectedSafetyEquipmentTypeLengthId?: string | null;
+
   onSelectSecurityPoint?: (p: PointToSecure | null) => void;
 }
 
@@ -107,6 +112,7 @@ export default function Map({
   areas,
   polylines,
   setPolylines,
+  selectedSafetyEquipmentTypeLengthId,
   onSelectSecurityPoint,
 }: MapProps) {
   const queryClient = useQueryClient();
@@ -128,7 +134,6 @@ export default function Map({
     enabled: editedPoint !== null,
   });
 
-
   /** MUTATION → CREATE GEOMETRY (V2) */
   const createGeometryMutation = useMutation({
     mutationFn: async ({ type, geometry }: CreateGeometryPayload) => {
@@ -141,7 +146,7 @@ export default function Map({
       const nowLabel = new Date().toISOString().slice(0, 16).replace("T", " ");
 
       const payload: CreateGeometryDto = {
-        type: type, // "AREA" | "ROUTE"
+        type,
         name: type === "ROUTE" ? `Parcours ${nowLabel}` : `Zone ${nowLabel}`,
         points: pointsDto,
         ...(type === "ROUTE"
@@ -155,11 +160,19 @@ export default function Map({
           : {}),
       };
 
-
       return api.geometry.geometryControllerCreateV2(projectId, payload);
     },
   });
 
+  /** MUTATION → CREATE SAFETY EQUIPMENT (V2) */
+  const createSafetyEquipmentMutation = useMutation({
+    mutationFn: async (payload: CreateSafetyEquipmentDto) => {
+      return api.safetyEquipment.safetyEquipmentControllerCreateV2(
+        projectId,
+        payload
+      );
+    },
+  });
 
   /** Bounds */
   const maxDisplayBounds: LatLngBoundsExpression = [
@@ -249,7 +262,7 @@ export default function Map({
     if (next) setGeom(next);
   }
 
-  /** Reset edited point position (coords = editedPointData.data.point.*) */
+  /** Reset edited point position */
   const handleResetEditedPointPosition = () => {
     const data = editedPointData?.data;
     if (!data || !editedPoint) return;
@@ -298,13 +311,10 @@ export default function Map({
     if (editedPoint || newPointPosition) return;
 
     if (selectedPoint?.id === p.id) onSelectSecurityPoint?.(null);
-    else {
-      onSelectSecurityPoint?.(p);
-    } 
+    else onSelectSecurityPoint?.(p);
   };
 
-
-  /** Validate (create geometry) */
+  /** Validate (create geometry / equipment) */
   const handleValidateInternal = async () => {
     if (!drawingMode) {
       handleValidate();
@@ -327,7 +337,33 @@ export default function Map({
       }
 
       if (drawingMode === "polylineEquipment" && newPolyline.length > 0) {
-        setPolylines([...polylines, newPolyline]);
+        // ---- API LINK HERE ----
+        if (!selectedSafetyEquipmentTypeLengthId) {
+          showWarning("Choisis un équipement.");
+          return;
+        }
+
+        const points = newPolyline.map(([lat, lng], rank) => ({
+          latitude: lat,
+          longitude: lng,
+          rank,
+        }));
+
+        const now = new Date();
+        // minimal: 1h par défaut (à remplacer par ton timeline plus tard)
+        const payload: CreateSafetyEquipmentDto = {
+          points,
+          safetyEquipmentTypeLengthId: selectedSafetyEquipmentTypeLengthId,
+          setAt: now.toISOString(),
+          unsetAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+        };
+
+        await createSafetyEquipmentMutation.mutateAsync(payload);
+
+        // On ne push plus en local, on laisse l’API devenir la source de vérité
+        await queryClient.invalidateQueries({
+          queryKey: ["safetyEquipments", projectId],
+        });
       }
 
       await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
@@ -355,7 +391,11 @@ export default function Map({
       />
 
       <MapScreenshotEvent getBounds={getScreenshotBounds} />
-      { searchPosition ? <MapFlyTo newPosition={searchPosition} /> : <MapFlyTo newPosition={securityPointPosition} />}
+      {searchPosition ? (
+        <MapFlyTo newPosition={searchPosition} />
+      ) : (
+        <MapFlyTo newPosition={securityPointPosition} />
+      )}
       <MapClickEvent handleMapClick={handleMapClick} />
 
       {searchPosition && <Marker position={searchPosition} />}
@@ -413,12 +453,12 @@ export default function Map({
         <Marker position={newPointPosition} icon={getNewPointIcon()} />
       )}
 
-      {/* Equipments polylines */}
-      {polylines &&
-        polylines.map((polyline, index) => (
-          <EquipmentPolyline key={index} positions={polyline} barLength={3} />
-        ))}
+      {/* Equipments polylines (API source) */}
+      {polylines?.map((polyline, index) => (
+        <EquipmentPolyline key={index} positions={polyline} barLength={3} />
+      ))}
 
+      {/* Preview current drawing */}
       {newPolyline && <EquipmentPolyline positions={newPolyline} barLength={3} />}
 
       {newPolyline.length > 0 &&
