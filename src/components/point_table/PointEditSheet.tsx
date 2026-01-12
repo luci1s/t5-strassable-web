@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { Point } from "./point";
-import type { EquipmentType } from "../equipments_table/equipement";
+import { useEffect, useMemo, useState } from "react";
+import type {
+  GetPointToSecureResponse,
+  GetSafetyEquipmentTypeResponse,
+  UpdatePointToSecureDto,
+} from "@/api";
 
 import {
   Sheet,
@@ -12,9 +15,9 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -22,23 +25,55 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
+
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  point: Point | null;
-  onSave: (updated: Point) => void;
+
+  projectId: string;
+  pointId: string | null;
+
+  safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[];
+
+  onSave: (dto: UpdatePointToSecureDto) => void;
 };
 
-export function PointsEditSheet({ open, onOpenChange, point, onSave }: Props) {
-  const [form, setForm] = useState<Point | null>(null);
+export function PointsEditSheet({
+  open,
+  onOpenChange,
+  projectId,
+  pointId,
+  safetyEquipmentTypes,
+  onSave,
+}: Props) {
+  const { data: detailsRes } = useQuery({
+    queryKey: ["pointToSecure", projectId, pointId],
+    queryFn: () => api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId!),
+    enabled: open && !!pointId,
+  });
+
+  const details: GetPointToSecureResponse | undefined = detailsRes?.data;
+
+  const [comment, setComment] = useState("");
+  const [isTreated, setIsTreated] = useState(false);
+  const [safetyEquipmentTypeId, setSafetyEquipmentTypeId] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    setForm(point);
-  }, [point]);
+    if (!details) return;
+    setComment(details.comment ?? "");
+    setIsTreated(details.isTreated);
+    setSafetyEquipmentTypeId(details.safetyEquipmentTypeId ?? undefined);
+  }, [details]);
 
-  if (!form) return null;
+  const localisation = useMemo(() => {
+    if (!details) return "";
+    return `${details.point.latitude}, ${details.point.longitude}`;
+  }, [details]);
+
+  if (!pointId) return null;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -48,39 +83,41 @@ export function PointsEditSheet({ open, onOpenChange, point, onSave }: Props) {
         </SheetHeader>
 
         <div className="grid gap-6 px-4 py-4 flex-1 overflow-y-auto">
-          {/* Localisation */}
+          {/* Localisation readonly */}
           <div className="grid gap-2">
             <Label>Localisation</Label>
-            <Input
-              value={form.localisation}
-              onChange={(e) =>
-                setForm({ ...form, localisation: e.target.value })
-              }
-            />
+            <div className="text-sm text-muted-foreground">{localisation || "—"}</div>
           </div>
 
-          {/* Type équipement */}
+          {/* Traité */}
+          <div className="flex items-center gap-2">
+            <Checkbox
+              checked={isTreated}
+              onCheckedChange={(v) => setIsTreated(Boolean(v))}
+            />
+            <Label>Traité</Label>
+          </div>
+
+          {/* Type équipement (optionnel) */}
           <div className="grid gap-2">
             <Label>Type d’équipement</Label>
             <Select
-              value={form.typeEquipement ?? ""}
-              onValueChange={(value) =>
-                setForm({
-                  ...form,
-                  typeEquipement: value as EquipmentType,
-                })
-              }
+              value={safetyEquipmentTypeId ?? "__none__"}
+              onValueChange={(v) => {
+                if (v === "__none__") setSafetyEquipmentTypeId(undefined);
+                else setSafetyEquipmentTypeId(v);
+              }}
             >
               <SelectTrigger>
                 <SelectValue placeholder="— Aucun —" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="gba">GBA</SelectItem>
-                <SelectItem value="bloc_beton">Bloc béton</SelectItem>
-                <SelectItem value="vauban">Vauban</SelectItem>
-                <SelectItem value="heras">Héras</SelectItem>
-                <SelectItem value="obstacle">Obstacle</SelectItem>
-                <SelectItem value="engin_blocage">Engin de blocage</SelectItem>
+                <SelectItem value="__none__">— Aucun —</SelectItem>
+                {safetyEquipmentTypes.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -89,45 +126,25 @@ export function PointsEditSheet({ open, onOpenChange, point, onSave }: Props) {
           <div className="grid gap-2">
             <Label>Commentaire</Label>
             <Textarea
-              value={form.commentaire ?? ""}
-              onChange={(e) =>
-                setForm({ ...form, commentaire: e.target.value })
-              }
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
               placeholder="Commentaire terrain..."
             />
-          </div>
-
-          {/* Photos */}
-          <div className="grid gap-2">
-            <Label>Photos</Label>
-
-            {form.photos && form.photos.length > 0 ? (
-              <div className="grid grid-cols-3 gap-3">
-                {form.photos.map((src, index) => (
-                  <div
-                    key={index}
-                    className="aspect-square overflow-hidden rounded-md border"
-                  >
-                    <img
-                      src={src}
-                      alt={`Photo ${index + 1}`}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Aucune photo associée à ce point
-              </p>
-            )}
           </div>
         </div>
 
         <SheetFooter>
           <Button
             onClick={() => {
-              onSave(form);
+              const dto: UpdatePointToSecureDto = {
+                comment: comment.length ? comment : undefined,
+                isTreated,
+                ...(safetyEquipmentTypeId
+                  ? { safetyEquipmentTypeId }
+                  : {}),
+              };
+
+              onSave(dto);
               onOpenChange(false);
             }}
           >

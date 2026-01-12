@@ -23,9 +23,71 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface Action {
+    'id': string;
+    'safetyEquipmentId': string;
+    'teamId'?: string;
+    'type': ActionType;
+    'realizedAt': string;
+    'createdAt': string;
+    'updatedAt': string;
+}
+
+
+
+export const ActionType = {
+    Set: 'SET',
+    Unset: 'UNSET'
+} as const;
+
+export type ActionType = typeof ActionType[keyof typeof ActionType];
+
+
+export interface ActionsAndSafetyEquipmentTypeLength {
+    'id': string;
+    'projectId': string;
+    'safetyEquipmentTypeLengthId': string;
+    'safetyEquipmentTypeLengthCount': number;
+    'createdAt': string;
+    'updatedAt': string;
+    'actions': Array<Action>;
+    'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
+    'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+}
+export interface AttentionPoint {
+    'id': string;
+    'projectId': string;
+    'pointId': string;
+    'description': string;
+    'createdAt': string;
+}
+export interface CreateAttentionPointDto {
+    /**
+     * Coordonnées géographiques du point d\'attention. Objet contenant les informations de localisation du point. @required
+     */
+    'point': CreatePointDto;
+    /**
+     * Description du point d\'attention. Texte explicatif détaillant le point d\'attention à créer. @required
+     */
+    'description': string;
+}
 export interface CreateGeometryDto {
+    /**
+     * Type de géométrie à créer. Définit le type de géométrie @required
+     */
     'type': CreateGeometryDtoTypeEnum;
-    'points': Array<CreatePointDto>;
+    /**
+     * Points constituant la géométrie. Liste ordonnée de points définissant la forme de la géométrie. Doit contenir au minimum 2 points. @required
+     */
+    'points': Array<CreateRankedPointDto>;
+    /**
+     * Informations sur la route. Données spécifiques à une route, requises uniquement si le type est ROUTE. @optional
+     */
+    'route'?: CreateRouteDto;
+    /**
+     * Nom de la géométrie. Libellé identifiant la géométrie. @required
+     */
+    'name': string;
 }
 
 export const CreateGeometryDtoTypeEnum = {
@@ -35,36 +97,145 @@ export const CreateGeometryDtoTypeEnum = {
 
 export type CreateGeometryDtoTypeEnum = typeof CreateGeometryDtoTypeEnum[keyof typeof CreateGeometryDtoTypeEnum];
 
-export interface CreateInterestPointDto {
-    'title': string;
-    'securityElementType': object;
-    'securityElementCount': number;
-    'setAt'?: string;
-    'unsetAt'?: string;
-    'comment'?: string;
-    'latitude': number;
-    'longitude': number;
-}
 export interface CreateMemberDto {
+    /**
+     * Identifiant de l\'utilisateur. Référence l\'utilisateur à ajouter comme membre de l\'équipe. @required
+     */
     'userId': string;
 }
 export interface CreatePointDto {
+    /**
+     * Latitude du point. Coordonnée géographique en degrés décimaux. @required
+     */
     'latitude': number;
+    /**
+     * Longitude du point. Coordonnée géographique en degrés décimaux. @required
+     */
     'longitude': number;
-    'rank': number;
+}
+export interface CreatePointToSecureDto {
+    /**
+     * Coordonnées géographiques du point à sécuriser. Objet contenant les informations de localisation du point. @required
+     */
+    'point': CreatePointDto;
+    /**
+     * Identifiant du type d\'équipement de sécurité. Référence le type d\'équipement de sécurité à installer au point. @optional
+     */
+    'safetyEquipmentTypeId'?: string;
+    /**
+     * Commentaire additionnel. Texte libre pour ajouter des précisions sur le point à sécuriser. @optional
+     */
+    'comment'?: string;
+    /**
+     * Indicateur de traitement du point. Spécifie si le point à sécuriser a déjà été traité ou non. @required
+     */
+    'isTreated': boolean;
 }
 export interface CreateProjectDto {
+    /**
+     * Nom du projet. Doit contenir au minimum 5 caractères. @required
+     */
     'name': string;
+    /**
+     * Identifiants des équipes associées au projet. Tableau contenant les IDs des équipes participant au projet. @required
+     */
     'teamIds': Array<string>;
-    'date'?: string;
+    /**
+     * Date de début du projet. Date à laquelle le projet commence. @optional
+     */
+    'startAtDate'?: string;
+    /**
+     * Date de fin du projet. Date à laquelle le projet se termine. Doit être supérieure à la date de début. @optional
+     */
+    'endAtDate'?: string;
+}
+export interface CreateRankedPointDto {
+    /**
+     * Latitude du point. Coordonnée géographique en degrés décimaux. @required
+     */
+    'latitude': number;
+    /**
+     * Longitude du point. Coordonnée géographique en degrés décimaux. @required
+     */
+    'longitude': number;
+    /**
+     * Rang du point. Définit la position du point dans un ordre de classement. Doit être supérieur ou égal à 0. @required
+     */
+    'rank': number;
+}
+export interface CreateRouteDto {
+    /**
+     * Date et heure de début de la course @required
+     */
+    'startAt': string;
+    /**
+     * Estimation de la vitesse du participant le plus lent. Vitesse estimée en km/h @required
+     */
+    'slowerParticipantSpeedEstimate': number;
+    /**
+     * Estimation de la vitesse du participant le plus rapide. Vitesse estimée en km/h. Doit être supérieure à la vitesse du participant le plus lent et au minimum 1. @required
+     */
+    'fasterParticipantSpeedEstimate': number;
+}
+export interface CreateSafetyEquipmentDto {
+    /**
+     * Points constituant l\'équipement de sécurité. Tableau ordonné de points définissant l\'emplacement de l\'équipement. Doit contenir au minimum 1 point. @required
+     */
+    'points': Array<CreateRankedPointDto>;
+    /**
+     * Identifiant du type de longueur d\'équipement de sécurité. Référence le type et la longueur de l\'équipement de sécurité à installer. @required
+     */
+    'safetyEquipmentTypeLengthId': string;
+    /**
+     * Date de mise en place de l\'équipement. Date à laquelle l\'équipement de sécurité est installé. @required
+     */
+    'setAt': string;
+    /**
+     * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
+     */
+    'unsetAt': string;
 }
 export interface CreateTeamDto {
+    /**
+     * Nom de l\'équipe. Libellé identifiant l\'équipe. Doit contenir au minimum 5 caractères. @required
+     */
     'name': string;
+    /**
+     * Identifiants des membres de l\'équipe. Tableau contenant les identifiants des utilisateurs membres de l\'équipe. @required
+     */
     'members': Array<string>;
+}
+export interface CreateTransferDto {
+    /**
+     * Type de transfert. Définit la nature du transfert à effectuer. @required
+     */
+    'type': CreateTransferDtoTypeEnum;
+}
+
+export const CreateTransferDtoTypeEnum = {
+    AppToSoftware: 'APP_TO_SOFTWARE',
+    SoftwareToApp: 'SOFTWARE_TO_APP',
+    SoftwareToAppPlanning: 'SOFTWARE_TO_APP_PLANNING'
+} as const;
+
+export type CreateTransferDtoTypeEnum = typeof CreateTransferDtoTypeEnum[keyof typeof CreateTransferDtoTypeEnum];
+
+export interface CreateTransferResponse {
+    'ip': string;
+    'port': number;
+    'projectId'?: string;
+    'transferId': string;
+}
+export interface ExportPlanningDataDto {
+    /**
+     * Identifiant de l\'équipe. Référence l\'équipe dont les données de planification doivent être exportées. @required
+     */
+    'teamId': string;
 }
 export interface Geometry {
     'id': string;
     'projectId': string;
+    'name': string;
     'type': GeometryType;
     'createdAt': string;
     'updatedAt': string;
@@ -80,105 +251,347 @@ export const GeometryType = {
 export type GeometryType = typeof GeometryType[keyof typeof GeometryType];
 
 
-export interface InterestPoint {
+export interface GetAdminResponse {
+    'id'?: string;
+}
+export interface GetAllPointsToSecureResponse {
     'id': string;
     'projectId': string;
-    'title': string;
-    'securityElementType': SecurityElementType;
-    'securityElementCount': number;
-    'setAt'?: string;
-    'unsetAt'?: string;
+    'pointId': string;
+    'safetyEquipmentTypeId'?: string;
     'comment'?: string;
-    'latitude': number;
-    'longitude': number;
+    'isTreated': boolean;
     'createdAt': string;
     'updatedAt': string;
+    'point': Point;
+}
+export interface GetAllSafetyEquipmentsResponse {
+    'id': string;
+    'projectId': string;
+    'safetyEquipmentTypeLengthId': string;
+    'safetyEquipmentTypeLengthCount': number;
+    'createdAt': string;
+    'updatedAt': string;
+    'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
+    'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+}
+export interface GetAttentionPointsResponse {
+    'id': string;
+    'projectId': string;
+    'pointId': string;
+    'description': string;
+    'createdAt': string;
+    'point': Point;
+}
+export interface GetGeometryResponse {
+    'id': string;
+    'projectId': string;
+    'name': string;
+    'type': GeometryType;
+    'createdAt': string;
+    'updatedAt': string;
+    'route'?: Route;
+    'geometryPoints': Array<IntersectionGeometryPointPickTypeClass>;
 }
 
 
-export interface IntersectionTeamOmitTypeClass {
+export interface GetMemberResponse {
     'id': string;
+    'name': string;
+}
+export interface GetPointToSecureResponse {
+    'id': string;
+    'projectId': string;
+    'pointId': string;
+    'safetyEquipmentTypeId'?: string;
+    'comment'?: string;
+    'isTreated': boolean;
+    'createdAt': string;
+    'updatedAt': string;
+    'safetyEquipmentType'?: SafetyEquipmentType;
+    'point': Point;
+    'photos': Array<PickTypeClass>;
+}
+export interface GetSafetyEquipmentResponse {
+    'id': string;
+    'projectId': string;
+    'safetyEquipmentTypeLengthId': string;
+    'safetyEquipmentTypeLengthCount': number;
+    'createdAt': string;
+    'updatedAt': string;
+    'actions': Array<Action>;
+    'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
+    'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+}
+export interface GetSafetyEquipmentTypeResponse {
+    'id': string;
+    'name': string;
+    'model': SafetyEquipmentTypeModel;
+    'createdAt': string;
+    'lengths': Array<SafetyEquipmentTypeLength>;
+}
+
+
+export interface GetTeamResponse {
+    'id': string;
+    'projectId': string;
     'name': string;
     'createdAt': string;
     'updatedAt': string;
     'users': Array<User>;
 }
-export interface PartialTypeClass {
-    'id'?: string;
+export interface GetTransferPlanningResponse {
+    'id': string;
+    'name': string;
+    'startAtDate'?: string;
+    'endAtDate'?: string;
+    'createdAt': string;
+    'updatedAt': string;
+    'safetyEquipments': Array<ActionsAndSafetyEquipmentTypeLength>;
+}
+export interface GetTransferResponse {
+    'type': TransferType;
+    'data'?: ProjectAndTeams;
+}
+
+
+export interface IntersectionGeometryGeometryPoints {
+    'id': string;
+    'projectId': string;
+    'name': string;
+    'type': GeometryType;
+    'createdAt': string;
+    'updatedAt': string;
+    'geometryPoints': Array<IntersectionGeometryPointPickTypeClass>;
+}
+
+
+export interface IntersectionGeometryPointPickTypeClass {
+    'id': string;
+    'geometryId': string;
+    'pointId': string;
+    'rank': number;
+    'createdAt': string;
+    'updatedAt': string;
+    'point': Point;
+}
+export interface IntersectionProjectGeometries {
+    'id': string;
+    'name': string;
+    'startAtDate'?: string;
+    'endAtDate'?: string;
+    'createdAt': string;
+    'updatedAt': string;
+    'geometries': Array<IntersectionGeometryGeometryPoints>;
+}
+export interface IntersectionSafetyEquipmentPointPickTypeClass {
+    'id': string;
+    'safetyEquipmentId': string;
+    'pointId': string;
+    'rank': number;
+    'createdAt': string;
+    'updatedAt': string;
+    'point': Point;
+}
+export interface IntersectionSafetyEquipmentTypeLengthPickTypeClass {
+    'id': string;
+    'safetyEquipmentTypeId': string;
+    'length': number;
+    'createdAt': string;
+    'safetyEquipmentType': SafetyEquipmentType;
+}
+export interface OmitTypeClass {
+    'id': string;
+    'name': string;
 }
 export interface PickTypeClass {
     'id': string;
 }
 export interface Point {
     'id': string;
-    'geometryId': string;
+    'type': PointType;
     'latitude': number;
     'longitude': number;
-    'rank': number;
     'createdAt': string;
     'updatedAt': string;
 }
+
+
+export interface PointToSecure {
+    'id': string;
+    'projectId': string;
+    'pointId': string;
+    'safetyEquipmentTypeId'?: string;
+    'comment'?: string;
+    'isTreated': boolean;
+    'createdAt': string;
+    'updatedAt': string;
+}
+
+export const PointType = {
+    Geometry: 'GEOMETRY',
+    SafetyEquipment: 'SAFETY_EQUIPMENT',
+    PointToSecure: 'POINT_TO_SECURE',
+    AttentionPoint: 'ATTENTION_POINT'
+} as const;
+
+export type PointType = typeof PointType[keyof typeof PointType];
+
+
 export interface Project {
     'id': string;
     'name': string;
-    'date'?: string;
+    'startAtDate'?: string;
+    'endAtDate'?: string;
     'createdAt': string;
     'updatedAt': string;
 }
+export interface ProjectAndTeams {
+    'teams'?: Array<OmitTypeClass>;
+    'project'?: ProjectDetailsAndSafetyEquipmentTypes;
+}
+export interface ProjectDetailsAndSafetyEquipmentTypes {
+    'details': IntersectionProjectGeometries;
+    'safetyEquipmentTypes': Array<SafetyEquipmentType>;
+}
+export interface Route {
+    'id': string;
+    'geometryId': string;
+    'startAt': string;
+    'slowerParticipantSpeedEstimate': number;
+    'fasterParticipantSpeedEstimate': number;
+    'createdAt': string;
+    'updatedAt': string;
+}
+export interface SafetyEquipment {
+    'id': string;
+    'projectId': string;
+    'safetyEquipmentTypeLengthId': string;
+    'safetyEquipmentTypeLengthCount': number;
+    'createdAt': string;
+    'updatedAt': string;
+}
+export interface SafetyEquipmentType {
+    'id': string;
+    'name': string;
+    'model': SafetyEquipmentTypeModel;
+    'createdAt': string;
+}
 
-export const SecurityElementType = {
-    ReinforcedConcreteGuardrails: 'REINFORCED_CONCRETE_GUARDRAILS',
-    ConcreteBlocks: 'CONCRETE_BLOCKS',
-    VaubanBarriers: 'VAUBAN_BARRIERS',
-    HerasBarriers: 'HERAS_BARRIERS',
-    Obstacles: 'OBSTACLES',
-    BlockingVehicle: 'BLOCKING_VEHICLE',
-    Other: 'OTHER'
+
+export interface SafetyEquipmentTypeLength {
+    'id': string;
+    'safetyEquipmentTypeId': string;
+    'length': number;
+    'createdAt': string;
+}
+
+export const SafetyEquipmentTypeModel = {
+    Vehicle: 'VEHICLE',
+    Obstacle: 'OBSTACLE'
 } as const;
 
-export type SecurityElementType = typeof SecurityElementType[keyof typeof SecurityElementType];
+export type SafetyEquipmentTypeModel = typeof SafetyEquipmentTypeModel[keyof typeof SafetyEquipmentTypeModel];
 
 
 export interface Team {
     'id': string;
+    'projectId': string;
     'name': string;
     'createdAt': string;
     'updatedAt': string;
 }
-export interface UpdateGeometryDto {
-    'type'?: UpdateGeometryDtoTypeEnum;
-}
 
-export const UpdateGeometryDtoTypeEnum = {
-    Area: 'AREA',
-    Route: 'ROUTE'
+export const TransferType = {
+    AppToSoftware: 'APP_TO_SOFTWARE',
+    SoftwareToApp: 'SOFTWARE_TO_APP',
+    SoftwareToAppPlanning: 'SOFTWARE_TO_APP_PLANNING'
 } as const;
 
-export type UpdateGeometryDtoTypeEnum = typeof UpdateGeometryDtoTypeEnum[keyof typeof UpdateGeometryDtoTypeEnum];
+export type TransferType = typeof TransferType[keyof typeof TransferType];
 
-export interface UpdateInterestPointDto {
-    'title'?: string;
-    'securityElementType'?: object;
-    'securityElementCount'?: number;
-    'setAt'?: string;
-    'unsetAt'?: string;
-    'comment'?: string;
-    'latitude'?: number;
-    'longitude'?: number;
+
+export interface UpdateActionDto {
+    /**
+     * Identifiant de l\'équipe responsable. Référence l\'équipe chargée d\'effectuer l\'action. @required
+     */
+    'teamId': string;
 }
-export interface UpdatePointDto {
-    'latitude'?: number;
-    'longitude'?: number;
-    'rank'?: number;
+export interface UpdateGeometryDto {
+    /**
+     * Points constituant la géométrie. Liste ordonnée de points définissant la forme de la géométrie. Doit contenir au minimum 2 points. @required
+     */
+    'points'?: Array<CreateRankedPointDto>;
+    /**
+     * Informations sur la route. Données spécifiques à une route, requises uniquement si le type est ROUTE. @optional
+     */
+    'route'?: CreateRouteDto;
+    /**
+     * Nom de la géométrie. Libellé identifiant la géométrie. @required
+     */
+    'name'?: string;
+}
+export interface UpdatePointToSecureDto {
+    /**
+     * Coordonnées géographiques du point à sécuriser. Objet contenant les informations de localisation du point. @required
+     */
+    'point'?: CreatePointDto;
+    /**
+     * Identifiant du type d\'équipement de sécurité. Référence le type d\'équipement de sécurité à installer au point. @optional
+     */
+    'safetyEquipmentTypeId'?: string;
+    /**
+     * Commentaire additionnel. Texte libre pour ajouter des précisions sur le point à sécuriser. @optional
+     */
+    'comment'?: string;
+    /**
+     * Indicateur de traitement du point. Spécifie si le point à sécuriser a déjà été traité ou non. @required
+     */
+    'isTreated'?: boolean;
 }
 export interface UpdateProjectDto {
+    /**
+     * Nom du projet. Doit contenir au minimum 5 caractères. @required
+     */
     'name'?: string;
+    /**
+     * Identifiants des équipes associées au projet. Tableau contenant les IDs des équipes participant au projet. @required
+     */
     'teamIds'?: Array<string>;
-    'date'?: string;
+    /**
+     * Date de début du projet. Date à laquelle le projet commence. @optional
+     */
+    'startAtDate'?: string;
+    /**
+     * Date de fin du projet. Date à laquelle le projet se termine. Doit être supérieure à la date de début. @optional
+     */
+    'endAtDate'?: string;
+}
+export interface UpdateSafetyEquipmentDto {
+    /**
+     * Points constituant l\'équipement de sécurité. Tableau ordonné de points définissant l\'emplacement de l\'équipement. Doit contenir au minimum 1 point. @required
+     */
+    'points'?: Array<CreateRankedPointDto>;
+    /**
+     * Identifiant du type de longueur d\'équipement de sécurité. Référence le type et la longueur de l\'équipement de sécurité à installer. @required
+     */
+    'safetyEquipmentTypeLengthId'?: string;
+    /**
+     * Date de mise en place de l\'équipement. Date à laquelle l\'équipement de sécurité est installé. @required
+     */
+    'setAt'?: string;
+    /**
+     * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
+     */
+    'unsetAt'?: string;
 }
 export interface UpdateTeamDto {
+    'addMembers': Array<string>;
+    'removeMembers': Array<string>;
+    /**
+     * Nom de l\'équipe. Libellé identifiant l\'équipe. Doit contenir au minimum 5 caractères. @required
+     */
     'name'?: string;
-    'members'?: Array<string>;
 }
 export interface User {
     'id': string;
@@ -207,12 +620,167 @@ export type UserRole = typeof UserRole[keyof typeof UserRole];
 
 
 /**
+ * ActionApi - axios parameter creator
+ */
+export const ActionApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Met à jour une action spécifique d\'un équipement de sécurité.
+         * @param {string} projectId 
+         * @param {string} safetyEquipmentId 
+         * @param {string} id 
+         * @param {UpdateActionDto} updateActionDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        actionControllerUpdateV2: async (projectId: string, safetyEquipmentId: string, id: string, updateActionDto: UpdateActionDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('actionControllerUpdateV2', 'projectId', projectId)
+            // verify required parameter 'safetyEquipmentId' is not null or undefined
+            assertParamExists('actionControllerUpdateV2', 'safetyEquipmentId', safetyEquipmentId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('actionControllerUpdateV2', 'id', id)
+            // verify required parameter 'updateActionDto' is not null or undefined
+            assertParamExists('actionControllerUpdateV2', 'updateActionDto', updateActionDto)
+            const localVarPath = `/v2/projects/{projectId}/safety-equipment/{safetyEquipmentId}/actions/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"safetyEquipmentId"}}`, encodeURIComponent(String(safetyEquipmentId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateActionDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * ActionApi - functional programming interface
+ */
+export const ActionApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = ActionApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Met à jour une action spécifique d\'un équipement de sécurité.
+         * @param {string} projectId 
+         * @param {string} safetyEquipmentId 
+         * @param {string} id 
+         * @param {UpdateActionDto} updateActionDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async actionControllerUpdateV2(projectId: string, safetyEquipmentId: string, id: string, updateActionDto: UpdateActionDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.actionControllerUpdateV2(projectId, safetyEquipmentId, id, updateActionDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ActionApi.actionControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * ActionApi - factory interface
+ */
+export const ActionApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = ActionApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Met à jour une action spécifique d\'un équipement de sécurité.
+         * @param {string} projectId 
+         * @param {string} safetyEquipmentId 
+         * @param {string} id 
+         * @param {UpdateActionDto} updateActionDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        actionControllerUpdateV2(projectId: string, safetyEquipmentId: string, id: string, updateActionDto: UpdateActionDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.actionControllerUpdateV2(projectId, safetyEquipmentId, id, updateActionDto, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * ActionApi - object-oriented interface
+ */
+export class ActionApi extends BaseAPI {
+    /**
+     * 
+     * @summary Met à jour une action spécifique d\'un équipement de sécurité.
+     * @param {string} projectId 
+     * @param {string} safetyEquipmentId 
+     * @param {string} id 
+     * @param {UpdateActionDto} updateActionDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public actionControllerUpdateV2(projectId: string, safetyEquipmentId: string, id: string, updateActionDto: UpdateActionDto, options?: RawAxiosRequestConfig) {
+        return ActionApiFp(this.configuration).actionControllerUpdateV2(projectId, safetyEquipmentId, id, updateActionDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
  * AppApi - axios parameter creator
  */
 export const AppApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Récupère tous les types d\'équipements de sécurité disponibles.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        appControllerFindAllSafetyEquipmentTypes: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/safety-equipment-types`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -251,6 +819,19 @@ export const AppApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Récupère tous les types d\'équipements de sécurité disponibles.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async appControllerFindAllSafetyEquipmentTypes(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetSafetyEquipmentTypeResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.appControllerFindAllSafetyEquipmentTypes(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AppApi.appControllerFindAllSafetyEquipmentTypes']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -271,6 +852,16 @@ export const AppApiFactory = function (configuration?: Configuration, basePath?:
     return {
         /**
          * 
+         * @summary Récupère tous les types d\'équipements de sécurité disponibles.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        appControllerFindAllSafetyEquipmentTypes(options?: RawAxiosRequestConfig): AxiosPromise<Array<GetSafetyEquipmentTypeResponse>> {
+            return localVarFp.appControllerFindAllSafetyEquipmentTypes(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -286,11 +877,350 @@ export const AppApiFactory = function (configuration?: Configuration, basePath?:
 export class AppApi extends BaseAPI {
     /**
      * 
+     * @summary Récupère tous les types d\'équipements de sécurité disponibles.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public appControllerFindAllSafetyEquipmentTypes(options?: RawAxiosRequestConfig) {
+        return AppApiFp(this.configuration).appControllerFindAllSafetyEquipmentTypes(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Récupère l\'adresse IP du serveur.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public appControllerGetIpAddress(options?: RawAxiosRequestConfig) {
         return AppApiFp(this.configuration).appControllerGetIpAddress(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * AttentionPointApi - axios parameter creator
+ */
+export const AttentionPointApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau point d\'attention pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateAttentionPointDto} createAttentionPointDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerCreateV2: async (projectId: string, createAttentionPointDto: CreateAttentionPointDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('attentionPointControllerCreateV2', 'projectId', projectId)
+            // verify required parameter 'createAttentionPointDto' is not null or undefined
+            assertParamExists('attentionPointControllerCreateV2', 'createAttentionPointDto', createAttentionPointDto)
+            const localVarPath = `/v2/projects/{projectId}/attention-points`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createAttentionPointDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Récupère tous les points d\'attention d\'un projet spécifique.
+         * @param {string} projectId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerFindAllV2: async (projectId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('attentionPointControllerFindAllV2', 'projectId', projectId)
+            const localVarPath = `/v2/projects/{projectId}/attention-points`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Récupère un point d\'attention spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerFindOneV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('attentionPointControllerFindOneV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('attentionPointControllerFindOneV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/attention-points/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime un point d\'attention spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerRemoveV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('attentionPointControllerRemoveV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('attentionPointControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/attention-points/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * AttentionPointApi - functional programming interface
+ */
+export const AttentionPointApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = AttentionPointApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau point d\'attention pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateAttentionPointDto} createAttentionPointDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async attentionPointControllerCreateV2(projectId: string, createAttentionPointDto: CreateAttentionPointDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AttentionPoint>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.attentionPointControllerCreateV2(projectId, createAttentionPointDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AttentionPointApi.attentionPointControllerCreateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Récupère tous les points d\'attention d\'un projet spécifique.
+         * @param {string} projectId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async attentionPointControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetAttentionPointsResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.attentionPointControllerFindAllV2(projectId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AttentionPointApi.attentionPointControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Récupère un point d\'attention spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async attentionPointControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetAttentionPointsResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.attentionPointControllerFindOneV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AttentionPointApi.attentionPointControllerFindOneV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Supprime un point d\'attention spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async attentionPointControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.attentionPointControllerRemoveV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AttentionPointApi.attentionPointControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * AttentionPointApi - factory interface
+ */
+export const AttentionPointApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = AttentionPointApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau point d\'attention pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateAttentionPointDto} createAttentionPointDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerCreateV2(projectId: string, createAttentionPointDto: CreateAttentionPointDto, options?: RawAxiosRequestConfig): AxiosPromise<AttentionPoint> {
+            return localVarFp.attentionPointControllerCreateV2(projectId, createAttentionPointDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Récupère tous les points d\'attention d\'un projet spécifique.
+         * @param {string} projectId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<GetAttentionPointsResponse>> {
+            return localVarFp.attentionPointControllerFindAllV2(projectId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Récupère un point d\'attention spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<GetAttentionPointsResponse> {
+            return localVarFp.attentionPointControllerFindOneV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Supprime un point d\'attention spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        attentionPointControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.attentionPointControllerRemoveV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * AttentionPointApi - object-oriented interface
+ */
+export class AttentionPointApi extends BaseAPI {
+    /**
+     * 
+     * @summary Crée un nouveau point d\'attention pour un projet spécifique.
+     * @param {string} projectId 
+     * @param {CreateAttentionPointDto} createAttentionPointDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public attentionPointControllerCreateV2(projectId: string, createAttentionPointDto: CreateAttentionPointDto, options?: RawAxiosRequestConfig) {
+        return AttentionPointApiFp(this.configuration).attentionPointControllerCreateV2(projectId, createAttentionPointDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Récupère tous les points d\'attention d\'un projet spécifique.
+     * @param {string} projectId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public attentionPointControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig) {
+        return AttentionPointApiFp(this.configuration).attentionPointControllerFindAllV2(projectId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Récupère un point d\'attention spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public attentionPointControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return AttentionPointApiFp(this.configuration).attentionPointControllerFindOneV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Supprime un point d\'attention spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public attentionPointControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return AttentionPointApiFp(this.configuration).attentionPointControllerRemoveV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -303,17 +1233,18 @@ export const GeometryApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
+         * @summary Crée une nouvelle géométrie pour un projet spécifique.
          * @param {string} projectId 
          * @param {CreateGeometryDto} createGeometryDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerCreateV1: async (projectId: string, createGeometryDto: CreateGeometryDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        geometryControllerCreateV2: async (projectId: string, createGeometryDto: CreateGeometryDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('geometryControllerCreateV1', 'projectId', projectId)
+            assertParamExists('geometryControllerCreateV2', 'projectId', projectId)
             // verify required parameter 'createGeometryDto' is not null or undefined
-            assertParamExists('geometryControllerCreateV1', 'createGeometryDto', createGeometryDto)
-            const localVarPath = `/v1/projects/{projectId}/geometries`
+            assertParamExists('geometryControllerCreateV2', 'createGeometryDto', createGeometryDto)
+            const localVarPath = `/v2/projects/{projectId}/geometries`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -342,14 +1273,15 @@ export const GeometryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
+         * @summary Récupère toutes les géométries d\'un projet spécifique.
          * @param {string} projectId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerFindAllV1: async (projectId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        geometryControllerFindAllV2: async (projectId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('geometryControllerFindAllV1', 'projectId', projectId)
-            const localVarPath = `/v1/projects/{projectId}/geometries`
+            assertParamExists('geometryControllerFindAllV2', 'projectId', projectId)
+            const localVarPath = `/v2/projects/{projectId}/geometries`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -375,17 +1307,18 @@ export const GeometryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
+         * @summary Récupère une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerFindOneV1: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        geometryControllerFindOneV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('geometryControllerFindOneV1', 'projectId', projectId)
+            assertParamExists('geometryControllerFindOneV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('geometryControllerFindOneV1', 'id', id)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{id}`
+            assertParamExists('geometryControllerFindOneV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/geometries/{id}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -412,17 +1345,18 @@ export const GeometryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
+         * @summary Supprime une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerRemoveV1: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        geometryControllerRemoveV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('geometryControllerRemoveV1', 'projectId', projectId)
+            assertParamExists('geometryControllerRemoveV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('geometryControllerRemoveV1', 'id', id)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{id}`
+            assertParamExists('geometryControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/geometries/{id}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -449,20 +1383,21 @@ export const GeometryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
+         * @summary Met à jour une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {UpdateGeometryDto} updateGeometryDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerUpdateV1: async (projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        geometryControllerUpdateV2: async (projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('geometryControllerUpdateV1', 'projectId', projectId)
+            assertParamExists('geometryControllerUpdateV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('geometryControllerUpdateV1', 'id', id)
+            assertParamExists('geometryControllerUpdateV2', 'id', id)
             // verify required parameter 'updateGeometryDto' is not null or undefined
-            assertParamExists('geometryControllerUpdateV1', 'updateGeometryDto', updateGeometryDto)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{id}`
+            assertParamExists('geometryControllerUpdateV2', 'updateGeometryDto', updateGeometryDto)
+            const localVarPath = `/v2/projects/{projectId}/geometries/{id}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -501,67 +1436,72 @@ export const GeometryApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Crée une nouvelle géométrie pour un projet spécifique.
          * @param {string} projectId 
          * @param {CreateGeometryDto} createGeometryDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async geometryControllerCreateV1(projectId: string, createGeometryDto: CreateGeometryDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Geometry>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerCreateV1(projectId, createGeometryDto, options);
+        async geometryControllerCreateV2(projectId: string, createGeometryDto: CreateGeometryDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Geometry>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerCreateV2(projectId, createGeometryDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerCreateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerCreateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère toutes les géométries d\'un projet spécifique.
          * @param {string} projectId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async geometryControllerFindAllV1(projectId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Geometry>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerFindAllV1(projectId, options);
+        async geometryControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetGeometryResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerFindAllV2(projectId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerFindAllV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
-         * @param {string} projectId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async geometryControllerFindOneV1(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Geometry>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerFindOneV1(projectId, id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerFindOneV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
+         * @summary Récupère une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async geometryControllerRemoveV1(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerRemoveV1(projectId, id, options);
+        async geometryControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetGeometryResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerFindOneV2(projectId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerRemoveV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerFindOneV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Supprime une géométrie spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async geometryControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerRemoveV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Met à jour une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {UpdateGeometryDto} updateGeometryDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async geometryControllerUpdateV1(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerUpdateV1(projectId, id, updateGeometryDto, options);
+        async geometryControllerUpdateV2(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.geometryControllerUpdateV2(projectId, id, updateGeometryDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerUpdateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['GeometryApi.geometryControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -575,53 +1515,58 @@ export const GeometryApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
+         * @summary Crée une nouvelle géométrie pour un projet spécifique.
          * @param {string} projectId 
          * @param {CreateGeometryDto} createGeometryDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerCreateV1(projectId: string, createGeometryDto: CreateGeometryDto, options?: RawAxiosRequestConfig): AxiosPromise<Geometry> {
-            return localVarFp.geometryControllerCreateV1(projectId, createGeometryDto, options).then((request) => request(axios, basePath));
+        geometryControllerCreateV2(projectId: string, createGeometryDto: CreateGeometryDto, options?: RawAxiosRequestConfig): AxiosPromise<Geometry> {
+            return localVarFp.geometryControllerCreateV2(projectId, createGeometryDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère toutes les géométries d\'un projet spécifique.
          * @param {string} projectId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerFindAllV1(projectId: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<Geometry>> {
-            return localVarFp.geometryControllerFindAllV1(projectId, options).then((request) => request(axios, basePath));
+        geometryControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<GetGeometryResponse>> {
+            return localVarFp.geometryControllerFindAllV2(projectId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
-         * @param {string} projectId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        geometryControllerFindOneV1(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<Geometry> {
-            return localVarFp.geometryControllerFindOneV1(projectId, id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
+         * @summary Récupère une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerRemoveV1(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.geometryControllerRemoveV1(projectId, id, options).then((request) => request(axios, basePath));
+        geometryControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<GetGeometryResponse> {
+            return localVarFp.geometryControllerFindOneV2(projectId, id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Supprime une géométrie spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        geometryControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.geometryControllerRemoveV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Met à jour une géométrie spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {UpdateGeometryDto} updateGeometryDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        geometryControllerUpdateV1(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.geometryControllerUpdateV1(projectId, id, updateGeometryDto, options).then((request) => request(axios, basePath));
+        geometryControllerUpdateV2(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.geometryControllerUpdateV2(projectId, id, updateGeometryDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -632,80 +1577,477 @@ export const GeometryApiFactory = function (configuration?: Configuration, baseP
 export class GeometryApi extends BaseAPI {
     /**
      * 
+     * @summary Crée une nouvelle géométrie pour un projet spécifique.
      * @param {string} projectId 
      * @param {CreateGeometryDto} createGeometryDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public geometryControllerCreateV1(projectId: string, createGeometryDto: CreateGeometryDto, options?: RawAxiosRequestConfig) {
-        return GeometryApiFp(this.configuration).geometryControllerCreateV1(projectId, createGeometryDto, options).then((request) => request(this.axios, this.basePath));
+    public geometryControllerCreateV2(projectId: string, createGeometryDto: CreateGeometryDto, options?: RawAxiosRequestConfig) {
+        return GeometryApiFp(this.configuration).geometryControllerCreateV2(projectId, createGeometryDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère toutes les géométries d\'un projet spécifique.
      * @param {string} projectId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public geometryControllerFindAllV1(projectId: string, options?: RawAxiosRequestConfig) {
-        return GeometryApiFp(this.configuration).geometryControllerFindAllV1(projectId, options).then((request) => request(this.axios, this.basePath));
+    public geometryControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig) {
+        return GeometryApiFp(this.configuration).geometryControllerFindAllV2(projectId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
-     * @param {string} projectId 
-     * @param {string} id 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public geometryControllerFindOneV1(projectId: string, id: string, options?: RawAxiosRequestConfig) {
-        return GeometryApiFp(this.configuration).geometryControllerFindOneV1(projectId, id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
+     * @summary Récupère une géométrie spécifique d\'un projet.
      * @param {string} projectId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public geometryControllerRemoveV1(projectId: string, id: string, options?: RawAxiosRequestConfig) {
-        return GeometryApiFp(this.configuration).geometryControllerRemoveV1(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    public geometryControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return GeometryApiFp(this.configuration).geometryControllerFindOneV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Supprime une géométrie spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public geometryControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return GeometryApiFp(this.configuration).geometryControllerRemoveV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Met à jour une géométrie spécifique d\'un projet.
      * @param {string} projectId 
      * @param {string} id 
      * @param {UpdateGeometryDto} updateGeometryDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public geometryControllerUpdateV1(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig) {
-        return GeometryApiFp(this.configuration).geometryControllerUpdateV1(projectId, id, updateGeometryDto, options).then((request) => request(this.axios, this.basePath));
+    public geometryControllerUpdateV2(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig) {
+        return GeometryApiFp(this.configuration).geometryControllerUpdateV2(projectId, id, updateGeometryDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
 
 
 /**
- * InterestPointApi - axios parameter creator
+ * MapApi - axios parameter creator
  */
-export const InterestPointApiAxiosParamCreator = function (configuration?: Configuration) {
+export const MapApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
          * 
-         * @param {string} projectId 
-         * @param {CreateInterestPointDto} createInterestPointDto 
+         * @summary Récupère une tuile de carte au format PNG pour les coordonnées spécifiées. Les tuiles sont mises en cache pendant 24 heures côté client. Accessible sans authentification.
+         * @param {number} z 
+         * @param {number} x 
+         * @param {number} y 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerCreateV1: async (projectId: string, createInterestPointDto: CreateInterestPointDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        mapControllerFindTileV2: async (z: number, x: number, y: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'z' is not null or undefined
+            assertParamExists('mapControllerFindTileV2', 'z', z)
+            // verify required parameter 'x' is not null or undefined
+            assertParamExists('mapControllerFindTileV2', 'x', x)
+            // verify required parameter 'y' is not null or undefined
+            assertParamExists('mapControllerFindTileV2', 'y', y)
+            const localVarPath = `/v2/maps/tiles/{z}/{x}/{y}`
+                .replace(`{${"z"}}`, encodeURIComponent(String(z)))
+                .replace(`{${"x"}}`, encodeURIComponent(String(x)))
+                .replace(`{${"y"}}`, encodeURIComponent(String(y)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Recherche des adresses selon les critères fournis. Accessible sans authentification.
+         * @param {string} [q] Terme de recherche pour l\&#39;adresse. Peut contenir une adresse partielle ou complète à rechercher. @optional
+         * @param {string} [format] Format de la réponse souhaitée. Permet de spécifier le format des résultats retournés (ex: json, xml). @optional
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mapControllerSearchV2: async (q?: string, format?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/v2/maps/search`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (q !== undefined) {
+                localVarQueryParameter['q'] = q;
+            }
+
+            if (format !== undefined) {
+                localVarQueryParameter['format'] = format;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * MapApi - functional programming interface
+ */
+export const MapApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = MapApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Récupère une tuile de carte au format PNG pour les coordonnées spécifiées. Les tuiles sont mises en cache pendant 24 heures côté client. Accessible sans authentification.
+         * @param {number} z 
+         * @param {number} x 
+         * @param {number} y 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async mapControllerFindTileV2(z: number, x: number, y: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.mapControllerFindTileV2(z, x, y, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MapApi.mapControllerFindTileV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Recherche des adresses selon les critères fournis. Accessible sans authentification.
+         * @param {string} [q] Terme de recherche pour l\&#39;adresse. Peut contenir une adresse partielle ou complète à rechercher. @optional
+         * @param {string} [format] Format de la réponse souhaitée. Permet de spécifier le format des résultats retournés (ex: json, xml). @optional
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async mapControllerSearchV2(q?: string, format?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<object>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.mapControllerSearchV2(q, format, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MapApi.mapControllerSearchV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * MapApi - factory interface
+ */
+export const MapApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = MapApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Récupère une tuile de carte au format PNG pour les coordonnées spécifiées. Les tuiles sont mises en cache pendant 24 heures côté client. Accessible sans authentification.
+         * @param {number} z 
+         * @param {number} x 
+         * @param {number} y 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mapControllerFindTileV2(z: number, x: number, y: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.mapControllerFindTileV2(z, x, y, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Recherche des adresses selon les critères fournis. Accessible sans authentification.
+         * @param {string} [q] Terme de recherche pour l\&#39;adresse. Peut contenir une adresse partielle ou complète à rechercher. @optional
+         * @param {string} [format] Format de la réponse souhaitée. Permet de spécifier le format des résultats retournés (ex: json, xml). @optional
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        mapControllerSearchV2(q?: string, format?: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<object>> {
+            return localVarFp.mapControllerSearchV2(q, format, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * MapApi - object-oriented interface
+ */
+export class MapApi extends BaseAPI {
+    /**
+     * 
+     * @summary Récupère une tuile de carte au format PNG pour les coordonnées spécifiées. Les tuiles sont mises en cache pendant 24 heures côté client. Accessible sans authentification.
+     * @param {number} z 
+     * @param {number} x 
+     * @param {number} y 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public mapControllerFindTileV2(z: number, x: number, y: number, options?: RawAxiosRequestConfig) {
+        return MapApiFp(this.configuration).mapControllerFindTileV2(z, x, y, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Recherche des adresses selon les critères fournis. Accessible sans authentification.
+     * @param {string} [q] Terme de recherche pour l\&#39;adresse. Peut contenir une adresse partielle ou complète à rechercher. @optional
+     * @param {string} [format] Format de la réponse souhaitée. Permet de spécifier le format des résultats retournés (ex: json, xml). @optional
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public mapControllerSearchV2(q?: string, format?: string, options?: RawAxiosRequestConfig) {
+        return MapApiFp(this.configuration).mapControllerSearchV2(q, format, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * MemberApi - axios parameter creator
+ */
+export const MemberApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Ajoute un nouveau membre à une équipe spécifique.
+         * @param {string} projectId 
+         * @param {string} teamId 
+         * @param {CreateMemberDto} createMemberDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        memberControllerCreateV2: async (projectId: string, teamId: string, createMemberDto: CreateMemberDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('interestPointControllerCreateV1', 'projectId', projectId)
-            // verify required parameter 'createInterestPointDto' is not null or undefined
-            assertParamExists('interestPointControllerCreateV1', 'createInterestPointDto', createInterestPointDto)
-            const localVarPath = `/v1/projects/{projectId}/interest-points`
+            assertParamExists('memberControllerCreateV2', 'projectId', projectId)
+            // verify required parameter 'teamId' is not null or undefined
+            assertParamExists('memberControllerCreateV2', 'teamId', teamId)
+            // verify required parameter 'createMemberDto' is not null or undefined
+            assertParamExists('memberControllerCreateV2', 'createMemberDto', createMemberDto)
+            const localVarPath = `/v2/projects/{projectId}/teams/{teamId}/members`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"teamId"}}`, encodeURIComponent(String(teamId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createMemberDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime un membre spécifique d\'une équipe.
+         * @param {string} projectId 
+         * @param {string} teamId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        memberControllerDeleteV2: async (projectId: string, teamId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('memberControllerDeleteV2', 'projectId', projectId)
+            // verify required parameter 'teamId' is not null or undefined
+            assertParamExists('memberControllerDeleteV2', 'teamId', teamId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('memberControllerDeleteV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/teams/{teamId}/members/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"teamId"}}`, encodeURIComponent(String(teamId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * MemberApi - functional programming interface
+ */
+export const MemberApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = MemberApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Ajoute un nouveau membre à une équipe spécifique.
+         * @param {string} projectId 
+         * @param {string} teamId 
+         * @param {CreateMemberDto} createMemberDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async memberControllerCreateV2(projectId: string, teamId: string, createMemberDto: CreateMemberDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetMemberResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.memberControllerCreateV2(projectId, teamId, createMemberDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MemberApi.memberControllerCreateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Supprime un membre spécifique d\'une équipe.
+         * @param {string} projectId 
+         * @param {string} teamId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async memberControllerDeleteV2(projectId: string, teamId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.memberControllerDeleteV2(projectId, teamId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['MemberApi.memberControllerDeleteV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * MemberApi - factory interface
+ */
+export const MemberApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = MemberApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Ajoute un nouveau membre à une équipe spécifique.
+         * @param {string} projectId 
+         * @param {string} teamId 
+         * @param {CreateMemberDto} createMemberDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        memberControllerCreateV2(projectId: string, teamId: string, createMemberDto: CreateMemberDto, options?: RawAxiosRequestConfig): AxiosPromise<GetMemberResponse> {
+            return localVarFp.memberControllerCreateV2(projectId, teamId, createMemberDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Supprime un membre spécifique d\'une équipe.
+         * @param {string} projectId 
+         * @param {string} teamId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        memberControllerDeleteV2(projectId: string, teamId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.memberControllerDeleteV2(projectId, teamId, id, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * MemberApi - object-oriented interface
+ */
+export class MemberApi extends BaseAPI {
+    /**
+     * 
+     * @summary Ajoute un nouveau membre à une équipe spécifique.
+     * @param {string} projectId 
+     * @param {string} teamId 
+     * @param {CreateMemberDto} createMemberDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public memberControllerCreateV2(projectId: string, teamId: string, createMemberDto: CreateMemberDto, options?: RawAxiosRequestConfig) {
+        return MemberApiFp(this.configuration).memberControllerCreateV2(projectId, teamId, createMemberDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Supprime un membre spécifique d\'une équipe.
+     * @param {string} projectId 
+     * @param {string} teamId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public memberControllerDeleteV2(projectId: string, teamId: string, id: string, options?: RawAxiosRequestConfig) {
+        return MemberApiFp(this.configuration).memberControllerDeleteV2(projectId, teamId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * PointToSecureApi - axios parameter creator
+ */
+export const PointToSecureApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau point à sécuriser pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreatePointToSecureDto} createPointToSecureDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pointToSecureControllerCreateV2: async (projectId: string, createPointToSecureDto: CreatePointToSecureDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('pointToSecureControllerCreateV2', 'projectId', projectId)
+            // verify required parameter 'createPointToSecureDto' is not null or undefined
+            assertParamExists('pointToSecureControllerCreateV2', 'createPointToSecureDto', createPointToSecureDto)
+            const localVarPath = `/v2/projects/{projectId}/points-to-secure`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -725,7 +2067,7 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(createInterestPointDto, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(createPointToSecureDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -734,6 +2076,7 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
+         * @summary Récupère tous les points à sécuriser d\'un projet avec filtres optionnels.
          * @param {string} projectId 
          * @param {string} [type] 
          * @param {number} [minLat] 
@@ -743,10 +2086,10 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerFindAllV1: async (projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointToSecureControllerFindAllV2: async (projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('interestPointControllerFindAllV1', 'projectId', projectId)
-            const localVarPath = `/v1/projects/{projectId}/interest-points`
+            assertParamExists('pointToSecureControllerFindAllV2', 'projectId', projectId)
+            const localVarPath = `/v2/projects/{projectId}/points-to-secure`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -792,17 +2135,18 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
+         * @summary Récupère un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerFindOneV1: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointToSecureControllerFindOneV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('interestPointControllerFindOneV1', 'projectId', projectId)
+            assertParamExists('pointToSecureControllerFindOneV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('interestPointControllerFindOneV1', 'id', id)
-            const localVarPath = `/v1/projects/{projectId}/interest-points/{id}`
+            assertParamExists('pointToSecureControllerFindOneV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/points-to-secure/{id}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -829,17 +2173,60 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
+         * @summary Récupère une photo associée à un point à sécuriser. Les photos sont mises en cache pendant 24 heures côté client.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {string} photoId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pointToSecureControllerFindTileV2: async (projectId: string, id: string, photoId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('pointToSecureControllerFindTileV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('pointToSecureControllerFindTileV2', 'id', id)
+            // verify required parameter 'photoId' is not null or undefined
+            assertParamExists('pointToSecureControllerFindTileV2', 'photoId', photoId)
+            const localVarPath = `/v2/projects/{projectId}/points-to-secure/{id}/photos/{photoId}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)))
+                .replace(`{${"photoId"}}`, encodeURIComponent(String(photoId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerRemoveV1: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointToSecureControllerRemoveV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('interestPointControllerRemoveV1', 'projectId', projectId)
+            assertParamExists('pointToSecureControllerRemoveV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('interestPointControllerRemoveV1', 'id', id)
-            const localVarPath = `/v1/projects/{projectId}/interest-points/{id}`
+            assertParamExists('pointToSecureControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/points-to-secure/{id}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -866,20 +2253,21 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
+         * @summary Met à jour un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
-         * @param {UpdateInterestPointDto} updateInterestPointDto 
+         * @param {UpdatePointToSecureDto} updatePointToSecureDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerUpdateV1: async (projectId: string, id: string, updateInterestPointDto: UpdateInterestPointDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointToSecureControllerUpdateV2: async (projectId: string, id: string, updatePointToSecureDto: UpdatePointToSecureDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('interestPointControllerUpdateV1', 'projectId', projectId)
+            assertParamExists('pointToSecureControllerUpdateV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('interestPointControllerUpdateV1', 'id', id)
-            // verify required parameter 'updateInterestPointDto' is not null or undefined
-            assertParamExists('interestPointControllerUpdateV1', 'updateInterestPointDto', updateInterestPointDto)
-            const localVarPath = `/v1/projects/{projectId}/interest-points/{id}`
+            assertParamExists('pointToSecureControllerUpdateV2', 'id', id)
+            // verify required parameter 'updatePointToSecureDto' is not null or undefined
+            assertParamExists('pointToSecureControllerUpdateV2', 'updatePointToSecureDto', updatePointToSecureDto)
+            const localVarPath = `/v2/projects/{projectId}/points-to-secure/{id}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -900,7 +2288,7 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(updateInterestPointDto, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(updatePointToSecureDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -911,26 +2299,28 @@ export const InterestPointApiAxiosParamCreator = function (configuration?: Confi
 };
 
 /**
- * InterestPointApi - functional programming interface
+ * PointToSecureApi - functional programming interface
  */
-export const InterestPointApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = InterestPointApiAxiosParamCreator(configuration)
+export const PointToSecureApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = PointToSecureApiAxiosParamCreator(configuration)
     return {
         /**
          * 
+         * @summary Crée un nouveau point à sécuriser pour un projet spécifique.
          * @param {string} projectId 
-         * @param {CreateInterestPointDto} createInterestPointDto 
+         * @param {CreatePointToSecureDto} createPointToSecureDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async interestPointControllerCreateV1(projectId: string, createInterestPointDto: CreateInterestPointDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InterestPoint>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.interestPointControllerCreateV1(projectId, createInterestPointDto, options);
+        async pointToSecureControllerCreateV2(projectId: string, createPointToSecureDto: CreatePointToSecureDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointToSecure>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointToSecureControllerCreateV2(projectId, createPointToSecureDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InterestPointApi.interestPointControllerCreateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['PointToSecureApi.pointToSecureControllerCreateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère tous les points à sécuriser d\'un projet avec filtres optionnels.
          * @param {string} projectId 
          * @param {string} [type] 
          * @param {number} [minLat] 
@@ -940,73 +2330,93 @@ export const InterestPointApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async interestPointControllerFindAllV1(projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<InterestPoint>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.interestPointControllerFindAllV1(projectId, type, minLat, maxLat, minLng, maxLng, options);
+        async pointToSecureControllerFindAllV2(projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetAllPointsToSecureResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointToSecureControllerFindAllV2(projectId, type, minLat, maxLat, minLng, maxLng, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InterestPointApi.interestPointControllerFindAllV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['PointToSecureApi.pointToSecureControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async interestPointControllerFindOneV1(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InterestPoint>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.interestPointControllerFindOneV1(projectId, id, options);
+        async pointToSecureControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetPointToSecureResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointToSecureControllerFindOneV2(projectId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InterestPointApi.interestPointControllerFindOneV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['PointToSecureApi.pointToSecureControllerFindOneV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère une photo associée à un point à sécuriser. Les photos sont mises en cache pendant 24 heures côté client.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {string} photoId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pointToSecureControllerFindTileV2(projectId: string, id: string, photoId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointToSecureControllerFindTileV2(projectId, id, photoId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PointToSecureApi.pointToSecureControllerFindTileV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Supprime un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async interestPointControllerRemoveV1(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.interestPointControllerRemoveV1(projectId, id, options);
+        async pointToSecureControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointToSecureControllerRemoveV2(projectId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InterestPointApi.interestPointControllerRemoveV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['PointToSecureApi.pointToSecureControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Met à jour un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
-         * @param {UpdateInterestPointDto} updateInterestPointDto 
+         * @param {UpdatePointToSecureDto} updatePointToSecureDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async interestPointControllerUpdateV1(projectId: string, id: string, updateInterestPointDto: UpdateInterestPointDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.interestPointControllerUpdateV1(projectId, id, updateInterestPointDto, options);
+        async pointToSecureControllerUpdateV2(projectId: string, id: string, updatePointToSecureDto: UpdatePointToSecureDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointToSecureControllerUpdateV2(projectId, id, updatePointToSecureDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InterestPointApi.interestPointControllerUpdateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['PointToSecureApi.pointToSecureControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
 };
 
 /**
- * InterestPointApi - factory interface
+ * PointToSecureApi - factory interface
  */
-export const InterestPointApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = InterestPointApiFp(configuration)
+export const PointToSecureApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = PointToSecureApiFp(configuration)
     return {
         /**
          * 
+         * @summary Crée un nouveau point à sécuriser pour un projet spécifique.
          * @param {string} projectId 
-         * @param {CreateInterestPointDto} createInterestPointDto 
+         * @param {CreatePointToSecureDto} createPointToSecureDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerCreateV1(projectId: string, createInterestPointDto: CreateInterestPointDto, options?: RawAxiosRequestConfig): AxiosPromise<InterestPoint> {
-            return localVarFp.interestPointControllerCreateV1(projectId, createInterestPointDto, options).then((request) => request(axios, basePath));
+        pointToSecureControllerCreateV2(projectId: string, createPointToSecureDto: CreatePointToSecureDto, options?: RawAxiosRequestConfig): AxiosPromise<PointToSecure> {
+            return localVarFp.pointToSecureControllerCreateV2(projectId, createPointToSecureDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère tous les points à sécuriser d\'un projet avec filtres optionnels.
          * @param {string} projectId 
          * @param {string} [type] 
          * @param {number} [minLat] 
@@ -1016,60 +2426,77 @@ export const InterestPointApiFactory = function (configuration?: Configuration, 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerFindAllV1(projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<InterestPoint>> {
-            return localVarFp.interestPointControllerFindAllV1(projectId, type, minLat, maxLat, minLng, maxLng, options).then((request) => request(axios, basePath));
+        pointToSecureControllerFindAllV2(projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<GetAllPointsToSecureResponse>> {
+            return localVarFp.pointToSecureControllerFindAllV2(projectId, type, minLat, maxLat, minLng, maxLng, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerFindOneV1(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<InterestPoint> {
-            return localVarFp.interestPointControllerFindOneV1(projectId, id, options).then((request) => request(axios, basePath));
+        pointToSecureControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<GetPointToSecureResponse> {
+            return localVarFp.pointToSecureControllerFindOneV2(projectId, id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère une photo associée à un point à sécuriser. Les photos sont mises en cache pendant 24 heures côté client.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {string} photoId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pointToSecureControllerFindTileV2(projectId: string, id: string, photoId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.pointToSecureControllerFindTileV2(projectId, id, photoId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Supprime un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerRemoveV1(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.interestPointControllerRemoveV1(projectId, id, options).then((request) => request(axios, basePath));
+        pointToSecureControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.pointToSecureControllerRemoveV2(projectId, id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Met à jour un point à sécuriser spécifique d\'un projet.
          * @param {string} projectId 
          * @param {string} id 
-         * @param {UpdateInterestPointDto} updateInterestPointDto 
+         * @param {UpdatePointToSecureDto} updatePointToSecureDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        interestPointControllerUpdateV1(projectId: string, id: string, updateInterestPointDto: UpdateInterestPointDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.interestPointControllerUpdateV1(projectId, id, updateInterestPointDto, options).then((request) => request(axios, basePath));
+        pointToSecureControllerUpdateV2(projectId: string, id: string, updatePointToSecureDto: UpdatePointToSecureDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.pointToSecureControllerUpdateV2(projectId, id, updatePointToSecureDto, options).then((request) => request(axios, basePath));
         },
     };
 };
 
 /**
- * InterestPointApi - object-oriented interface
+ * PointToSecureApi - object-oriented interface
  */
-export class InterestPointApi extends BaseAPI {
+export class PointToSecureApi extends BaseAPI {
     /**
      * 
+     * @summary Crée un nouveau point à sécuriser pour un projet spécifique.
      * @param {string} projectId 
-     * @param {CreateInterestPointDto} createInterestPointDto 
+     * @param {CreatePointToSecureDto} createPointToSecureDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public interestPointControllerCreateV1(projectId: string, createInterestPointDto: CreateInterestPointDto, options?: RawAxiosRequestConfig) {
-        return InterestPointApiFp(this.configuration).interestPointControllerCreateV1(projectId, createInterestPointDto, options).then((request) => request(this.axios, this.basePath));
+    public pointToSecureControllerCreateV2(projectId: string, createPointToSecureDto: CreatePointToSecureDto, options?: RawAxiosRequestConfig) {
+        return PointToSecureApiFp(this.configuration).pointToSecureControllerCreateV2(projectId, createPointToSecureDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère tous les points à sécuriser d\'un projet avec filtres optionnels.
      * @param {string} projectId 
      * @param {string} [type] 
      * @param {number} [minLat] 
@@ -1079,646 +2506,58 @@ export class InterestPointApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public interestPointControllerFindAllV1(projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options?: RawAxiosRequestConfig) {
-        return InterestPointApiFp(this.configuration).interestPointControllerFindAllV1(projectId, type, minLat, maxLat, minLng, maxLng, options).then((request) => request(this.axios, this.basePath));
+    public pointToSecureControllerFindAllV2(projectId: string, type?: string, minLat?: number, maxLat?: number, minLng?: number, maxLng?: number, options?: RawAxiosRequestConfig) {
+        return PointToSecureApiFp(this.configuration).pointToSecureControllerFindAllV2(projectId, type, minLat, maxLat, minLng, maxLng, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère un point à sécuriser spécifique d\'un projet.
      * @param {string} projectId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public interestPointControllerFindOneV1(projectId: string, id: string, options?: RawAxiosRequestConfig) {
-        return InterestPointApiFp(this.configuration).interestPointControllerFindOneV1(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    public pointToSecureControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return PointToSecureApiFp(this.configuration).pointToSecureControllerFindOneV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère une photo associée à un point à sécuriser. Les photos sont mises en cache pendant 24 heures côté client.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {string} photoId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pointToSecureControllerFindTileV2(projectId: string, id: string, photoId: string, options?: RawAxiosRequestConfig) {
+        return PointToSecureApiFp(this.configuration).pointToSecureControllerFindTileV2(projectId, id, photoId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Supprime un point à sécuriser spécifique d\'un projet.
      * @param {string} projectId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public interestPointControllerRemoveV1(projectId: string, id: string, options?: RawAxiosRequestConfig) {
-        return InterestPointApiFp(this.configuration).interestPointControllerRemoveV1(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    public pointToSecureControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return PointToSecureApiFp(this.configuration).pointToSecureControllerRemoveV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Met à jour un point à sécuriser spécifique d\'un projet.
      * @param {string} projectId 
      * @param {string} id 
-     * @param {UpdateInterestPointDto} updateInterestPointDto 
+     * @param {UpdatePointToSecureDto} updatePointToSecureDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public interestPointControllerUpdateV1(projectId: string, id: string, updateInterestPointDto: UpdateInterestPointDto, options?: RawAxiosRequestConfig) {
-        return InterestPointApiFp(this.configuration).interestPointControllerUpdateV1(projectId, id, updateInterestPointDto, options).then((request) => request(this.axios, this.basePath));
-    }
-}
-
-
-
-/**
- * MemberApi - axios parameter creator
- */
-export const MemberApiAxiosParamCreator = function (configuration?: Configuration) {
-    return {
-        /**
-         * 
-         * @param {string} teamId 
-         * @param {CreateMemberDto} createMemberDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        memberControllerCreateV1: async (teamId: string, createMemberDto: CreateMemberDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'teamId' is not null or undefined
-            assertParamExists('memberControllerCreateV1', 'teamId', teamId)
-            // verify required parameter 'createMemberDto' is not null or undefined
-            assertParamExists('memberControllerCreateV1', 'createMemberDto', createMemberDto)
-            const localVarPath = `/v1/teams/{teamId}/members`
-                .replace(`{${"teamId"}}`, encodeURIComponent(String(teamId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(createMemberDto, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} teamId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        memberControllerDeleteV1: async (teamId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'teamId' is not null or undefined
-            assertParamExists('memberControllerDeleteV1', 'teamId', teamId)
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('memberControllerDeleteV1', 'id', id)
-            const localVarPath = `/v1/teams/{teamId}/members/{id}`
-                .replace(`{${"teamId"}}`, encodeURIComponent(String(teamId)))
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-    }
-};
-
-/**
- * MemberApi - functional programming interface
- */
-export const MemberApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = MemberApiAxiosParamCreator(configuration)
-    return {
-        /**
-         * 
-         * @param {string} teamId 
-         * @param {CreateMemberDto} createMemberDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async memberControllerCreateV1(teamId: string, createMemberDto: CreateMemberDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PickTypeClass>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.memberControllerCreateV1(teamId, createMemberDto, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['MemberApi.memberControllerCreateV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {string} teamId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async memberControllerDeleteV1(teamId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.memberControllerDeleteV1(teamId, id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['MemberApi.memberControllerDeleteV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-    }
-};
-
-/**
- * MemberApi - factory interface
- */
-export const MemberApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = MemberApiFp(configuration)
-    return {
-        /**
-         * 
-         * @param {string} teamId 
-         * @param {CreateMemberDto} createMemberDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        memberControllerCreateV1(teamId: string, createMemberDto: CreateMemberDto, options?: RawAxiosRequestConfig): AxiosPromise<PickTypeClass> {
-            return localVarFp.memberControllerCreateV1(teamId, createMemberDto, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {string} teamId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        memberControllerDeleteV1(teamId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.memberControllerDeleteV1(teamId, id, options).then((request) => request(axios, basePath));
-        },
-    };
-};
-
-/**
- * MemberApi - object-oriented interface
- */
-export class MemberApi extends BaseAPI {
-    /**
-     * 
-     * @param {string} teamId 
-     * @param {CreateMemberDto} createMemberDto 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public memberControllerCreateV1(teamId: string, createMemberDto: CreateMemberDto, options?: RawAxiosRequestConfig) {
-        return MemberApiFp(this.configuration).memberControllerCreateV1(teamId, createMemberDto, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} teamId 
-     * @param {string} id 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public memberControllerDeleteV1(teamId: string, id: string, options?: RawAxiosRequestConfig) {
-        return MemberApiFp(this.configuration).memberControllerDeleteV1(teamId, id, options).then((request) => request(this.axios, this.basePath));
-    }
-}
-
-
-
-/**
- * PointApi - axios parameter creator
- */
-export const PointApiAxiosParamCreator = function (configuration?: Configuration) {
-    return {
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {CreatePointDto} createPointDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerCreateV1: async (projectId: string, geometryId: string, createPointDto: CreatePointDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('pointControllerCreateV1', 'projectId', projectId)
-            // verify required parameter 'geometryId' is not null or undefined
-            assertParamExists('pointControllerCreateV1', 'geometryId', geometryId)
-            // verify required parameter 'createPointDto' is not null or undefined
-            assertParamExists('pointControllerCreateV1', 'createPointDto', createPointDto)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{geometryId}/points`
-                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
-                .replace(`{${"geometryId"}}`, encodeURIComponent(String(geometryId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(createPointDto, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerFindAllV1: async (projectId: string, geometryId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('pointControllerFindAllV1', 'projectId', projectId)
-            // verify required parameter 'geometryId' is not null or undefined
-            assertParamExists('pointControllerFindAllV1', 'geometryId', geometryId)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{geometryId}/points`
-                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
-                .replace(`{${"geometryId"}}`, encodeURIComponent(String(geometryId)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerFindOneV1: async (projectId: string, geometryId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('pointControllerFindOneV1', 'projectId', projectId)
-            // verify required parameter 'geometryId' is not null or undefined
-            assertParamExists('pointControllerFindOneV1', 'geometryId', geometryId)
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('pointControllerFindOneV1', 'id', id)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{geometryId}/points/{id}`
-                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
-                .replace(`{${"geometryId"}}`, encodeURIComponent(String(geometryId)))
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerRemoveV1: async (projectId: string, geometryId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('pointControllerRemoveV1', 'projectId', projectId)
-            // verify required parameter 'geometryId' is not null or undefined
-            assertParamExists('pointControllerRemoveV1', 'geometryId', geometryId)
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('pointControllerRemoveV1', 'id', id)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{geometryId}/points/{id}`
-                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
-                .replace(`{${"geometryId"}}`, encodeURIComponent(String(geometryId)))
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {UpdatePointDto} updatePointDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerUpdateV1: async (projectId: string, geometryId: string, id: string, updatePointDto: UpdatePointDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'projectId' is not null or undefined
-            assertParamExists('pointControllerUpdateV1', 'projectId', projectId)
-            // verify required parameter 'geometryId' is not null or undefined
-            assertParamExists('pointControllerUpdateV1', 'geometryId', geometryId)
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('pointControllerUpdateV1', 'id', id)
-            // verify required parameter 'updatePointDto' is not null or undefined
-            assertParamExists('pointControllerUpdateV1', 'updatePointDto', updatePointDto)
-            const localVarPath = `/v1/projects/{projectId}/geometries/{geometryId}/points/{id}`
-                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
-                .replace(`{${"geometryId"}}`, encodeURIComponent(String(geometryId)))
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(updatePointDto, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-    }
-};
-
-/**
- * PointApi - functional programming interface
- */
-export const PointApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = PointApiAxiosParamCreator(configuration)
-    return {
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {CreatePointDto} createPointDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async pointControllerCreateV1(projectId: string, geometryId: string, createPointDto: CreatePointDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Point>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointControllerCreateV1(projectId, geometryId, createPointDto, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['PointApi.pointControllerCreateV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async pointControllerFindAllV1(projectId: string, geometryId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Point>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointControllerFindAllV1(projectId, geometryId, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['PointApi.pointControllerFindAllV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async pointControllerFindOneV1(projectId: string, geometryId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Point>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointControllerFindOneV1(projectId, geometryId, id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['PointApi.pointControllerFindOneV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async pointControllerRemoveV1(projectId: string, geometryId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointControllerRemoveV1(projectId, geometryId, id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['PointApi.pointControllerRemoveV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {UpdatePointDto} updatePointDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async pointControllerUpdateV1(projectId: string, geometryId: string, id: string, updatePointDto: UpdatePointDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointControllerUpdateV1(projectId, geometryId, id, updatePointDto, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['PointApi.pointControllerUpdateV1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-    }
-};
-
-/**
- * PointApi - factory interface
- */
-export const PointApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = PointApiFp(configuration)
-    return {
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {CreatePointDto} createPointDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerCreateV1(projectId: string, geometryId: string, createPointDto: CreatePointDto, options?: RawAxiosRequestConfig): AxiosPromise<Point> {
-            return localVarFp.pointControllerCreateV1(projectId, geometryId, createPointDto, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerFindAllV1(projectId: string, geometryId: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<Point>> {
-            return localVarFp.pointControllerFindAllV1(projectId, geometryId, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerFindOneV1(projectId: string, geometryId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<Point> {
-            return localVarFp.pointControllerFindOneV1(projectId, geometryId, id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerRemoveV1(projectId: string, geometryId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.pointControllerRemoveV1(projectId, geometryId, id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @param {string} projectId 
-         * @param {string} geometryId 
-         * @param {string} id 
-         * @param {UpdatePointDto} updatePointDto 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        pointControllerUpdateV1(projectId: string, geometryId: string, id: string, updatePointDto: UpdatePointDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.pointControllerUpdateV1(projectId, geometryId, id, updatePointDto, options).then((request) => request(axios, basePath));
-        },
-    };
-};
-
-/**
- * PointApi - object-oriented interface
- */
-export class PointApi extends BaseAPI {
-    /**
-     * 
-     * @param {string} projectId 
-     * @param {string} geometryId 
-     * @param {CreatePointDto} createPointDto 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public pointControllerCreateV1(projectId: string, geometryId: string, createPointDto: CreatePointDto, options?: RawAxiosRequestConfig) {
-        return PointApiFp(this.configuration).pointControllerCreateV1(projectId, geometryId, createPointDto, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} projectId 
-     * @param {string} geometryId 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public pointControllerFindAllV1(projectId: string, geometryId: string, options?: RawAxiosRequestConfig) {
-        return PointApiFp(this.configuration).pointControllerFindAllV1(projectId, geometryId, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} projectId 
-     * @param {string} geometryId 
-     * @param {string} id 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public pointControllerFindOneV1(projectId: string, geometryId: string, id: string, options?: RawAxiosRequestConfig) {
-        return PointApiFp(this.configuration).pointControllerFindOneV1(projectId, geometryId, id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} projectId 
-     * @param {string} geometryId 
-     * @param {string} id 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public pointControllerRemoveV1(projectId: string, geometryId: string, id: string, options?: RawAxiosRequestConfig) {
-        return PointApiFp(this.configuration).pointControllerRemoveV1(projectId, geometryId, id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {string} projectId 
-     * @param {string} geometryId 
-     * @param {string} id 
-     * @param {UpdatePointDto} updatePointDto 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public pointControllerUpdateV1(projectId: string, geometryId: string, id: string, updatePointDto: UpdatePointDto, options?: RawAxiosRequestConfig) {
-        return PointApiFp(this.configuration).pointControllerUpdateV1(projectId, geometryId, id, updatePointDto, options).then((request) => request(this.axios, this.basePath));
+    public pointToSecureControllerUpdateV2(projectId: string, id: string, updatePointToSecureDto: UpdatePointToSecureDto, options?: RawAxiosRequestConfig) {
+        return PointToSecureApiFp(this.configuration).pointToSecureControllerUpdateV2(projectId, id, updatePointToSecureDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -1731,14 +2570,15 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
     return {
         /**
          * 
+         * @summary Crée un nouveau projet.
          * @param {CreateProjectDto} createProjectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerCreateV1: async (createProjectDto: CreateProjectDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        projectControllerCreateV2: async (createProjectDto: CreateProjectDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'createProjectDto' is not null or undefined
-            assertParamExists('projectControllerCreateV1', 'createProjectDto', createProjectDto)
-            const localVarPath = `/v1/projects`;
+            assertParamExists('projectControllerCreateV2', 'createProjectDto', createProjectDto)
+            const localVarPath = `/v2/projects`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1766,11 +2606,12 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Récupère tous les projets.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerFindAllV1: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/v1/projects`;
+        projectControllerFindAllV2: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/v2/projects`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -1795,14 +2636,15 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Récupère un projet spécifique.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerFindOneV1: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        projectControllerFindOneV2: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('projectControllerFindOneV1', 'id', id)
-            const localVarPath = `/v1/projects/{id}`
+            assertParamExists('projectControllerFindOneV2', 'id', id)
+            const localVarPath = `/v2/projects/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1828,14 +2670,15 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Supprime un projet spécifique.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerRemoveV1: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        projectControllerRemoveV2: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('projectControllerRemoveV1', 'id', id)
-            const localVarPath = `/v1/projects/{id}`
+            assertParamExists('projectControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/projects/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1861,17 +2704,18 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Met à jour un projet spécifique.
          * @param {string} id 
          * @param {UpdateProjectDto} updateProjectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerUpdateV1: async (id: string, updateProjectDto: UpdateProjectDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        projectControllerUpdateV2: async (id: string, updateProjectDto: UpdateProjectDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('projectControllerUpdateV1', 'id', id)
+            assertParamExists('projectControllerUpdateV2', 'id', id)
             // verify required parameter 'updateProjectDto' is not null or undefined
-            assertParamExists('projectControllerUpdateV1', 'updateProjectDto', updateProjectDto)
-            const localVarPath = `/v1/projects/{id}`
+            assertParamExists('projectControllerUpdateV2', 'updateProjectDto', updateProjectDto)
+            const localVarPath = `/v2/projects/{id}`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1909,62 +2753,67 @@ export const ProjectApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Crée un nouveau projet.
          * @param {CreateProjectDto} createProjectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async projectControllerCreateV1(createProjectDto: CreateProjectDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Project>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerCreateV1(createProjectDto, options);
+        async projectControllerCreateV2(createProjectDto: CreateProjectDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Project>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerCreateV2(createProjectDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerCreateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerCreateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère tous les projets.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async projectControllerFindAllV1(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Project>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerFindAllV1(options);
+        async projectControllerFindAllV2(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Project>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerFindAllV2(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerFindAllV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère un projet spécifique.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async projectControllerFindOneV1(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Project>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerFindOneV1(id, options);
+        async projectControllerFindOneV2(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Project>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerFindOneV2(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerFindOneV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerFindOneV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Supprime un projet spécifique.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async projectControllerRemoveV1(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerRemoveV1(id, options);
+        async projectControllerRemoveV2(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerRemoveV2(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerRemoveV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Met à jour un projet spécifique.
          * @param {string} id 
          * @param {UpdateProjectDto} updateProjectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async projectControllerUpdateV1(id: string, updateProjectDto: UpdateProjectDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerUpdateV1(id, updateProjectDto, options);
+        async projectControllerUpdateV2(id: string, updateProjectDto: UpdateProjectDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectControllerUpdateV2(id, updateProjectDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerUpdateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ProjectApi.projectControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -1978,48 +2827,53 @@ export const ProjectApiFactory = function (configuration?: Configuration, basePa
     return {
         /**
          * 
+         * @summary Crée un nouveau projet.
          * @param {CreateProjectDto} createProjectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerCreateV1(createProjectDto: CreateProjectDto, options?: RawAxiosRequestConfig): AxiosPromise<Project> {
-            return localVarFp.projectControllerCreateV1(createProjectDto, options).then((request) => request(axios, basePath));
+        projectControllerCreateV2(createProjectDto: CreateProjectDto, options?: RawAxiosRequestConfig): AxiosPromise<Project> {
+            return localVarFp.projectControllerCreateV2(createProjectDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère tous les projets.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerFindAllV1(options?: RawAxiosRequestConfig): AxiosPromise<Array<Project>> {
-            return localVarFp.projectControllerFindAllV1(options).then((request) => request(axios, basePath));
+        projectControllerFindAllV2(options?: RawAxiosRequestConfig): AxiosPromise<Array<Project>> {
+            return localVarFp.projectControllerFindAllV2(options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère un projet spécifique.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerFindOneV1(id: string, options?: RawAxiosRequestConfig): AxiosPromise<Project> {
-            return localVarFp.projectControllerFindOneV1(id, options).then((request) => request(axios, basePath));
+        projectControllerFindOneV2(id: string, options?: RawAxiosRequestConfig): AxiosPromise<Project> {
+            return localVarFp.projectControllerFindOneV2(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Supprime un projet spécifique.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerRemoveV1(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.projectControllerRemoveV1(id, options).then((request) => request(axios, basePath));
+        projectControllerRemoveV2(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.projectControllerRemoveV2(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Met à jour un projet spécifique.
          * @param {string} id 
          * @param {UpdateProjectDto} updateProjectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        projectControllerUpdateV1(id: string, updateProjectDto: UpdateProjectDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.projectControllerUpdateV1(id, updateProjectDto, options).then((request) => request(axios, basePath));
+        projectControllerUpdateV2(id: string, updateProjectDto: UpdateProjectDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.projectControllerUpdateV2(id, updateProjectDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -2030,52 +2884,469 @@ export const ProjectApiFactory = function (configuration?: Configuration, basePa
 export class ProjectApi extends BaseAPI {
     /**
      * 
+     * @summary Crée un nouveau projet.
      * @param {CreateProjectDto} createProjectDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public projectControllerCreateV1(createProjectDto: CreateProjectDto, options?: RawAxiosRequestConfig) {
-        return ProjectApiFp(this.configuration).projectControllerCreateV1(createProjectDto, options).then((request) => request(this.axios, this.basePath));
+    public projectControllerCreateV2(createProjectDto: CreateProjectDto, options?: RawAxiosRequestConfig) {
+        return ProjectApiFp(this.configuration).projectControllerCreateV2(createProjectDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère tous les projets.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public projectControllerFindAllV1(options?: RawAxiosRequestConfig) {
-        return ProjectApiFp(this.configuration).projectControllerFindAllV1(options).then((request) => request(this.axios, this.basePath));
+    public projectControllerFindAllV2(options?: RawAxiosRequestConfig) {
+        return ProjectApiFp(this.configuration).projectControllerFindAllV2(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère un projet spécifique.
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public projectControllerFindOneV1(id: string, options?: RawAxiosRequestConfig) {
-        return ProjectApiFp(this.configuration).projectControllerFindOneV1(id, options).then((request) => request(this.axios, this.basePath));
+    public projectControllerFindOneV2(id: string, options?: RawAxiosRequestConfig) {
+        return ProjectApiFp(this.configuration).projectControllerFindOneV2(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Supprime un projet spécifique.
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public projectControllerRemoveV1(id: string, options?: RawAxiosRequestConfig) {
-        return ProjectApiFp(this.configuration).projectControllerRemoveV1(id, options).then((request) => request(this.axios, this.basePath));
+    public projectControllerRemoveV2(id: string, options?: RawAxiosRequestConfig) {
+        return ProjectApiFp(this.configuration).projectControllerRemoveV2(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Met à jour un projet spécifique.
      * @param {string} id 
      * @param {UpdateProjectDto} updateProjectDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public projectControllerUpdateV1(id: string, updateProjectDto: UpdateProjectDto, options?: RawAxiosRequestConfig) {
-        return ProjectApiFp(this.configuration).projectControllerUpdateV1(id, updateProjectDto, options).then((request) => request(this.axios, this.basePath));
+    public projectControllerUpdateV2(id: string, updateProjectDto: UpdateProjectDto, options?: RawAxiosRequestConfig) {
+        return ProjectApiFp(this.configuration).projectControllerUpdateV2(id, updateProjectDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * SafetyEquipmentApi - axios parameter creator
+ */
+export const SafetyEquipmentApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Crée un nouvel équipement de sécurité pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateSafetyEquipmentDto} createSafetyEquipmentDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerCreateV2: async (projectId: string, createSafetyEquipmentDto: CreateSafetyEquipmentDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('safetyEquipmentControllerCreateV2', 'projectId', projectId)
+            // verify required parameter 'createSafetyEquipmentDto' is not null or undefined
+            assertParamExists('safetyEquipmentControllerCreateV2', 'createSafetyEquipmentDto', createSafetyEquipmentDto)
+            const localVarPath = `/v2/projects/{projectId}/safety-equipment`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createSafetyEquipmentDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Récupère tous les équipements de sécurité d\'un projet spécifique.
+         * @param {string} projectId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerFindAllV2: async (projectId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('safetyEquipmentControllerFindAllV2', 'projectId', projectId)
+            const localVarPath = `/v2/projects/{projectId}/safety-equipment`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Récupère un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerFindOneV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('safetyEquipmentControllerFindOneV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('safetyEquipmentControllerFindOneV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/safety-equipment/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerRemoveV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('safetyEquipmentControllerRemoveV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('safetyEquipmentControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/safety-equipment/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Met à jour un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {UpdateSafetyEquipmentDto} updateSafetyEquipmentDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerUpdateV2: async (projectId: string, id: string, updateSafetyEquipmentDto: UpdateSafetyEquipmentDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('safetyEquipmentControllerUpdateV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('safetyEquipmentControllerUpdateV2', 'id', id)
+            // verify required parameter 'updateSafetyEquipmentDto' is not null or undefined
+            assertParamExists('safetyEquipmentControllerUpdateV2', 'updateSafetyEquipmentDto', updateSafetyEquipmentDto)
+            const localVarPath = `/v2/projects/{projectId}/safety-equipment/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateSafetyEquipmentDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * SafetyEquipmentApi - functional programming interface
+ */
+export const SafetyEquipmentApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SafetyEquipmentApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée un nouvel équipement de sécurité pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateSafetyEquipmentDto} createSafetyEquipmentDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentControllerCreateV2(projectId: string, createSafetyEquipmentDto: CreateSafetyEquipmentDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SafetyEquipment>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentControllerCreateV2(projectId, createSafetyEquipmentDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentApi.safetyEquipmentControllerCreateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Récupère tous les équipements de sécurité d\'un projet spécifique.
+         * @param {string} projectId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetAllSafetyEquipmentsResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentControllerFindAllV2(projectId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentApi.safetyEquipmentControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Récupère un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetSafetyEquipmentResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentControllerFindOneV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentApi.safetyEquipmentControllerFindOneV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Supprime un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentControllerRemoveV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentApi.safetyEquipmentControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Met à jour un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {UpdateSafetyEquipmentDto} updateSafetyEquipmentDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentControllerUpdateV2(projectId: string, id: string, updateSafetyEquipmentDto: UpdateSafetyEquipmentDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentControllerUpdateV2(projectId, id, updateSafetyEquipmentDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentApi.safetyEquipmentControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * SafetyEquipmentApi - factory interface
+ */
+export const SafetyEquipmentApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SafetyEquipmentApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée un nouvel équipement de sécurité pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateSafetyEquipmentDto} createSafetyEquipmentDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerCreateV2(projectId: string, createSafetyEquipmentDto: CreateSafetyEquipmentDto, options?: RawAxiosRequestConfig): AxiosPromise<SafetyEquipment> {
+            return localVarFp.safetyEquipmentControllerCreateV2(projectId, createSafetyEquipmentDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Récupère tous les équipements de sécurité d\'un projet spécifique.
+         * @param {string} projectId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<GetAllSafetyEquipmentsResponse>> {
+            return localVarFp.safetyEquipmentControllerFindAllV2(projectId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Récupère un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<GetSafetyEquipmentResponse> {
+            return localVarFp.safetyEquipmentControllerFindOneV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Supprime un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.safetyEquipmentControllerRemoveV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Met à jour un équipement de sécurité spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {UpdateSafetyEquipmentDto} updateSafetyEquipmentDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentControllerUpdateV2(projectId: string, id: string, updateSafetyEquipmentDto: UpdateSafetyEquipmentDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.safetyEquipmentControllerUpdateV2(projectId, id, updateSafetyEquipmentDto, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * SafetyEquipmentApi - object-oriented interface
+ */
+export class SafetyEquipmentApi extends BaseAPI {
+    /**
+     * 
+     * @summary Crée un nouvel équipement de sécurité pour un projet spécifique.
+     * @param {string} projectId 
+     * @param {CreateSafetyEquipmentDto} createSafetyEquipmentDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentControllerCreateV2(projectId: string, createSafetyEquipmentDto: CreateSafetyEquipmentDto, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentApiFp(this.configuration).safetyEquipmentControllerCreateV2(projectId, createSafetyEquipmentDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Récupère tous les équipements de sécurité d\'un projet spécifique.
+     * @param {string} projectId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentApiFp(this.configuration).safetyEquipmentControllerFindAllV2(projectId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Récupère un équipement de sécurité spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentApiFp(this.configuration).safetyEquipmentControllerFindOneV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Supprime un équipement de sécurité spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentApiFp(this.configuration).safetyEquipmentControllerRemoveV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Met à jour un équipement de sécurité spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {UpdateSafetyEquipmentDto} updateSafetyEquipmentDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentControllerUpdateV2(projectId: string, id: string, updateSafetyEquipmentDto: UpdateSafetyEquipmentDto, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentApiFp(this.configuration).safetyEquipmentControllerUpdateV2(projectId, id, updateSafetyEquipmentDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -2088,14 +3359,19 @@ export const TeamApiAxiosParamCreator = function (configuration?: Configuration)
     return {
         /**
          * 
+         * @summary Crée une nouvelle équipe pour un projet spécifique.
+         * @param {string} projectId 
          * @param {CreateTeamDto} createTeamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerCreateV1: async (createTeamDto: CreateTeamDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        teamControllerCreateV2: async (projectId: string, createTeamDto: CreateTeamDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('teamControllerCreateV2', 'projectId', projectId)
             // verify required parameter 'createTeamDto' is not null or undefined
-            assertParamExists('teamControllerCreateV1', 'createTeamDto', createTeamDto)
-            const localVarPath = `/v1/teams`;
+            assertParamExists('teamControllerCreateV2', 'createTeamDto', createTeamDto)
+            const localVarPath = `/v2/projects/{projectId}/teams`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2123,11 +3399,16 @@ export const TeamApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
+         * @summary Récupère toutes les équipes d\'un projet spécifique.
+         * @param {string} projectId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerFindAllV1: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/v1/teams`;
+        teamControllerFindAllV2: async (projectId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('teamControllerFindAllV2', 'projectId', projectId)
+            const localVarPath = `/v2/projects/{projectId}/teams`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2152,14 +3433,19 @@ export const TeamApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
+         * @summary Récupère le planning d\'une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerFindOneV1: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        teamControllerFindOnePlanningV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('teamControllerFindOnePlanningV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('teamControllerFindOneV1', 'id', id)
-            const localVarPath = `/v1/teams/{id}`
+            assertParamExists('teamControllerFindOnePlanningV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/teams/{id}/planning`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2185,14 +3471,57 @@ export const TeamApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
+         * @summary Récupère une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerRemoveV1: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        teamControllerFindOneV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('teamControllerFindOneV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('teamControllerRemoveV1', 'id', id)
-            const localVarPath = `/v1/teams/{id}`
+            assertParamExists('teamControllerFindOneV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/teams/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime une équipe spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        teamControllerRemoveV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('teamControllerRemoveV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('teamControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/teams/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2218,17 +3547,22 @@ export const TeamApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
+         * @summary Met à jour une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {UpdateTeamDto} updateTeamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerUpdateV1: async (id: string, updateTeamDto: UpdateTeamDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        teamControllerUpdateV2: async (projectId: string, id: string, updateTeamDto: UpdateTeamDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('teamControllerUpdateV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
-            assertParamExists('teamControllerUpdateV1', 'id', id)
+            assertParamExists('teamControllerUpdateV2', 'id', id)
             // verify required parameter 'updateTeamDto' is not null or undefined
-            assertParamExists('teamControllerUpdateV1', 'updateTeamDto', updateTeamDto)
-            const localVarPath = `/v1/teams/{id}`
+            assertParamExists('teamControllerUpdateV2', 'updateTeamDto', updateTeamDto)
+            const localVarPath = `/v2/projects/{projectId}/teams/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2237,7 +3571,7 @@ export const TeamApiAxiosParamCreator = function (configuration?: Configuration)
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -2266,62 +3600,86 @@ export const TeamApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Crée une nouvelle équipe pour un projet spécifique.
+         * @param {string} projectId 
          * @param {CreateTeamDto} createTeamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async teamControllerCreateV1(createTeamDto: CreateTeamDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Team>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerCreateV1(createTeamDto, options);
+        async teamControllerCreateV2(projectId: string, createTeamDto: CreateTeamDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Team>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerCreateV2(projectId, createTeamDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerCreateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerCreateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère toutes les équipes d\'un projet spécifique.
+         * @param {string} projectId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async teamControllerFindAllV1(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Team>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerFindAllV1(options);
+        async teamControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Team>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerFindAllV2(projectId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerFindAllV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère le planning d\'une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async teamControllerFindOneV1(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<IntersectionTeamOmitTypeClass>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerFindOneV1(id, options);
+        async teamControllerFindOnePlanningV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ActionsAndSafetyEquipmentTypeLength>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerFindOnePlanningV2(projectId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerFindOneV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerFindOnePlanningV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Récupère une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async teamControllerRemoveV1(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerRemoveV1(id, options);
+        async teamControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetTeamResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerFindOneV2(projectId, id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerRemoveV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerFindOneV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
          * 
+         * @summary Supprime une équipe spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async teamControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerRemoveV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Met à jour une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {UpdateTeamDto} updateTeamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async teamControllerUpdateV1(id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerUpdateV1(id, updateTeamDto, options);
+        async teamControllerUpdateV2(projectId: string, id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.teamControllerUpdateV2(projectId, id, updateTeamDto, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerUpdateV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['TeamApi.teamControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -2335,48 +3693,69 @@ export const TeamApiFactory = function (configuration?: Configuration, basePath?
     return {
         /**
          * 
+         * @summary Crée une nouvelle équipe pour un projet spécifique.
+         * @param {string} projectId 
          * @param {CreateTeamDto} createTeamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerCreateV1(createTeamDto: CreateTeamDto, options?: RawAxiosRequestConfig): AxiosPromise<Team> {
-            return localVarFp.teamControllerCreateV1(createTeamDto, options).then((request) => request(axios, basePath));
+        teamControllerCreateV2(projectId: string, createTeamDto: CreateTeamDto, options?: RawAxiosRequestConfig): AxiosPromise<Team> {
+            return localVarFp.teamControllerCreateV2(projectId, createTeamDto, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère toutes les équipes d\'un projet spécifique.
+         * @param {string} projectId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerFindAllV1(options?: RawAxiosRequestConfig): AxiosPromise<Array<Team>> {
-            return localVarFp.teamControllerFindAllV1(options).then((request) => request(axios, basePath));
+        teamControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<Team>> {
+            return localVarFp.teamControllerFindAllV2(projectId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère le planning d\'une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerFindOneV1(id: string, options?: RawAxiosRequestConfig): AxiosPromise<IntersectionTeamOmitTypeClass> {
-            return localVarFp.teamControllerFindOneV1(id, options).then((request) => request(axios, basePath));
+        teamControllerFindOnePlanningV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<ActionsAndSafetyEquipmentTypeLength>> {
+            return localVarFp.teamControllerFindOnePlanningV2(projectId, id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Récupère une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerRemoveV1(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.teamControllerRemoveV1(id, options).then((request) => request(axios, basePath));
+        teamControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<GetTeamResponse> {
+            return localVarFp.teamControllerFindOneV2(projectId, id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
+         * @summary Supprime une équipe spécifique d\'un projet.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        teamControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.teamControllerRemoveV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Met à jour une équipe spécifique d\'un projet.
+         * @param {string} projectId 
          * @param {string} id 
          * @param {UpdateTeamDto} updateTeamDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        teamControllerUpdateV1(id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.teamControllerUpdateV1(id, updateTeamDto, options).then((request) => request(axios, basePath));
+        teamControllerUpdateV2(projectId: string, id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.teamControllerUpdateV2(projectId, id, updateTeamDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -2387,52 +3766,444 @@ export const TeamApiFactory = function (configuration?: Configuration, basePath?
 export class TeamApi extends BaseAPI {
     /**
      * 
+     * @summary Crée une nouvelle équipe pour un projet spécifique.
+     * @param {string} projectId 
      * @param {CreateTeamDto} createTeamDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public teamControllerCreateV1(createTeamDto: CreateTeamDto, options?: RawAxiosRequestConfig) {
-        return TeamApiFp(this.configuration).teamControllerCreateV1(createTeamDto, options).then((request) => request(this.axios, this.basePath));
+    public teamControllerCreateV2(projectId: string, createTeamDto: CreateTeamDto, options?: RawAxiosRequestConfig) {
+        return TeamApiFp(this.configuration).teamControllerCreateV2(projectId, createTeamDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère toutes les équipes d\'un projet spécifique.
+     * @param {string} projectId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public teamControllerFindAllV1(options?: RawAxiosRequestConfig) {
-        return TeamApiFp(this.configuration).teamControllerFindAllV1(options).then((request) => request(this.axios, this.basePath));
+    public teamControllerFindAllV2(projectId: string, options?: RawAxiosRequestConfig) {
+        return TeamApiFp(this.configuration).teamControllerFindAllV2(projectId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère le planning d\'une équipe spécifique d\'un projet.
+     * @param {string} projectId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public teamControllerFindOneV1(id: string, options?: RawAxiosRequestConfig) {
-        return TeamApiFp(this.configuration).teamControllerFindOneV1(id, options).then((request) => request(this.axios, this.basePath));
+    public teamControllerFindOnePlanningV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return TeamApiFp(this.configuration).teamControllerFindOnePlanningV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Récupère une équipe spécifique d\'un projet.
+     * @param {string} projectId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public teamControllerRemoveV1(id: string, options?: RawAxiosRequestConfig) {
-        return TeamApiFp(this.configuration).teamControllerRemoveV1(id, options).then((request) => request(this.axios, this.basePath));
+    public teamControllerFindOneV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return TeamApiFp(this.configuration).teamControllerFindOneV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
+     * @summary Supprime une équipe spécifique d\'un projet.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public teamControllerRemoveV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return TeamApiFp(this.configuration).teamControllerRemoveV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Met à jour une équipe spécifique d\'un projet.
+     * @param {string} projectId 
      * @param {string} id 
      * @param {UpdateTeamDto} updateTeamDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public teamControllerUpdateV1(id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig) {
-        return TeamApiFp(this.configuration).teamControllerUpdateV1(id, updateTeamDto, options).then((request) => request(this.axios, this.basePath));
+    public teamControllerUpdateV2(projectId: string, id: string, updateTeamDto: UpdateTeamDto, options?: RawAxiosRequestConfig) {
+        return TeamApiFp(this.configuration).teamControllerUpdateV2(projectId, id, updateTeamDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * TransferApi - axios parameter creator
+ */
+export const TransferApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Configure un nouveau transfert pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateTransferDto} createTransferDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerCreateV2: async (projectId: string, createTransferDto: CreateTransferDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('transferControllerCreateV2', 'projectId', projectId)
+            // verify required parameter 'createTransferDto' is not null or undefined
+            assertParamExists('transferControllerCreateV2', 'createTransferDto', createTransferDto)
+            const localVarPath = `/v2/projects/{projectId}/transfers`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createTransferDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {ExportPlanningDataDto} exportPlanningDataDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerExportPlanningDataV2: async (projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('transferControllerExportPlanningDataV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('transferControllerExportPlanningDataV2', 'id', id)
+            // verify required parameter 'exportPlanningDataDto' is not null or undefined
+            assertParamExists('transferControllerExportPlanningDataV2', 'exportPlanningDataDto', exportPlanningDataDto)
+            const localVarPath = `/v2/projects/{projectId}/transfers/{id}/export-planning`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(exportPlanningDataDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Importe des données dans un transfert, incluant des points à sécuriser et leurs photos associées. Cet endpoint accepte des fichiers multipart (photos) et valide leur format (PNG, JPEG, JPG). Les photos sont associées aux points à sécuriser via un préfixe dans leur nom de fichier. Accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {string} data JSON stringifié contenant les métadonnées
+         * @param {Array<File>} rawPhotos 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerImportDataV2: async (projectId: string, id: string, data: string, rawPhotos: Array<File>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('transferControllerImportDataV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('transferControllerImportDataV2', 'id', id)
+            // verify required parameter 'data' is not null or undefined
+            assertParamExists('transferControllerImportDataV2', 'data', data)
+            // verify required parameter 'rawPhotos' is not null or undefined
+            assertParamExists('transferControllerImportDataV2', 'rawPhotos', rawPhotos)
+            const localVarPath = `/v2/projects/{projectId}/transfers/{id}/import`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
+
+
+            if (data !== undefined) { 
+                localVarFormParams.append('data', data as any);
+            }
+                if (rawPhotos) {
+                rawPhotos.forEach((element) => {
+                    localVarFormParams.append('rawPhotos', element as any);
+                })
+            }
+
+    
+    
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = localVarFormParams;
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Permet de rejoindre un transfert existant. Cet endpoint est accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerJoinTransferV2: async (projectId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'projectId' is not null or undefined
+            assertParamExists('transferControllerJoinTransferV2', 'projectId', projectId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('transferControllerJoinTransferV2', 'id', id)
+            const localVarPath = `/v2/projects/{projectId}/transfers/{id}`
+                .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * TransferApi - functional programming interface
+ */
+export const TransferApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = TransferApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Configure un nouveau transfert pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateTransferDto} createTransferDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async transferControllerCreateV2(projectId: string, createTransferDto: CreateTransferDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateTransferResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.transferControllerCreateV2(projectId, createTransferDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TransferApi.transferControllerCreateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {ExportPlanningDataDto} exportPlanningDataDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async transferControllerExportPlanningDataV2(projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetTransferPlanningResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.transferControllerExportPlanningDataV2(projectId, id, exportPlanningDataDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TransferApi.transferControllerExportPlanningDataV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Importe des données dans un transfert, incluant des points à sécuriser et leurs photos associées. Cet endpoint accepte des fichiers multipart (photos) et valide leur format (PNG, JPEG, JPG). Les photos sont associées aux points à sécuriser via un préfixe dans leur nom de fichier. Accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {string} data JSON stringifié contenant les métadonnées
+         * @param {Array<File>} rawPhotos 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async transferControllerImportDataV2(projectId: string, id: string, data: string, rawPhotos: Array<File>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.transferControllerImportDataV2(projectId, id, data, rawPhotos, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TransferApi.transferControllerImportDataV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Permet de rejoindre un transfert existant. Cet endpoint est accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async transferControllerJoinTransferV2(projectId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetTransferResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.transferControllerJoinTransferV2(projectId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TransferApi.transferControllerJoinTransferV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * TransferApi - factory interface
+ */
+export const TransferApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = TransferApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Configure un nouveau transfert pour un projet spécifique.
+         * @param {string} projectId 
+         * @param {CreateTransferDto} createTransferDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerCreateV2(projectId: string, createTransferDto: CreateTransferDto, options?: RawAxiosRequestConfig): AxiosPromise<CreateTransferResponse> {
+            return localVarFp.transferControllerCreateV2(projectId, createTransferDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {ExportPlanningDataDto} exportPlanningDataDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerExportPlanningDataV2(projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options?: RawAxiosRequestConfig): AxiosPromise<GetTransferPlanningResponse> {
+            return localVarFp.transferControllerExportPlanningDataV2(projectId, id, exportPlanningDataDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Importe des données dans un transfert, incluant des points à sécuriser et leurs photos associées. Cet endpoint accepte des fichiers multipart (photos) et valide leur format (PNG, JPEG, JPG). Les photos sont associées aux points à sécuriser via un préfixe dans leur nom de fichier. Accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {string} data JSON stringifié contenant les métadonnées
+         * @param {Array<File>} rawPhotos 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerImportDataV2(projectId: string, id: string, data: string, rawPhotos: Array<File>, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.transferControllerImportDataV2(projectId, id, data, rawPhotos, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Permet de rejoindre un transfert existant. Cet endpoint est accessible sans authentification.
+         * @param {string} projectId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        transferControllerJoinTransferV2(projectId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<GetTransferResponse> {
+            return localVarFp.transferControllerJoinTransferV2(projectId, id, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * TransferApi - object-oriented interface
+ */
+export class TransferApi extends BaseAPI {
+    /**
+     * 
+     * @summary Configure un nouveau transfert pour un projet spécifique.
+     * @param {string} projectId 
+     * @param {CreateTransferDto} createTransferDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public transferControllerCreateV2(projectId: string, createTransferDto: CreateTransferDto, options?: RawAxiosRequestConfig) {
+        return TransferApiFp(this.configuration).transferControllerCreateV2(projectId, createTransferDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {ExportPlanningDataDto} exportPlanningDataDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public transferControllerExportPlanningDataV2(projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options?: RawAxiosRequestConfig) {
+        return TransferApiFp(this.configuration).transferControllerExportPlanningDataV2(projectId, id, exportPlanningDataDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Importe des données dans un transfert, incluant des points à sécuriser et leurs photos associées. Cet endpoint accepte des fichiers multipart (photos) et valide leur format (PNG, JPEG, JPG). Les photos sont associées aux points à sécuriser via un préfixe dans leur nom de fichier. Accessible sans authentification.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {string} data JSON stringifié contenant les métadonnées
+     * @param {Array<File>} rawPhotos 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public transferControllerImportDataV2(projectId: string, id: string, data: string, rawPhotos: Array<File>, options?: RawAxiosRequestConfig) {
+        return TransferApiFp(this.configuration).transferControllerImportDataV2(projectId, id, data, rawPhotos, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Permet de rejoindre un transfert existant. Cet endpoint est accessible sans authentification.
+     * @param {string} projectId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public transferControllerJoinTransferV2(projectId: string, id: string, options?: RawAxiosRequestConfig) {
+        return TransferApiFp(this.configuration).transferControllerJoinTransferV2(projectId, id, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -2445,11 +4216,12 @@ export const UserApiAxiosParamCreator = function (configuration?: Configuration)
     return {
         /**
          * 
+         * @summary Récupère les informations de l\'administrateur. Cet endpoint est accessible sans authentification.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerFindOneAdminV1: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/v1/users/admin`;
+        userControllerFindOneAdminV2: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/v2/users/admin`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -2483,13 +4255,14 @@ export const UserApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Récupère les informations de l\'administrateur. Cet endpoint est accessible sans authentification.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerFindOneAdminV1(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PartialTypeClass>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindOneAdminV1(options);
+        async userControllerFindOneAdminV2(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetAdminResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindOneAdminV2(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['UserApi.userControllerFindOneAdminV1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['UserApi.userControllerFindOneAdminV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -2503,11 +4276,12 @@ export const UserApiFactory = function (configuration?: Configuration, basePath?
     return {
         /**
          * 
+         * @summary Récupère les informations de l\'administrateur. Cet endpoint est accessible sans authentification.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerFindOneAdminV1(options?: RawAxiosRequestConfig): AxiosPromise<PartialTypeClass> {
-            return localVarFp.userControllerFindOneAdminV1(options).then((request) => request(axios, basePath));
+        userControllerFindOneAdminV2(options?: RawAxiosRequestConfig): AxiosPromise<GetAdminResponse> {
+            return localVarFp.userControllerFindOneAdminV2(options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -2518,11 +4292,12 @@ export const UserApiFactory = function (configuration?: Configuration, basePath?
 export class UserApi extends BaseAPI {
     /**
      * 
+     * @summary Récupère les informations de l\'administrateur. Cet endpoint est accessible sans authentification.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerFindOneAdminV1(options?: RawAxiosRequestConfig) {
-        return UserApiFp(this.configuration).userControllerFindOneAdminV1(options).then((request) => request(this.axios, this.basePath));
+    public userControllerFindOneAdminV2(options?: RawAxiosRequestConfig) {
+        return UserApiFp(this.configuration).userControllerFindOneAdminV2(options).then((request) => request(this.axios, this.basePath));
     }
 }
 

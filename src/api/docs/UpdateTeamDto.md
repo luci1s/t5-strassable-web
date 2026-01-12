@@ -5,8 +5,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **string** |  | [optional] [default to undefined]
-**members** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
+**addMembers** | **Array&lt;string&gt;** |  | [default to undefined]
+**removeMembers** | **Array&lt;string&gt;** |  | [default to undefined]
+**name** | **string** | Nom de l\&#39;équipe. Libellé identifiant l\&#39;équipe. Doit contenir au minimum 5 caractères. @required | [optional] [default to undefined]
 
 ## Example
 
@@ -14,8 +15,9 @@ Name | Type | Description | Notes
 import { UpdateTeamDto } from './api';
 
 const instance: UpdateTeamDto = {
+    addMembers,
+    removeMembers,
     name,
-    members,
 };
 ```
 

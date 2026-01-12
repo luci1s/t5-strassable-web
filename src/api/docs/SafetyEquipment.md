@@ -1,4 +1,4 @@
-# IntersectionTeamOmitTypeClass
+# SafetyEquipment
 
 
 ## Properties
@@ -6,22 +6,24 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **string** |  | [default to undefined]
-**name** | **string** |  | [default to undefined]
+**projectId** | **string** |  | [default to undefined]
+**safetyEquipmentTypeLengthId** | **string** |  | [default to undefined]
+**safetyEquipmentTypeLengthCount** | **number** |  | [default to undefined]
 **createdAt** | **string** |  | [default to undefined]
 **updatedAt** | **string** |  | [default to undefined]
-**users** | [**Array&lt;User&gt;**](User.md) |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { IntersectionTeamOmitTypeClass } from './api';
+import { SafetyEquipment } from './api';
 
-const instance: IntersectionTeamOmitTypeClass = {
+const instance: SafetyEquipment = {
     id,
-    name,
+    projectId,
+    safetyEquipmentTypeLengthId,
+    safetyEquipmentTypeLengthCount,
     createdAt,
     updatedAt,
-    users,
 };
 ```
 

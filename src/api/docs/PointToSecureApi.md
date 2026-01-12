@@ -1,37 +1,38 @@
-# InterestPointApi
+# PointToSecureApi
 
 All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**interestPointControllerCreateV1**](#interestpointcontrollercreatev1) | **POST** /v1/projects/{projectId}/interest-points | |
-|[**interestPointControllerFindAllV1**](#interestpointcontrollerfindallv1) | **GET** /v1/projects/{projectId}/interest-points | |
-|[**interestPointControllerFindOneV1**](#interestpointcontrollerfindonev1) | **GET** /v1/projects/{projectId}/interest-points/{id} | |
-|[**interestPointControllerRemoveV1**](#interestpointcontrollerremovev1) | **DELETE** /v1/projects/{projectId}/interest-points/{id} | |
-|[**interestPointControllerUpdateV1**](#interestpointcontrollerupdatev1) | **PUT** /v1/projects/{projectId}/interest-points/{id} | |
+|[**pointToSecureControllerCreateV2**](#pointtosecurecontrollercreatev2) | **POST** /v2/projects/{projectId}/points-to-secure | Crée un nouveau point à sécuriser pour un projet spécifique.|
+|[**pointToSecureControllerFindAllV2**](#pointtosecurecontrollerfindallv2) | **GET** /v2/projects/{projectId}/points-to-secure | Récupère tous les points à sécuriser d\&#39;un projet avec filtres optionnels.|
+|[**pointToSecureControllerFindOneV2**](#pointtosecurecontrollerfindonev2) | **GET** /v2/projects/{projectId}/points-to-secure/{id} | Récupère un point à sécuriser spécifique d\&#39;un projet.|
+|[**pointToSecureControllerFindTileV2**](#pointtosecurecontrollerfindtilev2) | **GET** /v2/projects/{projectId}/points-to-secure/{id}/photos/{photoId} | Récupère une photo associée à un point à sécuriser. Les photos sont mises en cache pendant 24 heures côté client.|
+|[**pointToSecureControllerRemoveV2**](#pointtosecurecontrollerremovev2) | **DELETE** /v2/projects/{projectId}/points-to-secure/{id} | Supprime un point à sécuriser spécifique d\&#39;un projet.|
+|[**pointToSecureControllerUpdateV2**](#pointtosecurecontrollerupdatev2) | **PUT** /v2/projects/{projectId}/points-to-secure/{id} | Met à jour un point à sécuriser spécifique d\&#39;un projet.|
 
-# **interestPointControllerCreateV1**
-> InterestPoint interestPointControllerCreateV1(createInterestPointDto)
+# **pointToSecureControllerCreateV2**
+> PointToSecure pointToSecureControllerCreateV2(createPointToSecureDto)
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    PointToSecureApi,
     Configuration,
-    CreateInterestPointDto
+    CreatePointToSecureDto
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new PointToSecureApi(configuration);
 
 let projectId: string; // (default to undefined)
-let createInterestPointDto: CreateInterestPointDto; //
+let createPointToSecureDto: CreatePointToSecureDto; //
 
-const { status, data } = await apiInstance.interestPointControllerCreateV1(
+const { status, data } = await apiInstance.pointToSecureControllerCreateV2(
     projectId,
-    createInterestPointDto
+    createPointToSecureDto
 );
 ```
 
@@ -39,13 +40,13 @@ const { status, data } = await apiInstance.interestPointControllerCreateV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **createInterestPointDto** | **CreateInterestPointDto**|  | |
+| **createPointToSecureDto** | **CreatePointToSecureDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
-**InterestPoint**
+**PointToSecure**
 
 ### Authorization
 
@@ -64,20 +65,20 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerFindAllV1**
-> Array<InterestPoint> interestPointControllerFindAllV1()
+# **pointToSecureControllerFindAllV2**
+> Array<GetAllPointsToSecureResponse> pointToSecureControllerFindAllV2()
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    PointToSecureApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new PointToSecureApi(configuration);
 
 let projectId: string; // (default to undefined)
 let type: string; // (optional) (default to undefined)
@@ -86,7 +87,7 @@ let maxLat: number; // (optional) (default to undefined)
 let minLng: number; // (optional) (default to undefined)
 let maxLng: number; // (optional) (default to undefined)
 
-const { status, data } = await apiInstance.interestPointControllerFindAllV1(
+const { status, data } = await apiInstance.pointToSecureControllerFindAllV2(
     projectId,
     type,
     minLat,
@@ -110,7 +111,7 @@ const { status, data } = await apiInstance.interestPointControllerFindAllV1(
 
 ### Return type
 
-**Array<InterestPoint>**
+**Array<GetAllPointsToSecureResponse>**
 
 ### Authorization
 
@@ -129,25 +130,25 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerFindOneV1**
-> InterestPoint interestPointControllerFindOneV1()
+# **pointToSecureControllerFindOneV2**
+> GetPointToSecureResponse pointToSecureControllerFindOneV2()
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    PointToSecureApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new PointToSecureApi(configuration);
 
 let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.interestPointControllerFindOneV1(
+const { status, data } = await apiInstance.pointToSecureControllerFindOneV2(
     projectId,
     id
 );
@@ -163,7 +164,7 @@ const { status, data } = await apiInstance.interestPointControllerFindOneV1(
 
 ### Return type
 
-**InterestPoint**
+**GetPointToSecureResponse**
 
 ### Authorization
 
@@ -182,25 +183,81 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerRemoveV1**
-> interestPointControllerRemoveV1()
+# **pointToSecureControllerFindTileV2**
+> pointToSecureControllerFindTileV2()
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    PointToSecureApi,
     Configuration
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new PointToSecureApi(configuration);
+
+let projectId: string; // (default to undefined)
+let id: string; // (default to undefined)
+let photoId: string; // (default to undefined)
+
+const { status, data } = await apiInstance.pointToSecureControllerFindTileV2(
+    projectId,
+    id,
+    photoId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | [**string**] |  | defaults to undefined|
+| **id** | [**string**] |  | defaults to undefined|
+| **photoId** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **pointToSecureControllerRemoveV2**
+> pointToSecureControllerRemoveV2()
+
+
+### Example
+
+```typescript
+import {
+    PointToSecureApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new PointToSecureApi(configuration);
 
 let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.interestPointControllerRemoveV1(
+const { status, data } = await apiInstance.pointToSecureControllerRemoveV2(
     projectId,
     id
 );
@@ -235,30 +292,30 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **interestPointControllerUpdateV1**
-> interestPointControllerUpdateV1(updateInterestPointDto)
+# **pointToSecureControllerUpdateV2**
+> pointToSecureControllerUpdateV2(updatePointToSecureDto)
 
 
 ### Example
 
 ```typescript
 import {
-    InterestPointApi,
+    PointToSecureApi,
     Configuration,
-    UpdateInterestPointDto
+    UpdatePointToSecureDto
 } from './api';
 
 const configuration = new Configuration();
-const apiInstance = new InterestPointApi(configuration);
+const apiInstance = new PointToSecureApi(configuration);
 
 let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
-let updateInterestPointDto: UpdateInterestPointDto; //
+let updatePointToSecureDto: UpdatePointToSecureDto; //
 
-const { status, data } = await apiInstance.interestPointControllerUpdateV1(
+const { status, data } = await apiInstance.pointToSecureControllerUpdateV2(
     projectId,
     id,
-    updateInterestPointDto
+    updatePointToSecureDto
 );
 ```
 
@@ -266,7 +323,7 @@ const { status, data } = await apiInstance.interestPointControllerUpdateV1(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **updateInterestPointDto** | **UpdateInterestPointDto**|  | |
+| **updatePointToSecureDto** | **UpdatePointToSecureDto**|  | |
 | **projectId** | [**string**] |  | defaults to undefined|
 | **id** | [**string**] |  | defaults to undefined|
 

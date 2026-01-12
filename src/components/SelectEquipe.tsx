@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -6,91 +5,65 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { mockEquipes } from "../types/equipe";
-import type { Team } from "./teamSelect/mockmembers";
-
-interface Equipe {
-  id: string;
-  nom: string;
-}
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
 type SelectEquipeProps = {
   value?: string;
   onChange: (equipeId: string) => void;
   disabled?: boolean;
-  teams?: Team[]; // Nouvelles équipes créées dynamiquement
 };
 
 export function SelectEquipe({
   value,
   onChange,
   disabled = false,
-  teams = [], // Équipes créées dans le Sheet
 }: SelectEquipeProps) {
-  const [equipes, setEquipes] = useState<Equipe[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: teamsData, isLoading, isError } = useQuery({
+    queryKey: ["teams"],
+    queryFn: () => api.team.teamControllerFindAllV1(),
+  });
 
-  useEffect(() => {
-    try {
-      setLoading(true);
-      // Use mock data from equipe.ts
-      const mappedEquipes = mockEquipes.map((equipe) => ({
-        id: equipe.id,
-        nom: equipe.name,
-      }));
-      setEquipes(mappedEquipes);
-      setError(null);
-    } catch (err) {
-      setError("Impossible de charger les équipes");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Combine les équipes du mock et les nouvelles équipes créées
-  const allEquipes = [
-    ...equipes,
-    ...teams.map((team) => ({
-      id: team.id,
-      nom: team.name,
-    })),
-  ];
+  const teams = teamsData?.data ?? [];
 
   return (
     <Select
       value={value}
       onValueChange={onChange}
-      disabled={disabled || loading || !!error}
+      disabled={disabled || isLoading || isError}
     >
       <SelectTrigger className="w-[180px]">
         <SelectValue
           placeholder={
-            loading ? "Chargement..." : error ? "Erreur" : "Choisir une équipe"
+            isLoading ? "Chargement..." : isError ? "Erreur" : "Choisir une équipe"
           }
         />
       </SelectTrigger>
+
       <SelectContent>
-        {loading && (
+        {isLoading && (
           <SelectItem value="loading" disabled>
             Chargement...
           </SelectItem>
         )}
-        {error && (
+
+        {isError && (
           <SelectItem value="error" disabled>
             Erreur de chargement
           </SelectItem>
         )}
-        {!loading && !error && allEquipes.length === 0 && (
+
+        {!isLoading && !isError && teams.length === 0 && (
           <SelectItem value="empty" disabled>
             Aucune équipe
           </SelectItem>
         )}
-        {!loading &&
-          !error &&
-          allEquipes.map((equipe) => (
-            <SelectItem key={equipe.id} value={equipe.id}>
-              {equipe.nom}
+
+        {!isLoading &&
+          !isError &&
+          teams.map((team: any) => (
+            <SelectItem key={team.id} value={team.id}>
+              {team.name}
             </SelectItem>
           ))}
       </SelectContent>

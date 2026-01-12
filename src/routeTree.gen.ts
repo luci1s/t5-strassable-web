@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthIndexRouteImport } from './routes/_auth.index'
 import { Route as AuthDashboardProjectsRouteImport } from './routes/_auth.dashboard.projects'
 import { Route as AuthDashboardPeopleRouteImport } from './routes/_auth.dashboard.people'
+import { Route as AuthEditorProjectIdPlanningRouteImport } from './routes/_auth.editor.$projectId.planning'
 import { Route as AuthEditorProjectIdMapRouteImport } from './routes/_auth.editor.$projectId.map'
 import { Route as AuthEditorProjectIdAppConnectRouteImport } from './routes/_auth.editor.$projectId.app-connect'
 import { Route as AuthEditorProjectIdMapItemIdRouteImport } from './routes/_auth.editor.$projectId.map.$itemId'
@@ -48,6 +49,12 @@ const AuthDashboardPeopleRoute = AuthDashboardPeopleRouteImport.update({
   path: '/dashboard/people',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthEditorProjectIdPlanningRoute =
+  AuthEditorProjectIdPlanningRouteImport.update({
+    id: '/editor/$projectId/planning',
+    path: '/editor/$projectId/planning',
+    getParentRoute: () => AuthRoute,
+  } as any)
 const AuthEditorProjectIdMapRoute = AuthEditorProjectIdMapRouteImport.update({
   id: '/editor/$projectId/map',
   path: '/editor/$projectId/map',
@@ -74,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/projects': typeof AuthDashboardProjectsRoute
   '/editor/$projectId/app-connect': typeof AuthEditorProjectIdAppConnectRoute
   '/editor/$projectId/map': typeof AuthEditorProjectIdMapRouteWithChildren
+  '/editor/$projectId/planning': typeof AuthEditorProjectIdPlanningRoute
   '/editor/$projectId/map/$itemId': typeof AuthEditorProjectIdMapItemIdRoute
 }
 export interface FileRoutesByTo {
@@ -84,6 +92,7 @@ export interface FileRoutesByTo {
   '/dashboard/projects': typeof AuthDashboardProjectsRoute
   '/editor/$projectId/app-connect': typeof AuthEditorProjectIdAppConnectRoute
   '/editor/$projectId/map': typeof AuthEditorProjectIdMapRouteWithChildren
+  '/editor/$projectId/planning': typeof AuthEditorProjectIdPlanningRoute
   '/editor/$projectId/map/$itemId': typeof AuthEditorProjectIdMapItemIdRoute
 }
 export interface FileRoutesById {
@@ -96,6 +105,7 @@ export interface FileRoutesById {
   '/_auth/dashboard/projects': typeof AuthDashboardProjectsRoute
   '/_auth/editor/$projectId/app-connect': typeof AuthEditorProjectIdAppConnectRoute
   '/_auth/editor/$projectId/map': typeof AuthEditorProjectIdMapRouteWithChildren
+  '/_auth/editor/$projectId/planning': typeof AuthEditorProjectIdPlanningRoute
   '/_auth/editor/$projectId/map/$itemId': typeof AuthEditorProjectIdMapItemIdRoute
 }
 export interface FileRouteTypes {
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects'
     | '/editor/$projectId/app-connect'
     | '/editor/$projectId/map'
+    | '/editor/$projectId/planning'
     | '/editor/$projectId/map/$itemId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects'
     | '/editor/$projectId/app-connect'
     | '/editor/$projectId/map'
+    | '/editor/$projectId/planning'
     | '/editor/$projectId/map/$itemId'
   id:
     | '__root__'
@@ -129,6 +141,7 @@ export interface FileRouteTypes {
     | '/_auth/dashboard/projects'
     | '/_auth/editor/$projectId/app-connect'
     | '/_auth/editor/$projectId/map'
+    | '/_auth/editor/$projectId/planning'
     | '/_auth/editor/$projectId/map/$itemId'
   fileRoutesById: FileRoutesById
 }
@@ -182,6 +195,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthDashboardPeopleRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/editor/$projectId/planning': {
+      id: '/_auth/editor/$projectId/planning'
+      path: '/editor/$projectId/planning'
+      fullPath: '/editor/$projectId/planning'
+      preLoaderRoute: typeof AuthEditorProjectIdPlanningRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/editor/$projectId/map': {
       id: '/_auth/editor/$projectId/map'
       path: '/editor/$projectId/map'
@@ -226,6 +246,7 @@ interface AuthRouteChildren {
   AuthDashboardProjectsRoute: typeof AuthDashboardProjectsRoute
   AuthEditorProjectIdAppConnectRoute: typeof AuthEditorProjectIdAppConnectRoute
   AuthEditorProjectIdMapRoute: typeof AuthEditorProjectIdMapRouteWithChildren
+  AuthEditorProjectIdPlanningRoute: typeof AuthEditorProjectIdPlanningRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -234,6 +255,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthDashboardProjectsRoute: AuthDashboardProjectsRoute,
   AuthEditorProjectIdAppConnectRoute: AuthEditorProjectIdAppConnectRoute,
   AuthEditorProjectIdMapRoute: AuthEditorProjectIdMapRouteWithChildren,
+  AuthEditorProjectIdPlanningRoute: AuthEditorProjectIdPlanningRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

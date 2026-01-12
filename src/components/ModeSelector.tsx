@@ -21,7 +21,7 @@ export default function ModeSelector({ selectedMode, onModeChange, disabled }: M
       <SelectContent>
         <SelectItem value="course">Parcours</SelectItem>
         <SelectItem value="area">Zone</SelectItem>
-        <SelectItem value="point">Points d&apos;intérêt</SelectItem>
+        <SelectItem value="point">Points à sécuriser</SelectItem>
         <SelectItem value="equipment">Equipements</SelectItem>
       </SelectContent>
     </Select>

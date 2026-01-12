@@ -4,14 +4,14 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**geometryControllerCreateV1**](#geometrycontrollercreatev1) | **POST** /v1/projects/{projectId}/geometries | |
-|[**geometryControllerFindAllV1**](#geometrycontrollerfindallv1) | **GET** /v1/projects/{projectId}/geometries | |
-|[**geometryControllerFindOneV1**](#geometrycontrollerfindonev1) | **GET** /v1/projects/{projectId}/geometries/{id} | |
-|[**geometryControllerRemoveV1**](#geometrycontrollerremovev1) | **DELETE** /v1/projects/{projectId}/geometries/{id} | |
-|[**geometryControllerUpdateV1**](#geometrycontrollerupdatev1) | **PUT** /v1/projects/{projectId}/geometries/{id} | |
+|[**geometryControllerCreateV2**](#geometrycontrollercreatev2) | **POST** /v2/projects/{projectId}/geometries | Crée une nouvelle géométrie pour un projet spécifique.|
+|[**geometryControllerFindAllV2**](#geometrycontrollerfindallv2) | **GET** /v2/projects/{projectId}/geometries | Récupère toutes les géométries d\&#39;un projet spécifique.|
+|[**geometryControllerFindOneV2**](#geometrycontrollerfindonev2) | **GET** /v2/projects/{projectId}/geometries/{id} | Récupère une géométrie spécifique d\&#39;un projet.|
+|[**geometryControllerRemoveV2**](#geometrycontrollerremovev2) | **DELETE** /v2/projects/{projectId}/geometries/{id} | Supprime une géométrie spécifique d\&#39;un projet.|
+|[**geometryControllerUpdateV2**](#geometrycontrollerupdatev2) | **PUT** /v2/projects/{projectId}/geometries/{id} | Met à jour une géométrie spécifique d\&#39;un projet.|
 
-# **geometryControllerCreateV1**
-> Geometry geometryControllerCreateV1(createGeometryDto)
+# **geometryControllerCreateV2**
+> Geometry geometryControllerCreateV2(createGeometryDto)
 
 
 ### Example
@@ -29,7 +29,7 @@ const apiInstance = new GeometryApi(configuration);
 let projectId: string; // (default to undefined)
 let createGeometryDto: CreateGeometryDto; //
 
-const { status, data } = await apiInstance.geometryControllerCreateV1(
+const { status, data } = await apiInstance.geometryControllerCreateV2(
     projectId,
     createGeometryDto
 );
@@ -64,8 +64,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **geometryControllerFindAllV1**
-> Array<Geometry> geometryControllerFindAllV1()
+# **geometryControllerFindAllV2**
+> Array<GetGeometryResponse> geometryControllerFindAllV2()
 
 
 ### Example
@@ -81,7 +81,7 @@ const apiInstance = new GeometryApi(configuration);
 
 let projectId: string; // (default to undefined)
 
-const { status, data } = await apiInstance.geometryControllerFindAllV1(
+const { status, data } = await apiInstance.geometryControllerFindAllV2(
     projectId
 );
 ```
@@ -95,7 +95,7 @@ const { status, data } = await apiInstance.geometryControllerFindAllV1(
 
 ### Return type
 
-**Array<Geometry>**
+**Array<GetGeometryResponse>**
 
 ### Authorization
 
@@ -114,8 +114,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **geometryControllerFindOneV1**
-> Geometry geometryControllerFindOneV1()
+# **geometryControllerFindOneV2**
+> GetGeometryResponse geometryControllerFindOneV2()
 
 
 ### Example
@@ -132,7 +132,7 @@ const apiInstance = new GeometryApi(configuration);
 let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.geometryControllerFindOneV1(
+const { status, data } = await apiInstance.geometryControllerFindOneV2(
     projectId,
     id
 );
@@ -148,7 +148,7 @@ const { status, data } = await apiInstance.geometryControllerFindOneV1(
 
 ### Return type
 
-**Geometry**
+**GetGeometryResponse**
 
 ### Authorization
 
@@ -167,8 +167,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **geometryControllerRemoveV1**
-> geometryControllerRemoveV1()
+# **geometryControllerRemoveV2**
+> geometryControllerRemoveV2()
 
 
 ### Example
@@ -185,7 +185,7 @@ const apiInstance = new GeometryApi(configuration);
 let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 
-const { status, data } = await apiInstance.geometryControllerRemoveV1(
+const { status, data } = await apiInstance.geometryControllerRemoveV2(
     projectId,
     id
 );
@@ -220,8 +220,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **geometryControllerUpdateV1**
-> geometryControllerUpdateV1(updateGeometryDto)
+# **geometryControllerUpdateV2**
+> geometryControllerUpdateV2(updateGeometryDto)
 
 
 ### Example
@@ -240,7 +240,7 @@ let projectId: string; // (default to undefined)
 let id: string; // (default to undefined)
 let updateGeometryDto: UpdateGeometryDto; //
 
-const { status, data } = await apiInstance.geometryControllerUpdateV1(
+const { status, data } = await apiInstance.geometryControllerUpdateV2(
     projectId,
     id,
     updateGeometryDto
