@@ -4,7 +4,6 @@ import {
   Rectangle,
   Polygon,
   TileLayer,
-  Popup,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
@@ -30,7 +29,6 @@ import CoursePolyline, {
   getCrossIcon,
 } from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
-import { CircleAlert } from "lucide-react";
 
 import { api } from "@/lib/api.ts";
 import type {
@@ -38,6 +36,7 @@ import type {
   PointType,
   CreateGeometryDto, GetAttentionPointsResponse,
 } from "@/api";
+import AttentionPointMarker, {getAttentionPointIcon} from "@/components/attention-point/AttentionPointMarker.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -346,22 +345,6 @@ export default function Map({
   /** Default point type for creation (adjust if needed) */
   const defaultPointType: PointType = "POINT_TO_SECURE" as PointType;
 
-  const getAttentionPointIcon = () => {
-    return L.divIcon({
-      html: renderToString(
-        <div className="relative flex items-center justify-center">
-          <span className="absolute h-4 w-4 rounded-full bg-amber-400 opacity-30 animate-ping" />
-          <div className="relative bg-amber-500 rounded-full p-1 shadow-lg border border-white">
-            <CircleAlert color="white" size={14} strokeWidth={2.5} />
-          </div>
-        </div>
-      ),
-      className: "",
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
-  };
-
   return (
     <MapContainer
       maxBounds={maxDisplayBounds}
@@ -449,11 +432,6 @@ export default function Map({
         <EquipmentPolyline key={index} positions={polyline} barLength={3} />
       ))}
 
-      {/* Preview current drawing */}
-      {newPolyline && (
-        <EquipmentPolyline positions={newPolyline} barLength={3} />
-      )}
-
       {newPolyline.length > 0 &&
         (newPolyline.length > 1 ? (
           <EquipmentPolyline positions={newPolyline} barLength={3} />
@@ -462,23 +440,7 @@ export default function Map({
         ))}
 
       {attentionPoints.map((attentionPoint) => (
-        <Marker
-          key={attentionPoint.id}
-          position={[
-            attentionPoint.point.latitude,
-            attentionPoint.point.longitude,
-          ]}
-          icon={getAttentionPointIcon()}
-        >
-          <Popup>
-            <div className="text-sm">
-              <p className="font-semibold text-amber-600">Point d'attention</p>
-              <p className="text-gray-600">
-                {attentionPoint.description || "Aucune description"}
-              </p>
-            </div>
-          </Popup>
-        </Marker>
+        <AttentionPointMarker key={attentionPoint.id} attentionPoint={attentionPoint} projectId={projectId}/>
       ))}
       {newAttentionPointPosition && (
         <Marker
