@@ -1,7 +1,6 @@
 import {
   createFileRoute,
   Link,
-  Outlet,
   useNavigate,
 } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
@@ -14,8 +13,8 @@ import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type {
   GetAllPointsToSecureResponse as InterestPoint,
+  GetAttentionPointsResponse as AttentionPoint,
   GetGeometryResponse,
-  SafetyEquipmentTypeModel,
   GetAllSafetyEquipmentsResponse,
   GetSafetyEquipmentTypeResponse,
 } from "@/api";
@@ -24,16 +23,13 @@ import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
-import { TimelineController } from "@/components/TimelineSlider/TimelineController";
 import type {
   Action,
-  GetAttentionPointsResponse,
   SafetyEquipment,
 } from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
 import {
   mockActions,
-  mockSafetyEquipments,
 } from "@/components/TimelineSlider/timelineData.ts";
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
@@ -58,10 +54,6 @@ function RouteComponent() {
   );
   const [securityPointPosition, setSecurityPointPosition] =
     useState<LatLngTuple | null>(null);
-
-  const [attentionPoints, setAttentionPoints] = useState<
-    GetAttentionPointsResponse[]
-  >([]);
 
   // affichage équipements => source API
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
@@ -107,13 +99,20 @@ function RouteComponent() {
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
 
-  /** ---------- POINTS ---------- */
-  const { data: pointListData } = useQuery({
+  /** ---------- POINTS A SECURISER ---------- */
+  const { data: securityPointListData } = useQuery({
     queryKey: ["pointsToSecure", projectId],
     queryFn: () =>
       api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
-  const interestPoints: InterestPoint[] = pointListData?.data ?? [];
+  const interestPoints: InterestPoint[] = securityPointListData?.data ?? [];
+
+  /** ---------- POINTS D'ATTENTION ---------- */
+  const { data: attentionPointListData } = useQuery({
+    queryKey: ["attentionPoints", projectId],
+    queryFn: () => api.attentionPoint.attentionPointControllerFindAllV2(projectId),
+  });
+  const attentionPoints: AttentionPoint[] = attentionPointListData?.data ?? [];
 
   /** ---------- GEOMETRIES ---------- */
   const { data: geometriesResponse } = useQuery({
@@ -380,8 +379,6 @@ function RouteComponent() {
                   latitude: newAttentionPointPosition[0],
                   longitude: newAttentionPointPosition[1],
                 }}
-                attentionPoints={attentionPoints}
-                setAttentionPoints={setAttentionPoints}
               />
             ) : (
               <MapDataTables
@@ -449,14 +446,9 @@ function RouteComponent() {
               setEditedPoint={setEditedPoint}
               projectId={projectId}
               polylines={polylines}
-              setPolylines={setPolylines}
               courses={courses}
               areas={areas}
-              selectedSafetyEquipmentTypeLengthId={
-                selectedSafetyEquipmentTypeLengthId
-              }
               attentionPoints={attentionPoints}
-              setAttentionPoints={setAttentionPoints}
               newAttentionPointPosition={newAttentionPointPosition}
               setNewAttentionPointPosition={setNewAttentionPointPosition}
             />

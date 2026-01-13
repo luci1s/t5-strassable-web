@@ -30,14 +30,13 @@ import CoursePolyline, {
   getCrossIcon,
 } from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
-import type { GetAttentionPointsResponse } from "@/types/temp.ts";
 import { CircleAlert } from "lucide-react";
 
 import { api } from "@/lib/api.ts";
 import type {
   GetAllPointsToSecureResponse as PointToSecure,
   PointType,
-  CreateGeometryDto,
+  CreateGeometryDto, GetAttentionPointsResponse,
 } from "@/api";
 
 interface MapProps {
@@ -71,7 +70,6 @@ interface MapProps {
   projectId: string;
   polylines: PolylineEquipment[];
   attentionPoints: GetAttentionPointsResponse[];
-  setAttentionPoints: (attentionPoints: GetAttentionPointsResponse[]) => void;
   newAttentionPointPosition: LatLngTuple | null;
   setNewAttentionPointPosition: (attentionPoint: LatLngTuple | null) => void;
   onSelectSecurityPoint?: (p: PointToSecure | null) => void;
