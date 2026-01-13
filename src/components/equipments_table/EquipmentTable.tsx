@@ -1,10 +1,6 @@
+// EquipmentTable.tsx
 import { useMemo, useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-} from "@/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader } from "@/components/ui/table";
 import {
   Select,
   SelectTrigger,
@@ -31,14 +27,30 @@ type Props = {
 export type UiEquipment = {
   id: string;
   safetyEquipmentTypeLengthId: string;
-  label: string; // "Type — 3m"
+  label: string;
   count: number;
-  createdAt: Date;
-  updatedAt: Date;
+
+  // ✅ vraies dates métier
+  setAt: Date;
+  unsetAt: Date;
+
+  // ✅ teams métier
+  setTeamId: string | null;
+  unsetTeamId: string | null;
+
   points: Array<{ latitude: number; longitude: number; rank: number }>;
 };
 
-type TypeOption = { id: string; label: string }; // id = safetyEquipmentTypeLengthId
+type TypeOption = { id: string; label: string };
+
+function buildTypeOptions(types: GetSafetyEquipmentTypeResponse[]): TypeOption[] {
+  return (types ?? []).flatMap((t) =>
+    (t.lengths ?? []).map((len) => ({
+      id: len.id,
+      label: `${t.name} — ${len.length}m`,
+    }))
+  );
+}
 
 function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
   const label = `${e.safetyEquipmentTypeLength.safetyEquipmentType.name} — ${e.safetyEquipmentTypeLength.length}m`;
@@ -52,31 +64,34 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
       rank: p.rank ?? 0,
     }));
 
+  // ✅ source of truth : actions[]
+  const setAction = (e.actions ?? []).find((a) => a.type === "SET");
+  const unsetAction = (e.actions ?? []).find((a) => a.type === "UNSET");
+
+  // fallback “safe” si jamais action manquante (devrait pas arriver si ton backend crée toujours SET+UNSET)
+  const setAtIso = setAction?.realizedAt ?? e.createdAt;
+  const unsetAtIso = unsetAction?.realizedAt ?? e.updatedAt;
+
   return {
     id: e.id,
     safetyEquipmentTypeLengthId: e.safetyEquipmentTypeLengthId,
     label,
     count: e.safetyEquipmentTypeLengthCount,
-    createdAt: new Date(e.createdAt),
-    updatedAt: new Date(e.updatedAt),
+
+    setAt: new Date(setAtIso),
+    unsetAt: new Date(unsetAtIso),
+
+    setTeamId: setAction?.teamId ?? null,
+    unsetTeamId: unsetAction?.teamId ?? null,
+
     points,
   };
-}
-
-function buildTypeOptions(types: GetSafetyEquipmentTypeResponse[]): TypeOption[] {
-  return (types ?? []).flatMap((t) =>
-    (t.lengths ?? []).map((len) => ({
-      id: len.id, // safetyEquipmentTypeLengthId
-      label: `${t.name} — ${len.length}m`,
-    }))
-  );
 }
 
 export function EquipmentTable({ projectId }: Props) {
   const qc = useQueryClient();
 
   const [typeFilter, setTypeFilter] = useState<string>("all");
-
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] = useState<UiEquipment | null>(
     null
