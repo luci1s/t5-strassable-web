@@ -1,9 +1,22 @@
-import { MapContainer, Marker, Rectangle, Polygon, TileLayer, Popup } from "react-leaflet";
+import {
+  MapContainer,
+  Marker,
+  Rectangle,
+  Polygon,
+  TileLayer,
+  Popup,
+} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-geosearch/dist/geosearch.css";
 import { useState } from "react";
 import type { LatLngBoundsExpression, LatLngTuple } from "leaflet";
-import type {Course, Area, Geometry, GeometryWithId, PolylineEquipment} from "@/types/geometry";
+import type {
+  Course,
+  Area,
+  Geometry,
+  GeometryWithId,
+  PolylineEquipment,
+} from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
 import { renderToString } from "react-dom/server";
@@ -17,7 +30,7 @@ import CoursePolyline, {
   getCrossIcon,
 } from "@/components/map/CoursePolyline.tsx";
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
-import type { GetAttentionPointsResponse} from "@/types/temp.ts";
+import type { GetAttentionPointsResponse } from "@/types/temp.ts";
 import { CircleAlert } from "lucide-react";
 
 import { api } from "@/lib/api.ts";
@@ -57,9 +70,9 @@ interface MapProps {
   editedPoint: PointToSecure | null;
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
-
   polylines: PolylineEquipment[];
   setPolylines: (polylines: PolylineEquipment[]) => void;
+  selectedSafetyEquipmentTypeLengthId: string | null;
   attentionPoints: GetAttentionPointsResponse[];
   setAttentionPoints: (attentionPoints: GetAttentionPointsResponse[]) => void;
   newAttentionPointPosition: LatLngTuple | null;
@@ -106,7 +119,7 @@ export default function Map({
   setPolylines,
   attentionPoints,
   newAttentionPointPosition,
-  setNewAttentionPointPosition
+  setNewAttentionPointPosition,
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -186,13 +199,13 @@ export default function Map({
   const getNewPointIcon = () => {
     return L.divIcon({
       html: renderToString(
-          <div className="relative flex items-center justify-center animate-pulse">
-            <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
-            <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
-          <span className="h-2 w-2 rounded-full bg-white" />
-        </span>
-            <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
-          </div>
+        <div className="relative flex items-center justify-center animate-pulse">
+          <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
+          <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+            <span className="h-2 w-2 rounded-full bg-white" />
+          </span>
+          <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+        </div>
       ),
       className: "",
       iconSize: [32, 32],
@@ -209,10 +222,12 @@ export default function Map({
       return;
     }
 
-    if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
+    if (drawingMode === "course")
+      addPointToGeometry(newCourse, setNewCourse, pos);
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addPointToSecure(pos);
-    if (drawingMode === "polylineEquipment") addPointToGeometry(newPolyline, setNewPolyline, pos);
+    if (drawingMode === "polylineEquipment")
+      addPointToGeometry(newPolyline, setNewPolyline, pos);
     if (drawingMode === "attentionPoint") addAttentionPoint(pos);
   };
 
@@ -227,7 +242,6 @@ export default function Map({
     setNewPointPosition(pos);
   }
 
-
   function addAttentionPoint(pos: LatLngTuple) {
     setSelectedPoint(null);
     setNewAttentionPointPosition(pos);
@@ -237,7 +251,8 @@ export default function Map({
   const handleUndo = () => {
     if (drawingMode === "course") undoAction(newCourse, setNewCourse);
     if (drawingMode === "area") undoAction(newArea, setNewArea);
-    if (drawingMode === "polylineEquipment") undoAction(newPolyline, setNewPolyline);
+    if (drawingMode === "polylineEquipment")
+      undoAction(newPolyline, setNewPolyline);
   };
 
   function undoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
@@ -250,7 +265,8 @@ export default function Map({
   const handleRedo = () => {
     if (drawingMode === "course") redoAction(newCourse, setNewCourse);
     if (drawingMode === "area") redoAction(newArea, setNewArea);
-    if (drawingMode === "polylineEquipment") redoAction(newPolyline, setNewPolyline);
+    if (drawingMode === "polylineEquipment")
+      redoAction(newPolyline, setNewPolyline);
   };
 
   function redoAction(geom: Geometry, setGeom: (geometry: Geometry) => void) {
@@ -378,12 +394,12 @@ export default function Map({
   const getAttentionPointIcon = () => {
     return L.divIcon({
       html: renderToString(
-          <div className="relative flex items-center justify-center">
-            <span className="absolute h-4 w-4 rounded-full bg-amber-400 opacity-30 animate-ping" />
-            <div className="relative bg-amber-500 rounded-full p-1 shadow-lg border border-white">
-              <CircleAlert color="white" size={14} strokeWidth={2.5} />
-            </div>
+        <div className="relative flex items-center justify-center">
+          <span className="absolute h-4 w-4 rounded-full bg-amber-400 opacity-30 animate-ping" />
+          <div className="relative bg-amber-500 rounded-full p-1 shadow-lg border border-white">
+            <CircleAlert color="white" size={14} strokeWidth={2.5} />
           </div>
+        </div>
       ),
       className: "",
       iconSize: [24, 24],
@@ -483,30 +499,38 @@ export default function Map({
         <EquipmentPolyline positions={newPolyline} barLength={3} />
       )}
 
-    {newPolyline.length > 0 &&
+      {newPolyline.length > 0 &&
         (newPolyline.length > 1 ? (
-            <EquipmentPolyline positions={newPolyline} barLength={3} />
+          <EquipmentPolyline positions={newPolyline} barLength={3} />
         ) : (
-            <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
-    ))}
+          <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
+        ))}
 
-      {
-        attentionPoints.map((attentionPoint) => (
-            <Marker
-                key={attentionPoint.id}
-                position={[attentionPoint.point.latitude, attentionPoint.point.longitude]}
-                icon={getAttentionPointIcon()}
-            >
-              <Popup>
-                <div className="text-sm">
-                  <p className="font-semibold text-amber-600">Point d'attention</p>
-                  <p className="text-gray-600">{attentionPoint.description || "Aucune description"}</p>
-                </div>
-              </Popup>
-            </Marker>
-        ))
-      }
-      { newAttentionPointPosition &&  <Marker position={newAttentionPointPosition} icon={getAttentionPointIcon()}/> }
+      {attentionPoints.map((attentionPoint) => (
+        <Marker
+          key={attentionPoint.id}
+          position={[
+            attentionPoint.point.latitude,
+            attentionPoint.point.longitude,
+          ]}
+          icon={getAttentionPointIcon()}
+        >
+          <Popup>
+            <div className="text-sm">
+              <p className="font-semibold text-amber-600">Point d'attention</p>
+              <p className="text-gray-600">
+                {attentionPoint.description || "Aucune description"}
+              </p>
+            </div>
+          </Popup>
+        </Marker>
+      ))}
+      {newAttentionPointPosition && (
+        <Marker
+          position={newAttentionPointPosition}
+          icon={getAttentionPointIcon()}
+        />
+      )}
     </MapContainer>
   );
 }
