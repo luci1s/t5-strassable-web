@@ -25,5 +25,11 @@ export type Course = LatLngTuple[];
 // Zone
 export type Area = LatLngTuple[];
 
-// Equipement Polyligne
+// Equipement
+export type Equipment = PolylineEquipment | PointEquipment;
+
+// Equipement Polyligne (Obstacle)
 export type PolylineEquipment = LatLngTuple[];
+
+// Equipement Point (Véhicule)
+export type PointEquipment = LatLngTuple;

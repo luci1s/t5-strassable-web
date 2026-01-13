@@ -61,7 +61,6 @@ export default function NavBar() {
         href: link.href.replace("$projectId", projectId),
       };
     } */
-    console.log("Lien : " + link.href);
     return link;
   });
 
