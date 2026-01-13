@@ -1,9 +1,18 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Edit, MapPinIcon, Trash2 } from "lucide-react";
 
 type UiEquipment = {
   id: string;
-  updatedAt: Date;
+
+  // ✅ vraies dates métier (issues des actions SET / UNSET)
+  setAt: Date;
+  unsetAt: Date;
+
+  // optionnel mais cohérent avec le modèle
+  setTeamId: string | null;
+  unsetTeamId: string | null;
 };
 
 type Props = {
@@ -13,22 +22,36 @@ type Props = {
   onView?: (id: string) => void;
 };
 
-export function EquipmentExpandedContent({ equipment, onEdit, onDelete, onView }: Props) {
+function fmt(d: Date) {
+  return d.toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function EquipmentExpandedContent({
+  equipment,
+  onEdit,
+  onDelete,
+  onView,
+}: Props) {
   return (
     <div className="w-full max-w-sm sm:max-w-md mx-auto shadow-lg">
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* SET */}
           <div>
-            <p className="font-medium text-muted-foreground">Mis à jour</p>
-            <p>
-              {equipment.updatedAt.toLocaleString("fr-FR", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </p>
+            <p className="font-medium text-muted-foreground">Date de pose</p>
+            <p>{fmt(equipment.setAt)}</p>
+          </div>
+
+          {/* UNSET */}
+          <div>
+            <p className="font-medium text-muted-foreground">Date de retrait</p>
+            <p>{fmt(equipment.unsetAt)}</p>
           </div>
         </div>
 
