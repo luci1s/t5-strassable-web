@@ -266,6 +266,7 @@ export interface GetAllSafetyEquipmentsResponse {
     'updatedAt': string;
     'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
     'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+    'actions': Array<IntersectionActionPickTypeClass>;
 }
 export interface GetAttentionPointsResponse {
     'id': string;
@@ -311,9 +312,9 @@ export interface GetSafetyEquipmentResponse {
     'safetyEquipmentTypeLengthCount': number;
     'createdAt': string;
     'updatedAt': string;
-    'actions': Array<Action>;
     'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
     'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+    'actions': Array<IntersectionActionPickTypeClass>;
 }
 export interface GetSafetyEquipmentTypeResponse {
     'id': string;
@@ -344,6 +345,18 @@ export interface GetTransferPlanningResponse {
 export interface GetTransferResponse {
     'type': TransferType;
     'data'?: ProjectAndTeams;
+}
+
+
+export interface IntersectionActionPickTypeClass {
+    'id': string;
+    'safetyEquipmentId': string;
+    'teamId'?: string;
+    'type': ActionType;
+    'realizedAt': string;
+    'createdAt': string;
+    'updatedAt': string;
+    'team'?: Team;
 }
 
 
