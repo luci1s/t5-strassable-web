@@ -38,7 +38,6 @@ import type {
   GetAllPointsToSecureResponse as PointToSecure,
   PointType,
   CreateGeometryDto,
-  CreateSafetyEquipmentDto,
 } from "@/api";
 
 interface MapProps {
@@ -71,8 +70,6 @@ interface MapProps {
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
   polylines: PolylineEquipment[];
-  setPolylines: (polylines: PolylineEquipment[]) => void;
-  selectedSafetyEquipmentTypeLengthId: string | null;
   attentionPoints: GetAttentionPointsResponse[];
   setAttentionPoints: (attentionPoints: GetAttentionPointsResponse[]) => void;
   newAttentionPointPosition: LatLngTuple | null;
@@ -114,9 +111,7 @@ export default function Map({
   courses,
   areas,
   polylines,
-  selectedSafetyEquipmentTypeLengthId,
   onSelectSecurityPoint,
-  setPolylines,
   attentionPoints,
   newAttentionPointPosition,
   setNewAttentionPointPosition,
@@ -167,16 +162,6 @@ export default function Map({
       };
 
       return api.geometry.geometryControllerCreateV2(projectId, payload);
-    },
-  });
-
-  /** MUTATION → CREATE SAFETY EQUIPMENT (V2) */
-  const createSafetyEquipmentMutation = useMutation({
-    mutationFn: async (payload: CreateSafetyEquipmentDto) => {
-      return api.safetyEquipment.safetyEquipmentControllerCreateV2(
-        projectId,
-        payload
-      );
     },
   });
 
@@ -329,7 +314,7 @@ export default function Map({
     }
   };
 
-  /** Validate (create geometry / equipment) */
+  /** Validate (create geometry) */
   const handleValidateInternal = async () => {
     if (!drawingMode) {
       handleValidate();
@@ -348,34 +333,6 @@ export default function Map({
         await createGeometryMutation.mutateAsync({
           type: "AREA",
           geometry: newArea,
-        });
-      }
-
-      if (drawingMode === "polylineEquipment" && newPolyline.length > 0) {
-        if (!selectedSafetyEquipmentTypeLengthId) {
-          showWarning("Choisis un type d’équipement.");
-          return;
-        }
-
-        const points = newPolyline.map(([lat, lng], rank) => ({
-          latitude: lat,
-          longitude: lng,
-          rank,
-        }));
-
-        const now = new Date();
-        const payload: CreateSafetyEquipmentDto = {
-          points,
-          safetyEquipmentTypeLengthId: selectedSafetyEquipmentTypeLengthId,
-          // minimal: 1h (à remplacer par la timeline plus tard)
-          setAt: now.toISOString(),
-          unsetAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
-        };
-
-        await createSafetyEquipmentMutation.mutateAsync(payload);
-
-        await queryClient.invalidateQueries({
-          queryKey: ["safetyEquipments", projectId],
         });
       }
 

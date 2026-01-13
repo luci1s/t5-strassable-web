@@ -367,6 +367,7 @@ function RouteComponent() {
                 projectId={projectId}
                 onCancel={handleCancel}
                 onSuccess={handleValidate}
+                selectedSafetyEquipmentTypeLengthId={selectedSafetyEquipmentTypeLengthId}
               />
             ) : selectedMode === "attentionPoint" &&
               drawingMode &&
