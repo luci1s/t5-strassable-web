@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, MapPin, MessageSquare, Trash2 } from "lucide-react";
+import { Edit, MessageSquare, Trash2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
@@ -27,7 +27,8 @@ export function PointsExpandedContent({
 }: Props) {
   const { data: detailsRes } = useQuery({
     queryKey: ["pointToSecure", projectId, pointId],
-    queryFn: () => api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId),
+    queryFn: () =>
+      api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId),
   });
 
   const details: GetPointToSecureResponse | undefined = detailsRes?.data;
@@ -49,14 +50,21 @@ export function PointsExpandedContent({
       {/* Équipement */}
       <div className="flex items-center gap-2">
         <p className="text-sm font-medium">Équipement :</p>
-        {equipmentName ? <Badge>{equipmentName}</Badge> : <Badge variant="secondary">Aucun</Badge>}
+        {equipmentName ? (
+          <Badge>{equipmentName}</Badge>
+        ) : (
+          <Badge variant="secondary">Aucun</Badge>
+        )}
       </div>
 
       {/* Photos */}
       {photos.length ? (
         <div className="flex gap-2 overflow-x-auto">
           {photos.map((ph) => {
-            const src = `${import.meta.env.VITE_HTTP_API_URL}/v2/projects/${projectId}/points-to-secure/${pointId}/photos/${ph.id}`;
+            const src = `${
+              import.meta.env.VITE_HTTP_API_URL
+            }/v2/projects/${projectId}/points-to-secure/${pointId}/photos/${ph.id}`;
+
             return (
               <div
                 key={ph.id}

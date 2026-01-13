@@ -1,16 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { NavigationMenu } from "@/components/ui/navigation-menu";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import QRCode from "react-qr-code";
-import type { SetupTransfer, WsResponse } from "@/types/socket-events.ts";
-import { connectSocket } from "@/stores/socket.ts";
-import {
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@radix-ui/react-navigation-menu";
-import { MapIcon, WifiSyncIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {useMutation} from "@tanstack/react-query";
+import {api} from "@/lib/api.ts";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/app-connect")({
   component: AppConnectPage,
@@ -19,58 +12,34 @@ export const Route = createFileRoute("/_auth/editor/$projectId/app-connect")({
 function AppConnectPage() {
   const { projectId } = Route.useParams();
   const [qrData, setQrData] = useState<string | null>(null);
-  const [type, setType] = useState<
-    "APP_TO_SOFTWARE" | "SOFTWARE_TO_APP" | null
-  >(null);
-  const [canStart, setCanStart] = useState<boolean>(false);
-  const [transferId, setTransferId] = useState<string | null>(null);
-  const socket = connectSocket();
 
-  const handleSetup = (type: "APP_TO_SOFTWARE" | "SOFTWARE_TO_APP") => {
-    setType(type);
-    socket.emit("setupTransfer", {
-      projectId,
-      type,
-    });
-  };
+  const setupTransferMutation = useMutation({
+    mutationFn: async (type: 'APP_TO_SOFTWARE' | 'SOFTWARE_TO_APP' | 'SOFTWARE_TO_APP_PLANNING') => {
+      const transfer = await api.transfer.transferControllerCreateV2(projectId, {
+        type,
+      });
 
-  const handleStart = () => {
-    if (!canStart) return;
+      if (transfer.data) {
+        let qrInfo;
+        if (type === 'SOFTWARE_TO_APP' || type === 'SOFTWARE_TO_APP_PLANNING') {
+          qrInfo = {
+            projectId: transfer.data.projectId,
+            transferId: transfer.data.transferId,
+            ip: transfer.data.ip,
+            portHttp: transfer.data.port,
+          };
+        } else {
+          qrInfo = {
+            transferId: transfer.data.transferId,
+            ip: transfer.data.ip,
+            portHttp: transfer.data.port,
+          };
+        }
 
-    socket.emit("startTransfer", {
-      transferId,
-    });
-  };
-
-  useEffect(() => {
-    socket.on("setupTransfer", (data: WsResponse<SetupTransfer>) => {
-      if (data.success) {
-        setTransferId(data.data?.transferId || null);
-        const qrInfo = {
-          transferId: data.data?.transferId,
-          ip: data.data?.ip,
-          portWs: data.data?.portWs,
-          portHttp: data.data?.portHttp,
-        };
         setQrData(JSON.stringify(qrInfo));
-      } else {
-        alert(`Erreur lors de la configuration du transfert : ${data.message}`);
       }
-    });
-
-    socket.on("transferCanStart", (data: WsResponse<null>) => {
-      if (data.success) {
-        setCanStart(true);
-      } else {
-        alert(`Erreur lors de la préparation du transfert : ${data.message}`);
-      }
-    });
-
-    return () => {
-      socket.off("setupTransfer");
-      socket.off("transferCanStart");
-    };
-  }, []);
+    },
+  });
 
   const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
@@ -89,7 +58,7 @@ function AppConnectPage() {
         </h1>
 
         {/* QR Code */}
-        {type !== null && qrData !== null && (
+        {qrData !== null && (
           <div className="bg-white shadow-xl rounded-2xl p-6 flex flex-col items-center">
             <QRCode
               size={256}
@@ -97,38 +66,42 @@ function AppConnectPage() {
               viewBox={`0 0 256 256`}
               className="rounded-lg mb-4"
             />
-            <Button disabled={!canStart} onClick={handleStart}>
-              Commencer{" "}
-              {type === "SOFTWARE_TO_APP" ? "l'envoi" : "la réception"}
-            </Button>
           </div>
         )}
 
         {/* Buttons */}
-        {type === null && (
-          <div className="flex gap-4 mt-4">
-            <Button
-              onClick={() => handleSetup("SOFTWARE_TO_APP")}
+        <div className="flex gap-4 mt-4">
+          <Button
+            onClick={() => setupTransferMutation.mutateAsync("SOFTWARE_TO_APP")}
+            type="button"
+            className="
+                  bg-blue-600 text-white font-medium px-6 py-3
+                  rounded-xl shadow hover:bg-blue-700 transition
+                "
+          >
+            Envoyer
+          </Button>
+          <Button
+            onClick={() => setupTransferMutation.mutateAsync("APP_TO_SOFTWARE")}
+            type="button"
+            className="
+                  bg-green-600 text-white font-medium px-6 py-3
+                  rounded-xl shadow hover:bg-green-700 transition
+                "
+          >
+            Recevoir
+          </Button>
+          <Button
+              onClick={() => setupTransferMutation.mutateAsync("SOFTWARE_TO_APP_PLANNING")}
               type="button"
               className="
-                    bg-blue-600 text-white font-medium px-6 py-3
-                    rounded-xl shadow hover:bg-blue-700 transition
-                  "
-            >
-              Envoyer
-            </Button>
-            <Button
-              onClick={() => handleSetup("APP_TO_SOFTWARE")}
-              type="button"
-              className="
-                    bg-green-600 text-white font-medium px-6 py-3
-                    rounded-xl shadow hover:bg-green-700 transition
-                  "
-            >
-              Recevoir
-            </Button>
-          </div>
-        )}
+                  bg-red-600 text-white font-medium px-6 py-3
+                  rounded-xl shadow hover:bg-red-700 transition
+                "
+          >
+            Envoyer le planning
+          </Button>
+        </div>
       </div>
     </div>
   );

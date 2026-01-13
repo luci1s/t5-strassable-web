@@ -51,7 +51,8 @@ export function PointsEditSheet({
 }: Props) {
   const { data: detailsRes } = useQuery({
     queryKey: ["pointToSecure", projectId, pointId],
-    queryFn: () => api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId!),
+    queryFn: () =>
+      api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId!),
     enabled: open && !!pointId,
   });
 
@@ -59,7 +60,9 @@ export function PointsEditSheet({
 
   const [comment, setComment] = useState("");
   const [isTreated, setIsTreated] = useState(false);
-  const [safetyEquipmentTypeId, setSafetyEquipmentTypeId] = useState<string | undefined>(undefined);
+  const [safetyEquipmentTypeId, setSafetyEquipmentTypeId] = useState<
+    string | undefined
+  >(undefined);
 
   useEffect(() => {
     if (!details) return;
@@ -72,6 +75,8 @@ export function PointsEditSheet({
     if (!details) return "";
     return `${details.point.latitude}, ${details.point.longitude}`;
   }, [details]);
+
+  const photos = details?.photos ?? [];
 
   if (!pointId) return null;
 
@@ -86,7 +91,9 @@ export function PointsEditSheet({
           {/* Localisation readonly */}
           <div className="grid gap-2">
             <Label>Localisation</Label>
-            <div className="text-sm text-muted-foreground">{localisation || "—"}</div>
+            <div className="text-sm text-muted-foreground">
+              {localisation || "—"}
+            </div>
           </div>
 
           {/* Traité */}
@@ -131,6 +138,41 @@ export function PointsEditSheet({
               placeholder="Commentaire terrain..."
             />
           </div>
+
+          {/* Photos (readonly) */}
+          <div className="grid gap-2">
+            <Label>Photos</Label>
+
+            {photos.length ? (
+              <div className="flex gap-2 overflow-x-auto">
+                {photos.map((ph) => {
+                  const src = `${
+                    import.meta.env.VITE_HTTP_API_URL
+                  }/v2/projects/${projectId}/points-to-secure/${pointId}/photos/${
+                    ph.id
+                  }`;
+
+                  return (
+                    <div
+                      key={ph.id}
+                      className="h-24 w-24 rounded-md border overflow-hidden bg-muted"
+                    >
+                      <img
+                        src={src}
+                        alt="Photo"
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Aucune photo associée.
+              </p>
+            )}
+          </div>
         </div>
 
         <SheetFooter>
@@ -139,9 +181,7 @@ export function PointsEditSheet({
               const dto: UpdatePointToSecureDto = {
                 comment: comment.length ? comment : undefined,
                 isTreated,
-                ...(safetyEquipmentTypeId
-                  ? { safetyEquipmentTypeId }
-                  : {}),
+                ...(safetyEquipmentTypeId ? { safetyEquipmentTypeId } : {}),
               };
 
               onSave(dto);

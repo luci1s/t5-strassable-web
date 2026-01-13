@@ -137,10 +137,6 @@ export interface CreateProjectDto {
      */
     'name': string;
     /**
-     * Identifiants des équipes associées au projet. Tableau contenant les IDs des équipes participant au projet. @required
-     */
-    'teamIds': Array<string>;
-    /**
      * Date de début du projet. Date à laquelle le projet commence. @optional
      */
     'startAtDate'?: string;
@@ -194,6 +190,8 @@ export interface CreateSafetyEquipmentDto {
      * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
      */
     'unsetAt': string;
+    'setTeamId'?: string;
+    'unsetTeamId'?: string;
 }
 export interface CreateTeamDto {
     /**
@@ -225,12 +223,6 @@ export interface CreateTransferResponse {
     'port': number;
     'projectId'?: string;
     'transferId': string;
-}
-export interface ExportPlanningDataDto {
-    /**
-     * Identifiant de l\'équipe. Référence l\'équipe dont les données de planification doivent être exportées. @required
-     */
-    'teamId': string;
 }
 export interface Geometry {
     'id': string;
@@ -515,7 +507,7 @@ export interface UpdateActionDto {
     /**
      * Identifiant de l\'équipe responsable. Référence l\'équipe chargée d\'effectuer l\'action. @required
      */
-    'teamId': string;
+    'teamId'?: string;
 }
 export interface UpdateGeometryDto {
     /**
@@ -555,10 +547,6 @@ export interface UpdateProjectDto {
      */
     'name'?: string;
     /**
-     * Identifiants des équipes associées au projet. Tableau contenant les IDs des équipes participant au projet. @required
-     */
-    'teamIds'?: Array<string>;
-    /**
      * Date de début du projet. Date à laquelle le projet commence. @optional
      */
     'startAtDate'?: string;
@@ -584,6 +572,8 @@ export interface UpdateSafetyEquipmentDto {
      * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
      */
     'unsetAt'?: string;
+    'setTeamId'?: string;
+    'unsetTeamId'?: string;
 }
 export interface UpdateTeamDto {
     'addMembers': Array<string>;
@@ -3889,20 +3879,21 @@ export const TransferApiAxiosParamCreator = function (configuration?: Configurat
          * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
          * @param {string} projectId 
          * @param {string} id 
-         * @param {ExportPlanningDataDto} exportPlanningDataDto 
+         * @param {string} teamId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        transferControllerExportPlanningDataV2: async (projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        transferControllerExportPlanningDataV2: async (projectId: string, id: string, teamId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
             assertParamExists('transferControllerExportPlanningDataV2', 'projectId', projectId)
             // verify required parameter 'id' is not null or undefined
             assertParamExists('transferControllerExportPlanningDataV2', 'id', id)
-            // verify required parameter 'exportPlanningDataDto' is not null or undefined
-            assertParamExists('transferControllerExportPlanningDataV2', 'exportPlanningDataDto', exportPlanningDataDto)
-            const localVarPath = `/v2/projects/{projectId}/transfers/{id}/export-planning`
+            // verify required parameter 'teamId' is not null or undefined
+            assertParamExists('transferControllerExportPlanningDataV2', 'teamId', teamId)
+            const localVarPath = `/v2/projects/{projectId}/transfers/{id}/export-planning/{teamId}`
                 .replace(`{${"projectId"}}`, encodeURIComponent(String(projectId)))
-                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)))
+                .replace(`{${"teamId"}}`, encodeURIComponent(String(teamId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -3916,12 +3907,9 @@ export const TransferApiAxiosParamCreator = function (configuration?: Configurat
 
 
     
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(exportPlanningDataDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -4052,12 +4040,12 @@ export const TransferApiFp = function(configuration?: Configuration) {
          * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
          * @param {string} projectId 
          * @param {string} id 
-         * @param {ExportPlanningDataDto} exportPlanningDataDto 
+         * @param {string} teamId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async transferControllerExportPlanningDataV2(projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetTransferPlanningResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.transferControllerExportPlanningDataV2(projectId, id, exportPlanningDataDto, options);
+        async transferControllerExportPlanningDataV2(projectId: string, id: string, teamId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetTransferPlanningResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.transferControllerExportPlanningDataV2(projectId, id, teamId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['TransferApi.transferControllerExportPlanningDataV2']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -4117,12 +4105,12 @@ export const TransferApiFactory = function (configuration?: Configuration, baseP
          * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
          * @param {string} projectId 
          * @param {string} id 
-         * @param {ExportPlanningDataDto} exportPlanningDataDto 
+         * @param {string} teamId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        transferControllerExportPlanningDataV2(projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options?: RawAxiosRequestConfig): AxiosPromise<GetTransferPlanningResponse> {
-            return localVarFp.transferControllerExportPlanningDataV2(projectId, id, exportPlanningDataDto, options).then((request) => request(axios, basePath));
+        transferControllerExportPlanningDataV2(projectId: string, id: string, teamId: string, options?: RawAxiosRequestConfig): AxiosPromise<GetTransferPlanningResponse> {
+            return localVarFp.transferControllerExportPlanningDataV2(projectId, id, teamId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -4172,12 +4160,12 @@ export class TransferApi extends BaseAPI {
      * @summary Exporte les données de planification d\'un transfert spécifique. Accessible sans authentification.
      * @param {string} projectId 
      * @param {string} id 
-     * @param {ExportPlanningDataDto} exportPlanningDataDto 
+     * @param {string} teamId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public transferControllerExportPlanningDataV2(projectId: string, id: string, exportPlanningDataDto: ExportPlanningDataDto, options?: RawAxiosRequestConfig) {
-        return TransferApiFp(this.configuration).transferControllerExportPlanningDataV2(projectId, id, exportPlanningDataDto, options).then((request) => request(this.axios, this.basePath));
+    public transferControllerExportPlanningDataV2(projectId: string, id: string, teamId: string, options?: RawAxiosRequestConfig) {
+        return TransferApiFp(this.configuration).transferControllerExportPlanningDataV2(projectId, id, teamId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

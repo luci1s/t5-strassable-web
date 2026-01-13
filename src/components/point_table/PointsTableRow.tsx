@@ -5,8 +5,13 @@ import { TableRow, TableCell } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 
-import type { GetAllPointsToSecureResponse as PointToSecure } from "@/api";
+import type {
+  GetAllPointsToSecureResponse as PointToSecure,
+  GetSafetyEquipmentTypeResponse,
+} from "@/api";
 import { PointsExpandedContent } from "./PointsExpandedContent";
 
 type Props = {
@@ -46,8 +51,25 @@ export function PointsTableRow({
     return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   }, [point.point?.latitude, point.point?.longitude]);
 
-  // Pour l’instant tu affiches l’id (pas top UX mais tu n’as pas encore le label type)
-  const equip = point.safetyEquipmentTypeId ? point.safetyEquipmentTypeId : "—";
+  // 1) Récupère la liste des types (mise en cache par react-query)
+  const { data: typesRes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    staleTime: 60 * 60 * 1000, // 1h
+  });
+
+  // 2) Map id -> label
+  const typesById = useMemo(() => {
+    const list = (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
+    const m: Record<string, string> = {};
+    for (const t of list) m[t.id] = t.name;
+    return m;
+  }, [typesRes?.data]);
+
+  // 3) Affichage label (fallback id si pas chargé)
+  const equip = point.safetyEquipmentTypeId
+    ? typesById[point.safetyEquipmentTypeId] ?? point.safetyEquipmentTypeId
+    : "—";
 
   const handleRowClick = () => {
     onSelect();

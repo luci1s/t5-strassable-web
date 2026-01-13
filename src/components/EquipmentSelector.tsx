@@ -5,37 +5,41 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select.tsx";
-import {SafetyEquipmentTypeModel} from "@/api";
+
+import type { GetSafetyEquipmentTypeResponse } from "@/api";
 
 interface EquipmentSelectorProps {
-  selectedEquipment: SafetyEquipmentTypeModel | null | undefined;
-  onEquipmentChange: (equipment: SafetyEquipmentTypeModel) => void;
+  safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[];
+  selectedSafetyEquipmentTypeLengthId: string | null;
+  onEquipmentChange: (safetyEquipmentTypeLengthId: string) => void;
   disabled: boolean;
 }
 
 export default function EquipmentSelector({
-  selectedEquipment,
+  safetyEquipmentTypes,
+  selectedSafetyEquipmentTypeLengthId,
   onEquipmentChange,
-  disabled
+  disabled,
 }: EquipmentSelectorProps) {
   return (
     <Select
-      onValueChange={(value) => onEquipmentChange(value as SafetyEquipmentTypeModel)}
+      onValueChange={(value) => onEquipmentChange(value)}
       disabled={disabled}
-      value={selectedEquipment ?? undefined}
+      value={selectedSafetyEquipmentTypeLengthId ?? undefined}
     >
-      <SelectTrigger className='w-full'>
+      <SelectTrigger className="w-full">
         <SelectValue placeholder="Type d'équipement" />
       </SelectTrigger>
+
       <SelectContent>
-        <SelectItem value={SafetyEquipmentTypeModel.Obstacle}>
-          {SafetyEquipmentTypeModel.Obstacle}
-        </SelectItem>
-        {/*<SelectItem value={SafetyEquipmentTypeModel.Vehicle}>*/}
-        {/*  {SafetyEquipmentTypeModel.Vehicle}*/}
-        {/*</SelectItem>*/}
+        {safetyEquipmentTypes.flatMap((t) =>
+          (t.lengths ?? []).map((len) => (
+            <SelectItem key={len.id} value={len.id}>
+              {t.name} — {len.length}m
+            </SelectItem>
+          ))
+        )}
       </SelectContent>
     </Select>
   );
 }
-

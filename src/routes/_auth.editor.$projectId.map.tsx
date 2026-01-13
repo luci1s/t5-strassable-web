@@ -1,15 +1,23 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  useNavigate,
+} from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import Map from "@/components/map/Map";
-import {useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import type { LatLngTuple } from "leaflet";
 import { FileDown } from "lucide-react";
 import { useMapStore } from "@/stores/mapStore.ts";
 import type {
   GetAllPointsToSecureResponse as InterestPoint,
-  GetGeometryResponse, SafetyEquipmentTypeModel,
+  GetGeometryResponse,
+  SafetyEquipmentTypeModel,
+  GetAllSafetyEquipmentsResponse,
+  GetSafetyEquipmentTypeResponse,
 } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
@@ -17,9 +25,16 @@ import { api } from "@/lib/api.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import { TimelineController } from "@/components/TimelineSlider/TimelineController";
-import type {Action, GetAttentionPointsResponse, SafetyEquipment} from "@/types/temp.ts";
+import type {
+  Action,
+  GetAttentionPointsResponse,
+  SafetyEquipment,
+} from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
-import {mockActions, mockSafetyEquipments} from "@/components/TimelineSlider/timelineData.ts";
+import {
+  mockActions,
+  mockSafetyEquipments,
+} from "@/components/TimelineSlider/timelineData.ts";
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
@@ -38,24 +53,47 @@ function RouteComponent() {
 
   const navigate = useNavigate();
 
-  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(null);
-  const [securityPointPosition, setSecurityPointPosition] = useState<LatLngTuple | null>(null);
+  const [searchPosition, setSearchPosition] = useState<LatLngTuple | null>(
+    null
+  );
+  const [securityPointPosition, setSecurityPointPosition] =
+    useState<LatLngTuple | null>(null);
 
-  const [attentionPoints, setAttentionPoints] = useState<GetAttentionPointsResponse[]>([]);
+  const [attentionPoints, setAttentionPoints] = useState<
+    GetAttentionPointsResponse[]
+  >([]);
 
+  // affichage équipements => source API
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
-  const [safetyEquipments, setSafetyEquipments] = useState<SafetyEquipment[]>(mockSafetyEquipments);
+  const [safetyEquipments, setSafetyEquipments] =
+    useState<SafetyEquipment[]>(mockSafetyEquipments);
   const [actions, setActions] = useState<Action[]>(mockActions);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(null);
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
+    null
+  );
+  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
+    null
+  );
   const [newPolyline, setNewPolyline] = useState<LatLngTuple[]>([]);
-  const [newAttentionPointPosition, setNewAttentionPointPosition] = useState<LatLngTuple | null>(null);
+  const [newAttentionPointPosition, setNewAttentionPointPosition] =
+    useState<LatLngTuple | null>(null);
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(null);
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
+    null
+  );
+  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
+    null
+  );
   const [editedPoint, setEditedPoint] = useState<InterestPoint | null>(null);
-  const [selectedEquipment, setSelectedEquipment] = useState<SafetyEquipmentTypeModel | null>(null);
+
+  // IMPORTANT: on stock reminding ce que veut le POST -> safetyEquipmentTypeLengthId
+  const [
+    selectedSafetyEquipmentTypeLengthId,
+    setSelectedSafetyEquipmentTypeLengthId,
+  ] = useState<string | null>(null);
 
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
@@ -67,19 +105,30 @@ function RouteComponent() {
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
+  /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
+  const { data: safetyTypesRes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+  });
+  const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
+    (safetyTypesRes?.data ?? []) as any[];
 
+  /** ---------- POINTS ---------- */
   const { data: pointListData } = useQuery({
     queryKey: ["pointsToSecure", projectId],
-    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+    queryFn: () =>
+      api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
   const interestPoints: InterestPoint[] = pointListData?.data ?? [];
 
+  /** ---------- GEOMETRIES ---------- */
   const { data: geometriesResponse } = useQuery({
     queryKey: ["geometries", projectId],
     queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
   });
 
-  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
+  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ??
+    []) as GetGeometryResponse[];
 
   const courses = geometries
     .filter((g) => g.type === "ROUTE")
@@ -87,8 +136,10 @@ function RouteComponent() {
       geometryId: g.id,
       points: (g.geometryPoints ?? [])
         .slice()
-        .sort((a, b) => a.rank - b.rank)
-        .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
+        .sort((a: any, b: any) => a.rank - b.rank)
+        .map(
+          (gp: any) => [gp.point.latitude, gp.point.longitude] as LatLngTuple
+        ),
     }));
 
   const areas = geometries
@@ -97,9 +148,32 @@ function RouteComponent() {
       geometryId: g.id,
       points: (g.geometryPoints ?? [])
         .slice()
-        .sort((a, b) => a.rank - b.rank)
-        .map((gp) => [gp.point.latitude, gp.point.longitude] as LatLngTuple),
+        .sort((a: any, b: any) => a.rank - b.rank)
+        .map(
+          (gp: any) => [gp.point.latitude, gp.point.longitude] as LatLngTuple
+        ),
     }));
+
+  /** ---------- SAFETY EQUIPMENTS (API) => polylines ---------- */
+  const { data: safetyEquipmentsRes } = useQuery({
+    queryKey: ["safetyEquipments", projectId],
+    queryFn: () =>
+      api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
+  });
+
+  const safetyEquipments: GetAllSafetyEquipmentsResponse[] =
+    (safetyEquipmentsRes?.data ?? []) as any[];
+
+  const polylinesFromApi: LatLngTuple[][] = safetyEquipments.map((se: any) =>
+    (se.safetyEquipmentPoints ?? [])
+      .slice()
+      .sort((a: any, b: any) => a.rank - b.rank)
+      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple)
+  );
+
+  useEffect(() => {
+    setPolylines(polylinesFromApi);
+  }, [safetyEquipmentsRes?.data]);
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -151,9 +225,12 @@ function RouteComponent() {
   };
 
   // TEMPORAIRE AVANT LA CONNECTION AVEC L'API
-  const handleEquipmentCreated = (equipment: SafetyEquipment, newActions: Action[]) => {
-    setSafetyEquipments(prev => [...prev, equipment]);
-    setActions(prev => [...prev, ...newActions]);
+  const handleEquipmentCreated = (
+    equipment: SafetyEquipment,
+    newActions: Action[]
+  ) => {
+    setSafetyEquipments((prev) => [...prev, equipment]);
+    setActions((prev) => [...prev, ...newActions]);
     handleValidate();
   };
 
@@ -167,10 +244,16 @@ function RouteComponent() {
       setWaitingForScreenshot(false);
       navigate({ to: `/editor/${projectId}/planning` });
     }
-  }, [waitingForScreenshot, screenshotTrigger, mapScreenshot, navigate, projectId]);
+  }, [
+    waitingForScreenshot,
+    screenshotTrigger,
+    mapScreenshot,
+    navigate,
+    projectId,
+  ]);
 
-  const mapUrl = `/editor/${projectId}/map`;
   const syncUrl = `/editor/${projectId}/app-connect`;
+  const teamUrl = `/editor/${projectId}/teams`;
 
   const { data: projectRes } = useQuery({
     queryKey: ["project", projectId],
@@ -182,37 +265,43 @@ function RouteComponent() {
     console.log("Open project infos DIALOG  ");
   };
 
-  function safetyEquipmentsToPolylines(safetyEquipments: SafetyEquipment[]): LatLngTuple[][] {
-    return safetyEquipments.map((equipment) => {
-      const points = equipment.safetyEquipmentPoints;
-      if (!points || points.length === 0) return null;
+  function safetyEquipmentsToPolylines(
+    safetyEquipments: SafetyEquipment[]
+  ): LatLngTuple[][] {
+    return safetyEquipments
+      .map((equipment) => {
+        const points = equipment.safetyEquipmentPoints;
+        if (!points || points.length === 0) return null;
 
-      const coordinates: LatLngTuple[] = points
-      .filter(
-          (p) =>
+        const coordinates: LatLngTuple[] = points
+          .filter(
+            (p) =>
               p.point?.latitude !== undefined &&
               p.point?.longitude !== undefined
-      )
-      .sort((a, b) => a.rank - b.rank)
-      .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
+          )
+          .sort((a, b) => a.rank - b.rank)
+          .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
 
-      return coordinates.length > 0 ? coordinates : null;
-    })
-    .filter((polyline): polyline is LatLngTuple[] => polyline !== null);
+        return coordinates.length > 0 ? coordinates : null;
+      })
+      .filter((polyline): polyline is LatLngTuple[] => polyline !== null);
   }
 
   const handleActiveSafetyEquipmentsChange = useCallback(
-      (activeSafetyEquipments: SafetyEquipment[]) => {
-        const activeSafetyObstacles = activeSafetyEquipments.filter(
-            (activeSafetyEquipment) =>
-                activeSafetyEquipment.safetyEquipmentTypeLength?.safetyEquipmentType?.model === "OBSTACLE"
-        );
+    (activeSafetyEquipments: SafetyEquipment[]) => {
+      const activeSafetyObstacles = activeSafetyEquipments.filter(
+        (activeSafetyEquipment) =>
+          activeSafetyEquipment.safetyEquipmentTypeLength?.safetyEquipmentType
+            ?.model === "OBSTACLE"
+      );
 
-        const safetyObstaclesPositions = safetyEquipmentsToPolylines(activeSafetyObstacles);
+      const safetyObstaclesPositions = safetyEquipmentsToPolylines(
+        activeSafetyObstacles
+      );
 
-        setPolylines(safetyObstaclesPositions);
-      },
-      []
+      setPolylines(safetyObstaclesPositions);
+    },
+    []
   );
 
   return (
@@ -221,7 +310,9 @@ function RouteComponent() {
         {/* Left side */}
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           {/* ------- MODALE ------- */}
-          <h1 className="text-2xl font-bold truncate">Project : {projectName}</h1>
+          <h1 className="text-2xl font-bold truncate">
+            Project : {projectName}
+          </h1>
 
           <Separator className="m-1" />
 
@@ -242,7 +333,8 @@ function RouteComponent() {
                 !selectedMode ||
                 drawingMode !== null ||
                 editedPoint != null ||
-                (selectedMode == "equipment" && !selectedEquipment)
+                (selectedMode === "equipment" &&
+                  !selectedSafetyEquipmentTypeLengthId)
               }
               onClick={handleButtonClick}
               className="cursor-pointer w-1/4"
@@ -255,11 +347,14 @@ function RouteComponent() {
             </Button>
           </div>
 
-          {selectedMode == "equipment" && (
+          {selectedMode === "equipment" && (
             <div>
               <EquipmentSelector
-                selectedEquipment={selectedEquipment}
-                onEquipmentChange={setSelectedEquipment}
+                safetyEquipmentTypes={safetyEquipmentTypes}
+                selectedSafetyEquipmentTypeLengthId={
+                  selectedSafetyEquipmentTypeLengthId
+                }
+                onEquipmentChange={setSelectedSafetyEquipmentTypeLengthId}
                 disabled={drawingMode !== null || editedPoint != null}
               />
             </div>
@@ -269,73 +364,77 @@ function RouteComponent() {
 
           <div className="flex-1 min-h-0 overflow-auto">
             {selectedMode === "point" && newPointPosition ? (
-                <PointCreationForm
-                    latitude={newPointPosition[0]}
-                    longitude={newPointPosition[1]}
-                    setNewPointPosition={setNewPointPosition}
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                />
+              <PointCreationForm
+                latitude={newPointPosition[0]}
+                longitude={newPointPosition[1]}
+                setNewPointPosition={setNewPointPosition}
+                setDrawingMode={setDrawingMode}
+                projectId={projectId}
+              />
             ) : selectedMode === "course" && drawingMode ? (
-                <RouteCreationForm
-                    points={newCourse}
-                    projectId={projectId}
-                    onFinish={handleCancel}
-                />
+              <RouteCreationForm
+                points={newCourse}
+                projectId={projectId}
+                onFinish={handleCancel}
+              />
             ) : selectedMode === "equipment" && drawingMode ? (
-                <EquipmentCreationForm
-                    points={newPolyline}
-                    projectId={projectId}
-                    onCancel={handleCancel}
-                    onSuccess={handleEquipmentCreated}
-                />
-            ) : selectedMode === "attentionPoint" && drawingMode && newAttentionPointPosition ? (
-                <AttentionPointCreationForm
-                    setDrawingMode={setDrawingMode}
-                    projectId={projectId}
-                    setNewAttentionPointPosition={setNewAttentionPointPosition}
-                    pointDto={{ latitude: newAttentionPointPosition[0], longitude: newAttentionPointPosition[1] }}
-                    attentionPoints={attentionPoints}
-                    setAttentionPoints={setAttentionPoints}
-                />
+              <EquipmentCreationForm
+                points={newPolyline}
+                projectId={projectId}
+                onCancel={handleCancel}
+                onSuccess={handleEquipmentCreated}
+              />
+            ) : selectedMode === "attentionPoint" &&
+              drawingMode &&
+              newAttentionPointPosition ? (
+              <AttentionPointCreationForm
+                setDrawingMode={setDrawingMode}
+                projectId={projectId}
+                setNewAttentionPointPosition={setNewAttentionPointPosition}
+                pointDto={{
+                  latitude: newAttentionPointPosition[0],
+                  longitude: newAttentionPointPosition[1],
+                }}
+                attentionPoints={attentionPoints}
+                setAttentionPoints={setAttentionPoints}
+              />
             ) : (
-                <MapDataTables
-                    projectId={projectId}
-                    selectedPoint={selectedPoint}
-                    setSelectedPoint={selectSecurityPoint}
-                    onViewPosition={(pos) => setSecurityPointPosition(pos)}
-                    activeTab={activeTab}
-                    setActiveTab={setActiveTab}
-                />
+              <MapDataTables
+                projectId={projectId}
+                selectedPoint={selectedPoint}
+                setSelectedPoint={selectSecurityPoint}
+                onViewPosition={(pos) => setSecurityPointPosition(pos)}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              />
             )}
           </div>
 
           <Separator className="bg-black mt-auto" />
 
-          {/* Outlet */}
-          <Outlet />
+          {/* Les boutons */}
+          <div className="flex flex-col items-center justify-center gap-2 mt-2">
+            <Button
+              className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-full"
+              onClick={handlePdfClick}
+            >
+              <FileDown /> Planning
+            </Button>
 
-          {/* Les bouttons */}
-          <>
-            <div className="flex items-center justify-center gap-1 mt-2">
-              <Button
-                className="bg-blue-600 hover:bg-blue-500 cursor-pointer w-1/2"
-                onClick={handlePdfClick}
-              >
-                <FileDown /> Planning
-              </Button>
+            <Button className="w-full">
+              <Link to={teamUrl}>Équipe</Link>
+            </Button>
 
-              <Button variant={"outline"}>
-                <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
-              </Button>
-            </div>
-          </>
+            <Button variant={"outline"} className="w-full">
+              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
+            </Button>
+          </div>
         </div>
 
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
         <div className="flex h-full w-3/4 p-4 flex-col">
-          <div className="border-4 border-blue-800 w-full h-3/4">
+          <div className="w-full h-3/4">
             <Map
               drawingMode={drawingMode}
               selectedMode={selectedMode}
@@ -368,6 +467,9 @@ function RouteComponent() {
               setPolylines={setPolylines}
               courses={courses}
               areas={areas}
+              selectedSafetyEquipmentTypeLengthId={
+                selectedSafetyEquipmentTypeLengthId
+              }
               attentionPoints={attentionPoints}
               setAttentionPoints={setAttentionPoints}
               newAttentionPointPosition={newAttentionPointPosition}
@@ -377,7 +479,12 @@ function RouteComponent() {
 
           <div className="w-full h-1/4 bg-gray-200">
             <TimelineController
-                onActiveSafetyEquipmentsChange={handleActiveSafetyEquipmentsChange} actions={actions} safetyEquipments={safetyEquipments}/>
+              onActiveSafetyEquipmentsChange={
+                handleActiveSafetyEquipmentsChange
+              }
+              actions={actions}
+              safetyEquipments={safetyEquipments}
+            />
           </div>
         </div>
       </div>

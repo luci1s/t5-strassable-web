@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Table,
   TableBody,
@@ -12,52 +12,108 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { type Equipment, mockEquipments_ONLY } from "./equipement";
+
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+
+import type {
+  GetAllSafetyEquipmentsResponse,
+  GetSafetyEquipmentTypeResponse,
+} from "@/api";
+
 import { EquipmentTableRow } from "./EquipmentTableRow";
 import { EquipmentEditSheet } from "./EquipmentEditSheet";
 
-// Les fonctions sont à modifier pour faire de vrais appels API etc.
+type Props = {
+  projectId: string;
+};
 
-async function fetchEquipmentMock(
-  action?: "pose" | "retrait" | "all",
-  type?: string | "all"
-) {
-  // (A CHANGER) fonction simulant un appel API filtrant les équipements par action et type
-  await new Promise((r) => setTimeout(r, 200));
-  let filtered = mockEquipments_ONLY;
-  if (action && action !== "all") {
-    filtered = filtered.filter((e) => e.action === action);
-  }
-  if (type && type !== "all") {
-    filtered = filtered.filter((e) => e.type === type); // Assume que Equipment a une propriété 'type'
-  }
-  return filtered;
+export type UiEquipment = {
+  id: string;
+  safetyEquipmentTypeLengthId: string;
+  label: string; // "Type — 3m"
+  count: number;
+  createdAt: Date;
+  updatedAt: Date;
+  points: Array<{ latitude: number; longitude: number; rank: number }>;
+};
+
+type TypeOption = { id: string; label: string }; // id = safetyEquipmentTypeLengthId
+
+function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
+  const label = `${e.safetyEquipmentTypeLength.safetyEquipmentType.name} — ${e.safetyEquipmentTypeLength.length}m`;
+
+  const points = (e.safetyEquipmentPoints ?? [])
+    .slice()
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+    .map((p) => ({
+      latitude: p.point.latitude,
+      longitude: p.point.longitude,
+      rank: p.rank ?? 0,
+    }));
+
+  return {
+    id: e.id,
+    safetyEquipmentTypeLengthId: e.safetyEquipmentTypeLengthId,
+    label,
+    count: e.safetyEquipmentTypeLengthCount,
+    createdAt: new Date(e.createdAt),
+    updatedAt: new Date(e.updatedAt),
+    points,
+  };
 }
 
-export function EquipmentTable() {
-  const [actionFilter, setActionFilter] = useState<"all" | "pose" | "retrait">(
-    "all"
+function buildTypeOptions(types: GetSafetyEquipmentTypeResponse[]): TypeOption[] {
+  return (types ?? []).flatMap((t) =>
+    (t.lengths ?? []).map((len) => ({
+      id: len.id, // safetyEquipmentTypeLengthId
+      label: `${t.name} — ${len.length}m`,
+    }))
   );
-  const [typeFilter, setTypeFilter] = useState<
-    | "gba"
-    | "bloc_beton"
-    | "vauban"
-    | "heras"
-    | "obstacle"
-    | "engin_blocage"
-    | "all"
-  >("all");
+}
 
-  const [data, setData] = useState<Equipment[]>([]);
+export function EquipmentTable({ projectId }: Props) {
+  const qc = useQueryClient();
+
+  const [typeFilter, setTypeFilter] = useState<string>("all");
 
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(
+  const [selectedEquipment, setSelectedEquipment] = useState<UiEquipment | null>(
     null
   );
 
-  useEffect(() => {
-    fetchEquipmentMock(actionFilter, typeFilter).then(setData);
-  }, [actionFilter, typeFilter]);
+  // 1) Types via API
+  const { data: typesRes } = useQuery({
+    queryKey: ["safetyEquipmentTypes"],
+    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+  });
+
+  const typeOptions = useMemo(() => {
+    const list = (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
+    return buildTypeOptions(list);
+  }, [typesRes]);
+
+  // 2) Equipements via API
+  const { data: eqRes } = useQuery({
+    queryKey: ["safetyEquipments", projectId],
+    queryFn: () =>
+      api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
+  });
+
+  const data: UiEquipment[] = useMemo(() => {
+    const raw = (eqRes?.data ?? []) as GetAllSafetyEquipmentsResponse[];
+    const mapped = raw.map(mapEquipment);
+
+    if (typeFilter === "all") return mapped;
+    return mapped.filter((e) => e.safetyEquipmentTypeLengthId === typeFilter);
+  }, [eqRes, typeFilter]);
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) =>
+      api.safetyEquipment.safetyEquipmentControllerRemoveV2(projectId, id),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] }),
+  });
 
   function handleEdit(id: string) {
     const eq = data.find((e) => e.id === id);
@@ -66,46 +122,29 @@ export function EquipmentTable() {
     setSheetOpen(true);
   }
 
-  function handleSave(updated: Equipment) {
-    setData((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
-  }
   function handleView(id: string) {
     alert(`Viewing on Map equipment ID: ${id}`);
+  }
+
+  function handleDelete(id: string) {
+    deleteMutation.mutate(id);
   }
 
   return (
     <>
       <div className="space-y-4">
         <div className="flex justify-evenly gap-4">
-          <Select
-            value={typeFilter}
-            onValueChange={(v) => setTypeFilter(v as any)}
-          >
-            <SelectTrigger className="w-36">
-              <SelectValue />
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-72">
+              <SelectValue placeholder="Tous les types" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tous les types</SelectItem>
-              <SelectItem value="gba">GBA</SelectItem>
-              <SelectItem value="bloc_beton">Bloc Béton</SelectItem>
-              <SelectItem value="vauban">Vauban</SelectItem>
-              <SelectItem value="heras">Heras</SelectItem>
-              <SelectItem value="obstacle">Obstacle</SelectItem>
-              <SelectItem value="engin_blocage">Engin Blocage</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={actionFilter}
-            onValueChange={(v) => setActionFilter(v as any)}
-          >
-            <SelectTrigger className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Quelle action ?</SelectItem>
-              <SelectItem value="pose">Pose</SelectItem>
-              <SelectItem value="retrait">Retrait</SelectItem>
+              {typeOptions.map((opt) => (
+                <SelectItem key={opt.id} value={opt.id}>
+                  {opt.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -113,7 +152,7 @@ export function EquipmentTable() {
         <Table>
           <TableHeader>
             <TableHead>Type d’équipement</TableHead>
-            <TableHead>Date de pose</TableHead>
+            <TableHead>Date</TableHead>
           </TableHeader>
           <TableBody>
             {data.map((e) => (
@@ -121,6 +160,7 @@ export function EquipmentTable() {
                 key={e.id}
                 equipment={e}
                 onEdit={handleEdit}
+                onDelete={handleDelete}
                 onView={handleView}
               />
             ))}
@@ -130,9 +170,16 @@ export function EquipmentTable() {
 
       <EquipmentEditSheet
         open={sheetOpen}
-        onOpenChange={setSheetOpen}
+        onOpenChange={(v) => {
+          setSheetOpen(v);
+          if (!v) setSelectedEquipment(null);
+        }}
+        projectId={projectId}
         equipment={selectedEquipment}
-        onSave={handleSave}
+        typeOptions={typeOptions}
+        onSaved={() =>
+          qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] })
+        }
       />
     </>
   );

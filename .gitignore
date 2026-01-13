@@ -110,6 +110,8 @@ out/
 /generated/prisma
 *.db
 
-
 orval.config.ts
 openapi.json
+
+/src/api
+!/src/api/*.ts
