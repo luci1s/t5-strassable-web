@@ -65,8 +65,7 @@ function RouteComponent() {
 
   // affichage équipements => source API
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
-  const [safetyEquipments, setSafetyEquipments] =
-    useState<SafetyEquipment[]>(mockSafetyEquipments);
+
   const [actions, setActions] = useState<Action[]>(mockActions);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
@@ -74,16 +73,10 @@ function RouteComponent() {
   const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
     null
   );
-  const [newPointPosition, setNewPointPosition] = useState<LatLngTuple | null>(
-    null
-  );
   const [newPolyline, setNewPolyline] = useState<LatLngTuple[]>([]);
   const [newAttentionPointPosition, setNewAttentionPointPosition] =
     useState<LatLngTuple | null>(null);
 
-  const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
-    null
-  );
   const [selectedPoint, setSelectedPoint] = useState<InterestPoint | null>(
     null
   );
@@ -105,6 +98,7 @@ function RouteComponent() {
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
+
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
@@ -222,16 +216,6 @@ function RouteComponent() {
     } else if (selectedMode === "attentionPoint") {
       setDrawingMode("attentionPoint");
     }
-  };
-
-  // TEMPORAIRE AVANT LA CONNECTION AVEC L'API
-  const handleEquipmentCreated = (
-    equipment: SafetyEquipment,
-    newActions: Action[]
-  ) => {
-    setSafetyEquipments((prev) => [...prev, equipment]);
-    setActions((prev) => [...prev, ...newActions]);
-    handleValidate();
   };
 
   const handlePdfClick = () => {
@@ -382,7 +366,7 @@ function RouteComponent() {
                 points={newPolyline}
                 projectId={projectId}
                 onCancel={handleCancel}
-                onSuccess={handleEquipmentCreated}
+                onSuccess={handleValidate}
               />
             ) : selectedMode === "attentionPoint" &&
               drawingMode &&
@@ -478,13 +462,15 @@ function RouteComponent() {
           </div>
 
           <div className="w-full h-1/4 bg-gray-200">
-            <TimelineController
+            {/* TODO à changer avec les types de l'API */}
+            {/* <TimelineController
               onActiveSafetyEquipmentsChange={
                 handleActiveSafetyEquipmentsChange
               }
               actions={actions}
               safetyEquipments={safetyEquipments}
-            />
+            /> */}
+            <p className="text-center ">Timeline en construction</p>
           </div>
         </div>
       </div>

@@ -1,25 +1,33 @@
 // TimelineController.tsx - Composant principal de la Timeline
 
 import { useState, useEffect } from "react";
+import { mockSafetyEquipmentTypes } from "./timelineData";
 import {
-  mockSafetyEquipmentTypes,
-} from "./timelineData";
-import { generateTimelineSteps, getActiveSafetyEquipments, formatDateTime } from "./timelineUtils";
+  generateTimelineSteps,
+  getActiveSafetyEquipments,
+  formatDateTime,
+} from "./timelineUtils";
 import { TimelineBar } from "./TimelineBar";
-import type { SafetyEquipment, SafetyEquipmentType, Action } from "@/types/temp.ts";
-import type {TimelineStep} from "@/types/timeline.ts";
+import type {
+  SafetyEquipment,
+  SafetyEquipmentType,
+  Action,
+} from "@/types/temp.ts";
+import type { TimelineStep } from "@/types/timeline.ts";
 
 interface TimelineControllerProps {
   actions: Action[];
   safetyEquipments: SafetyEquipment[];
   safetyEquipmentTypes?: SafetyEquipmentType[];
-  onActiveSafetyEquipmentsChange?: (activeEquipments: SafetyEquipment[]) => void;
+  onActiveSafetyEquipmentsChange?: (
+    activeEquipments: SafetyEquipment[]
+  ) => void;
 }
 
 export function TimelineController({
   actions,
   safetyEquipments,
-  safetyEquipmentTypes = mockSafetyEquipmentTypes,
+  safetyEquipmentTypes = mockSafetyEquipmentTypes, // TODO Besoin de l'API
   onActiveSafetyEquipmentsChange,
 }: TimelineControllerProps) {
   // État principal
@@ -29,7 +37,11 @@ export function TimelineController({
 
   // Générer les steps au chargement et quand les données changent
   useEffect(() => {
-    const steps = generateTimelineSteps(actions, safetyEquipments, safetyEquipmentTypes);
+    const steps = generateTimelineSteps(
+      actions,
+      safetyEquipments,
+      safetyEquipmentTypes
+    );
     setTimelineSteps(steps);
     setCurrentStepIndex(0); // Reset au début
   }, [actions, safetyEquipments, safetyEquipmentTypes]);
@@ -71,7 +83,13 @@ export function TimelineController({
         onActiveSafetyEquipmentsChange(activeEquipments);
       }
     }
-  }, [currentStepIndex, timelineSteps, actions, safetyEquipments, onActiveSafetyEquipmentsChange]);
+  }, [
+    currentStepIndex,
+    timelineSteps,
+    actions,
+    safetyEquipments,
+    onActiveSafetyEquipmentsChange,
+  ]);
 
   // Handlers
   const handlePrev = () => {
