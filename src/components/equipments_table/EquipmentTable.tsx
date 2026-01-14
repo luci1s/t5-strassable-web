@@ -22,6 +22,8 @@ import { EquipmentEditSheet } from "./EquipmentEditSheet";
 
 type Props = {
   projectId: string;
+  selectedPolylineIndex?: number | null;
+  onSelectPolyline?: (index: number) => void;
 };
 
 export type UiEquipment = {
@@ -88,7 +90,11 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
   };
 }
 
-export function EquipmentTable({ projectId }: Props) {
+export function EquipmentTable({ 
+  projectId,
+  selectedPolylineIndex,
+  onSelectPolyline
+}: Props) {
   const qc = useQueryClient();
 
   const [typeFilter, setTypeFilter] = useState<string>("all");
@@ -170,13 +176,15 @@ export function EquipmentTable({ projectId }: Props) {
             <TableHead>Date</TableHead>
           </TableHeader>
           <TableBody>
-            {data.map((e) => (
+            {data.map((e, index) => (
               <EquipmentTableRow
                 key={e.id}
                 equipment={e}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onView={handleView}
+                isSelected={selectedPolylineIndex === index}
+                onSelect={onSelectPolyline ? () => onSelectPolyline(selectedPolylineIndex === index ? -1 : index) : undefined}
               />
             ))}
           </TableBody>

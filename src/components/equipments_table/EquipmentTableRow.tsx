@@ -33,6 +33,8 @@ type Props = {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onView?: (id: string) => void;
+  isSelected?: boolean;
+  onSelect?: () => void;
 };
 
 function fmt(d: Date) {
@@ -50,6 +52,8 @@ export function EquipmentTableRow({
   onEdit,
   onDelete,
   onView,
+  isSelected = false,
+  onSelect,
 }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -60,9 +64,11 @@ export function EquipmentTableRow({
           <TableRow
             className={clsx(
               "cursor-pointer transition-colors",
-              open && "bg-muted/20 hover:bg-muted/30"
+              open && "bg-muted/20 hover:bg-muted/30",
+              isSelected && "bg-red-100"
             )}
             data-state={open && "selected"}
+            onClick={onSelect}
           >
             <TableCell>
               {equipment.label} (x{equipment.count})

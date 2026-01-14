@@ -21,6 +21,9 @@ describe('ParcoursTableRow', () => {
     parcours: mockParcours,
     onEdit: vi.fn(),
     onDelete: vi.fn(),
+    onViewMap: vi.fn(),
+    isSelected: false,
+    onSelect: vi.fn(),
   };
 
   it('devrait rendre une ligne de tableau parcours', () => {
