@@ -31,6 +31,7 @@ const NAVBAR_LINKS = {
   default: [
     { href: "/dashboard/projects", label: "Gestion des projets" },
     { href: "/dashboard/people", label: "Gestion du personnel" },
+    { href: "/dashboard/equipments", label: "Gestion des types d'équipements" },
   ],
   editor: [
     { href: "/editor/$projectId/map", label: "Map Editor" },
