@@ -79,6 +79,16 @@ function RouteComponent() {
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
 
+  // Sélection des éléments de la carte
+  const [selectedCourseIdState, setSelectedCourseIdState] = useState<string | null>(null);
+  const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(null);
+  const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<number | null>(null);
+
+  // Wrappers pour convertir "" à null et -1 à null
+  const handleSelectCourse = (id: string) => setSelectedCourseIdState(id === "" ? null : id);
+  const handleSelectArea = (id: string) => setSelectedAreaIdState(id === "" ? null : id);
+  const handleSelectPolyline = (index: number) => setSelectedPolylineIndexState(index === -1 ? null : index);
+
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
@@ -383,6 +393,12 @@ function RouteComponent() {
                 onViewPosition={(pos) => setSecurityPointPosition(pos)}
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
+                selectedCourseId={selectedCourseIdState}
+                onSelectCourse={handleSelectCourse}
+                selectedAreaId={selectedAreaIdState}
+                onSelectArea={handleSelectArea}
+                selectedPolylineIndex={selectedPolylineIndexState}
+                onSelectPolyline={handleSelectPolyline}
               />
             )}
           </div>
@@ -448,6 +464,12 @@ function RouteComponent() {
               attentionPoints={attentionPoints}
               newAttentionPointPosition={newAttentionPointPosition}
               setNewAttentionPointPosition={setNewAttentionPointPosition}
+              selectedCourseId={selectedCourseIdState}
+              onSelectCourse={handleSelectCourse}
+              selectedAreaId={selectedAreaIdState}
+              onSelectArea={handleSelectArea}
+              selectedPolylineIndex={selectedPolylineIndexState}
+              onSelectPolyline={handleSelectPolyline}
             />
           </div>
 
