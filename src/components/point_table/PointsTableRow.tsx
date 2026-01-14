@@ -54,7 +54,7 @@ export function PointsTableRow({
   // 1) Récupère la liste des types (mise en cache par react-query)
   const { data: typesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
     staleTime: 60 * 60 * 1000, // 1h
   });
 
@@ -98,14 +98,6 @@ export function PointsTableRow({
             onCheckedChange={(checked) => onToggleTreated?.(Boolean(checked))}
             onClick={(e) => e.stopPropagation()} // évite d’ouvrir/fermer en cliquant la checkbox
           />
-        </TableCell>
-
-        <TableCell
-          className="cursor-pointer"
-          onClick={handleCellSelectOnly}
-          title={localisation}
-        >
-          {localisation}
         </TableCell>
 
         <TableCell className="cursor-pointer" onClick={handleCellSelectOnly}>

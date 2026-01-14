@@ -73,6 +73,7 @@ function RouteComponent() {
 
   const [undoStack, setUndoStack] = useState<LatLngTuple[][]>([]);
   const [redoStack, setRedoStack] = useState<LatLngTuple[][]>([]);
+  const [statusFilter, setStatusFilter] = useState<"all" | "traite" | "non_traite">("all");
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
@@ -92,7 +93,7 @@ function RouteComponent() {
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
@@ -102,7 +103,13 @@ function RouteComponent() {
     queryKey: ["pointsToSecure", projectId],
     queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
-  const interestPoints: InterestPoint[] = securityPointListData?.data ?? [];
+  const rawInterestPoints: InterestPoint[] = securityPointListData?.data ?? [];
+  const interestPoints: InterestPoint[] =
+    statusFilter === "all"
+      ? rawInterestPoints
+      : statusFilter === "traite"
+        ? rawInterestPoints.filter((p) => p.isTreated)
+        : rawInterestPoints.filter((p) => !p.isTreated);
 
   /** ---------- POINTS D'ATTENTION ---------- */
   const { data: attentionPointListData } = useQuery({
@@ -399,6 +406,8 @@ function RouteComponent() {
                 onSelectArea={handleSelectArea}
                 selectedPolylineIndex={selectedPolylineIndexState}
                 onSelectPolyline={handleSelectPolyline}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
               />
             )}
           </div>

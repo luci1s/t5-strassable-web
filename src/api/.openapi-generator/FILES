@@ -1,5 +1,6 @@
 .gitignore
 .npmignore
+.openapi-generator-ignore
 api.ts
 base.ts
 common.ts
@@ -13,6 +14,7 @@ docs/AttentionPoint.md
 docs/AttentionPointApi.md
 docs/CreateAttentionPointDto.md
 docs/CreateGeometryDto.md
+docs/CreateLengthDto.md
 docs/CreateMemberDto.md
 docs/CreatePointDto.md
 docs/CreatePointToSecureDto.md
@@ -20,6 +22,7 @@ docs/CreateProjectDto.md
 docs/CreateRankedPointDto.md
 docs/CreateRouteDto.md
 docs/CreateSafetyEquipmentDto.md
+docs/CreateSafetyEquipmentTypeDto.md
 docs/CreateTeamDto.md
 docs/CreateTransferDto.md
 docs/CreateTransferResponse.md
@@ -44,6 +47,7 @@ docs/IntersectionGeometryPointPickTypeClass.md
 docs/IntersectionProjectGeometries.md
 docs/IntersectionSafetyEquipmentPointPickTypeClass.md
 docs/IntersectionSafetyEquipmentTypeLengthPickTypeClass.md
+docs/LengthApi.md
 docs/MapApi.md
 docs/MemberApi.md
 docs/OmitTypeClass.md
@@ -60,6 +64,7 @@ docs/Route.md
 docs/SafetyEquipment.md
 docs/SafetyEquipmentApi.md
 docs/SafetyEquipmentType.md
+docs/SafetyEquipmentTypeApi.md
 docs/SafetyEquipmentTypeLength.md
 docs/SafetyEquipmentTypeModel.md
 docs/Team.md
@@ -68,9 +73,11 @@ docs/TransferApi.md
 docs/TransferType.md
 docs/UpdateActionDto.md
 docs/UpdateGeometryDto.md
+docs/UpdateLengthDto.md
 docs/UpdatePointToSecureDto.md
 docs/UpdateProjectDto.md
 docs/UpdateSafetyEquipmentDto.md
+docs/UpdateSafetyEquipmentTypeDto.md
 docs/UpdateTeamDto.md
 docs/User.md
 docs/UserApi.md
