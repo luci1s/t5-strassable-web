@@ -26,6 +26,11 @@ describe('Map', () => {
   const mockSetEditedPoint = vi.fn();
   const mockSetPolylines = vi.fn();
   const mockOnSelectSecurityPoint = vi.fn();
+  const mockOnSelectCourse = vi.fn();
+  const mockOnSelectArea = vi.fn();
+  const mockOnSelectPolyline = vi.fn();
+  const mockSetNewVehicle = vi.fn();
+  const mockSetNewAttentionPointPosition = vi.fn();
 
   const mockCourse: Course = [
     [48.5734, 7.7521],
@@ -111,6 +116,18 @@ describe('Map', () => {
     selectedSetTeamId: null,
     selectedUnsetTeamId: null,
     onSelectSecurityPoint: mockOnSelectSecurityPoint,
+    vehicles: [],
+    newVehicle: null,
+    setNewVehicle: mockSetNewVehicle,
+    attentionPoints: [],
+    newAttentionPointPosition: null,
+    setNewAttentionPointPosition: mockSetNewAttentionPointPosition,
+    selectedCourseId: null,
+    onSelectCourse: mockOnSelectCourse,
+    selectedAreaId: null,
+    onSelectArea: mockOnSelectArea,
+    selectedPolylineIndex: null,
+    onSelectPolyline: mockOnSelectPolyline,
   };
 
   beforeEach(() => {

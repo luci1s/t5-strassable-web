@@ -42,6 +42,15 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
+// Suppress unhandled promise rejections for network errors in tests
+process.on('unhandledRejection', (reason) => {
+  // Ignore network errors from Axios in tests
+  if (reason?.code === 'ERR_NETWORK' || reason?.message?.includes('Network Error')) {
+    return;
+  }
+  throw reason;
+});
+
 afterEach(() => {
     cleanup();
 });

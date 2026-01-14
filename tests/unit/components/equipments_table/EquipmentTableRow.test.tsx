@@ -35,7 +35,7 @@ describe('EquipmentTableRow', () => {
     render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
         </tbody>
       </table>
     );
@@ -47,7 +47,7 @@ describe('EquipmentTableRow', () => {
     render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
         </tbody>
       </table>
     );
@@ -60,7 +60,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
         </tbody>
       </table>
     );
@@ -76,7 +76,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
         </tbody>
       </table>
     );
@@ -92,7 +92,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} onEdit={onEdit} />
+          <EquipmentTableRow equipment={mockEquipment} onEdit={onEdit} isSelected={false} />
         </tbody>
       </table>
     );
@@ -117,7 +117,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} onDelete={onDelete} />
+          <EquipmentTableRow equipment={mockEquipment} onDelete={onDelete} isSelected={false} />
         </tbody>
       </table>
     );
@@ -141,7 +141,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} onView={onView} />
+          <EquipmentTableRow equipment={mockEquipment} onView={onView} isSelected={false} />
         </tbody>
       </table>
     );
@@ -164,7 +164,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
         </tbody>
       </table>
     );
@@ -183,7 +183,7 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
         </tbody>
       </table>
     );
@@ -197,8 +197,8 @@ describe('EquipmentTableRow', () => {
     const { container } = render(
       <table>
         <tbody>
-          <EquipmentTableRow equipment={mockEquipment} />
-          <EquipmentTableRow equipment={equipment2} />
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
+          <EquipmentTableRow equipment={equipment2} isSelected={false} />
         </tbody>
       </table>
     );
