@@ -176,10 +176,10 @@ function RouteComponent() {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
   };
 
-  const handleValidate = () => {
+  const handleValidate = async () => {
     if (drawingMode == 'editPoint') {
       if (!editedPoint) return;
-      updateMutation.mutate({ id: editedPoint.id, dto: { point: { latitude: editedPoint.point.latitude, longitude: editedPoint.point.longitude }}});
+      await updateMutation.mutateAsync({ id: editedPoint.id, dto: { point: { latitude: editedPoint.point.latitude, longitude: editedPoint.point.longitude }}});
     }
 
     setRedoStack([]);
