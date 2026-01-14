@@ -100,14 +100,6 @@ export function PointsTableRow({
           />
         </TableCell>
 
-        <TableCell
-          className="cursor-pointer"
-          onClick={handleCellSelectOnly}
-          title={localisation}
-        >
-          {localisation}
-        </TableCell>
-
         <TableCell className="cursor-pointer" onClick={handleCellSelectOnly}>
           {equip}
         </TableCell>

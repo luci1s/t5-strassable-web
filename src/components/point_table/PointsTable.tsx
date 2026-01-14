@@ -139,7 +139,6 @@ export function PointsTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-12" />
-              <TableHead>Localisation</TableHead>
               <TableHead>Type équipement</TableHead>
               <TableHead className="w-12" />
             </TableRow>
