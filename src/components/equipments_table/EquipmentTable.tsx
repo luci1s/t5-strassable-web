@@ -106,7 +106,7 @@ export function EquipmentTable({
   // 1) Types via API
   const { data: typesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
 
   const typeOptions = useMemo(() => {

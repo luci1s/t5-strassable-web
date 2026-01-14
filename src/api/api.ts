@@ -97,6 +97,12 @@ export const CreateGeometryDtoTypeEnum = {
 
 export type CreateGeometryDtoTypeEnum = typeof CreateGeometryDtoTypeEnum[keyof typeof CreateGeometryDtoTypeEnum];
 
+export interface CreateLengthDto {
+    /**
+     * Valeur de la longueur en mètres. Doit être un nombre valide et non vide. @type {number}
+     */
+    'length': number;
+}
 export interface CreateMemberDto {
     /**
      * Identifiant de l\'utilisateur. Référence l\'utilisateur à ajouter comme membre de l\'équipe. @required
@@ -193,6 +199,28 @@ export interface CreateSafetyEquipmentDto {
     'setTeamId'?: string;
     'unsetTeamId'?: string;
 }
+export interface CreateSafetyEquipmentTypeDto {
+    /**
+     * Modèle du type d\'équipement de sécurité. Détermine le type géométrique ou la catégorie de l\'équipement. @type {SafetyEquipmentTypeModel}
+     */
+    'model': CreateSafetyEquipmentTypeDtoModelEnum;
+    /**
+     * Liste des longueurs associées au type d\'équipement. Doit contenir au minimum un élément. @type {CreateLengthDto[]}
+     */
+    'lengths': Array<CreateLengthDto>;
+    /**
+     * Nom du type d\'équipement de sécurité. @type {string}
+     */
+    'name': string;
+}
+
+export const CreateSafetyEquipmentTypeDtoModelEnum = {
+    Vehicle: 'VEHICLE',
+    Obstacle: 'OBSTACLE'
+} as const;
+
+export type CreateSafetyEquipmentTypeDtoModelEnum = typeof CreateSafetyEquipmentTypeDtoModelEnum[keyof typeof CreateSafetyEquipmentTypeDtoModelEnum];
+
 export interface CreateTeamDto {
     /**
      * Nom de l\'équipe. Libellé identifiant l\'équipe. Doit contenir au minimum 5 caractères. @required
@@ -536,6 +564,12 @@ export interface UpdateGeometryDto {
      */
     'name'?: string;
 }
+export interface UpdateLengthDto {
+    /**
+     * Valeur de la longueur en mètres. Doit être un nombre valide et non vide. @type {number}
+     */
+    'length'?: number;
+}
 export interface UpdatePointToSecureDto {
     /**
      * Coordonnées géographiques du point à sécuriser. Objet contenant les informations de localisation du point. @required
@@ -573,10 +607,7 @@ export interface UpdateSafetyEquipmentDto {
      * Points constituant l\'équipement de sécurité. Tableau ordonné de points définissant l\'emplacement de l\'équipement. Doit contenir au minimum 1 point. @required
      */
     'points'?: Array<CreateRankedPointDto>;
-    /**
-     * Identifiant du type de longueur d\'équipement de sécurité. Référence le type et la longueur de l\'équipement de sécurité à installer. @required
-     */
-    'safetyEquipmentTypeLengthId'?: string;
+    'items': number;
     /**
      * Date de mise en place de l\'équipement. Date à laquelle l\'équipement de sécurité est installé. @required
      */
@@ -587,6 +618,12 @@ export interface UpdateSafetyEquipmentDto {
     'unsetAt'?: string;
     'setTeamId'?: string;
     'unsetTeamId'?: string;
+}
+export interface UpdateSafetyEquipmentTypeDto {
+    /**
+     * Nom du type d\'équipement de sécurité. @type {string}
+     */
+    'name'?: string;
 }
 export interface UpdateTeamDto {
     'addMembers': Array<string>;
@@ -753,12 +790,12 @@ export const AppApiAxiosParamCreator = function (configuration?: Configuration) 
     return {
         /**
          * 
-         * @summary Récupère tous les types d\'équipements de sécurité disponibles.
+         * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        appControllerFindAllSafetyEquipmentTypes: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/safety-equipment-types`;
+        appControllerGetIpAddress: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/ip`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -783,12 +820,11 @@ export const AppApiAxiosParamCreator = function (configuration?: Configuration) 
         },
         /**
          * 
-         * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        appControllerGetIpAddress: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/ip`;
+        appControllerOk: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -822,18 +858,6 @@ export const AppApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary Récupère tous les types d\'équipements de sécurité disponibles.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async appControllerFindAllSafetyEquipmentTypes(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetSafetyEquipmentTypeResponse>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.appControllerFindAllSafetyEquipmentTypes(options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['AppApi.appControllerFindAllSafetyEquipmentTypes']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
          * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -842,6 +866,17 @@ export const AppApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.appControllerGetIpAddress(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AppApi.appControllerGetIpAddress']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async appControllerOk(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.appControllerOk(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AppApi.appControllerOk']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -855,21 +890,20 @@ export const AppApiFactory = function (configuration?: Configuration, basePath?:
     return {
         /**
          * 
-         * @summary Récupère tous les types d\'équipements de sécurité disponibles.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        appControllerFindAllSafetyEquipmentTypes(options?: RawAxiosRequestConfig): AxiosPromise<Array<GetSafetyEquipmentTypeResponse>> {
-            return localVarFp.appControllerFindAllSafetyEquipmentTypes(options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
          * @summary Récupère l\'adresse IP du serveur.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         appControllerGetIpAddress(options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.appControllerGetIpAddress(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        appControllerOk(options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.appControllerOk(options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -880,22 +914,21 @@ export const AppApiFactory = function (configuration?: Configuration, basePath?:
 export class AppApi extends BaseAPI {
     /**
      * 
-     * @summary Récupère tous les types d\'équipements de sécurité disponibles.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public appControllerFindAllSafetyEquipmentTypes(options?: RawAxiosRequestConfig) {
-        return AppApiFp(this.configuration).appControllerFindAllSafetyEquipmentTypes(options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
      * @summary Récupère l\'adresse IP du serveur.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public appControllerGetIpAddress(options?: RawAxiosRequestConfig) {
         return AppApiFp(this.configuration).appControllerGetIpAddress(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public appControllerOk(options?: RawAxiosRequestConfig) {
+        return AppApiFp(this.configuration).appControllerOk(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -1636,6 +1669,275 @@ export class GeometryApi extends BaseAPI {
      */
     public geometryControllerUpdateV2(projectId: string, id: string, updateGeometryDto: UpdateGeometryDto, options?: RawAxiosRequestConfig) {
         return GeometryApiFp(this.configuration).geometryControllerUpdateV2(projectId, id, updateGeometryDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * LengthApi - axios parameter creator
+ */
+export const LengthApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Crée une nouvelle longueur pour un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {CreateLengthDto} createLengthDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lengthControllerCreateV2: async (safetyEquipmentTypeId: string, createLengthDto: CreateLengthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'safetyEquipmentTypeId' is not null or undefined
+            assertParamExists('lengthControllerCreateV2', 'safetyEquipmentTypeId', safetyEquipmentTypeId)
+            // verify required parameter 'createLengthDto' is not null or undefined
+            assertParamExists('lengthControllerCreateV2', 'createLengthDto', createLengthDto)
+            const localVarPath = `/v2/safety-equipment-types/{safetyEquipmentTypeId}/lengths`
+                .replace(`{${"safetyEquipmentTypeId"}}`, encodeURIComponent(String(safetyEquipmentTypeId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createLengthDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime une longueur d\'un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lengthControllerRemoveV2: async (safetyEquipmentTypeId: string, id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'safetyEquipmentTypeId' is not null or undefined
+            assertParamExists('lengthControllerRemoveV2', 'safetyEquipmentTypeId', safetyEquipmentTypeId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('lengthControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/safety-equipment-types/{safetyEquipmentTypeId}/lengths/{id}`
+                .replace(`{${"safetyEquipmentTypeId"}}`, encodeURIComponent(String(safetyEquipmentTypeId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Met à jour une longueur existante d\'un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {string} id 
+         * @param {UpdateLengthDto} updateLengthDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lengthControllerUpdateV2: async (safetyEquipmentTypeId: string, id: string, updateLengthDto: UpdateLengthDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'safetyEquipmentTypeId' is not null or undefined
+            assertParamExists('lengthControllerUpdateV2', 'safetyEquipmentTypeId', safetyEquipmentTypeId)
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('lengthControllerUpdateV2', 'id', id)
+            // verify required parameter 'updateLengthDto' is not null or undefined
+            assertParamExists('lengthControllerUpdateV2', 'updateLengthDto', updateLengthDto)
+            const localVarPath = `/v2/safety-equipment-types/{safetyEquipmentTypeId}/lengths/{id}`
+                .replace(`{${"safetyEquipmentTypeId"}}`, encodeURIComponent(String(safetyEquipmentTypeId)))
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateLengthDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * LengthApi - functional programming interface
+ */
+export const LengthApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = LengthApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée une nouvelle longueur pour un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {CreateLengthDto} createLengthDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async lengthControllerCreateV2(safetyEquipmentTypeId: string, createLengthDto: CreateLengthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SafetyEquipmentTypeLength>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.lengthControllerCreateV2(safetyEquipmentTypeId, createLengthDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['LengthApi.lengthControllerCreateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Supprime une longueur d\'un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async lengthControllerRemoveV2(safetyEquipmentTypeId: string, id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.lengthControllerRemoveV2(safetyEquipmentTypeId, id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['LengthApi.lengthControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Met à jour une longueur existante d\'un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {string} id 
+         * @param {UpdateLengthDto} updateLengthDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async lengthControllerUpdateV2(safetyEquipmentTypeId: string, id: string, updateLengthDto: UpdateLengthDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.lengthControllerUpdateV2(safetyEquipmentTypeId, id, updateLengthDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['LengthApi.lengthControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * LengthApi - factory interface
+ */
+export const LengthApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = LengthApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée une nouvelle longueur pour un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {CreateLengthDto} createLengthDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lengthControllerCreateV2(safetyEquipmentTypeId: string, createLengthDto: CreateLengthDto, options?: RawAxiosRequestConfig): AxiosPromise<SafetyEquipmentTypeLength> {
+            return localVarFp.lengthControllerCreateV2(safetyEquipmentTypeId, createLengthDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Supprime une longueur d\'un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lengthControllerRemoveV2(safetyEquipmentTypeId: string, id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.lengthControllerRemoveV2(safetyEquipmentTypeId, id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Met à jour une longueur existante d\'un type d\'équipement de sécurité.
+         * @param {string} safetyEquipmentTypeId 
+         * @param {string} id 
+         * @param {UpdateLengthDto} updateLengthDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        lengthControllerUpdateV2(safetyEquipmentTypeId: string, id: string, updateLengthDto: UpdateLengthDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.lengthControllerUpdateV2(safetyEquipmentTypeId, id, updateLengthDto, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * LengthApi - object-oriented interface
+ */
+export class LengthApi extends BaseAPI {
+    /**
+     * 
+     * @summary Crée une nouvelle longueur pour un type d\'équipement de sécurité.
+     * @param {string} safetyEquipmentTypeId 
+     * @param {CreateLengthDto} createLengthDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public lengthControllerCreateV2(safetyEquipmentTypeId: string, createLengthDto: CreateLengthDto, options?: RawAxiosRequestConfig) {
+        return LengthApiFp(this.configuration).lengthControllerCreateV2(safetyEquipmentTypeId, createLengthDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Supprime une longueur d\'un type d\'équipement de sécurité.
+     * @param {string} safetyEquipmentTypeId 
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public lengthControllerRemoveV2(safetyEquipmentTypeId: string, id: string, options?: RawAxiosRequestConfig) {
+        return LengthApiFp(this.configuration).lengthControllerRemoveV2(safetyEquipmentTypeId, id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Met à jour une longueur existante d\'un type d\'équipement de sécurité.
+     * @param {string} safetyEquipmentTypeId 
+     * @param {string} id 
+     * @param {UpdateLengthDto} updateLengthDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public lengthControllerUpdateV2(safetyEquipmentTypeId: string, id: string, updateLengthDto: UpdateLengthDto, options?: RawAxiosRequestConfig) {
+        return LengthApiFp(this.configuration).lengthControllerUpdateV2(safetyEquipmentTypeId, id, updateLengthDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -3350,6 +3652,315 @@ export class SafetyEquipmentApi extends BaseAPI {
      */
     public safetyEquipmentControllerUpdateV2(projectId: string, id: string, updateSafetyEquipmentDto: UpdateSafetyEquipmentDto, options?: RawAxiosRequestConfig) {
         return SafetyEquipmentApiFp(this.configuration).safetyEquipmentControllerUpdateV2(projectId, id, updateSafetyEquipmentDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * SafetyEquipmentTypeApi - axios parameter creator
+ */
+export const SafetyEquipmentTypeApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau type d\'équipement de sécurité.
+         * @param {CreateSafetyEquipmentTypeDto} createSafetyEquipmentTypeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerCreateV2: async (createSafetyEquipmentTypeDto: CreateSafetyEquipmentTypeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createSafetyEquipmentTypeDto' is not null or undefined
+            assertParamExists('safetyEquipmentTypeControllerCreateV2', 'createSafetyEquipmentTypeDto', createSafetyEquipmentTypeDto)
+            const localVarPath = `/v2/safety-equipment-types`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createSafetyEquipmentTypeDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Récupère la liste de tous les types d\'équipements de sécurité.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerFindAllV2: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/v2/safety-equipment-types`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Supprime un type d\'équipement de sécurité.
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerRemoveV2: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('safetyEquipmentTypeControllerRemoveV2', 'id', id)
+            const localVarPath = `/v2/safety-equipment-types/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Met à jour un type d\'équipement de sécurité existant.
+         * @param {string} id 
+         * @param {UpdateSafetyEquipmentTypeDto} updateSafetyEquipmentTypeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerUpdateV2: async (id: string, updateSafetyEquipmentTypeDto: UpdateSafetyEquipmentTypeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('safetyEquipmentTypeControllerUpdateV2', 'id', id)
+            // verify required parameter 'updateSafetyEquipmentTypeDto' is not null or undefined
+            assertParamExists('safetyEquipmentTypeControllerUpdateV2', 'updateSafetyEquipmentTypeDto', updateSafetyEquipmentTypeDto)
+            const localVarPath = `/v2/safety-equipment-types/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateSafetyEquipmentTypeDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * SafetyEquipmentTypeApi - functional programming interface
+ */
+export const SafetyEquipmentTypeApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SafetyEquipmentTypeApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau type d\'équipement de sécurité.
+         * @param {CreateSafetyEquipmentTypeDto} createSafetyEquipmentTypeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentTypeControllerCreateV2(createSafetyEquipmentTypeDto: CreateSafetyEquipmentTypeDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SafetyEquipmentType>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentTypeControllerCreateV2(createSafetyEquipmentTypeDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentTypeApi.safetyEquipmentTypeControllerCreateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Récupère la liste de tous les types d\'équipements de sécurité.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentTypeControllerFindAllV2(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GetSafetyEquipmentTypeResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentTypeControllerFindAllV2(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentTypeApi.safetyEquipmentTypeControllerFindAllV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Supprime un type d\'équipement de sécurité.
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentTypeControllerRemoveV2(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentTypeControllerRemoveV2(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentTypeApi.safetyEquipmentTypeControllerRemoveV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Met à jour un type d\'équipement de sécurité existant.
+         * @param {string} id 
+         * @param {UpdateSafetyEquipmentTypeDto} updateSafetyEquipmentTypeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async safetyEquipmentTypeControllerUpdateV2(id: string, updateSafetyEquipmentTypeDto: UpdateSafetyEquipmentTypeDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.safetyEquipmentTypeControllerUpdateV2(id, updateSafetyEquipmentTypeDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SafetyEquipmentTypeApi.safetyEquipmentTypeControllerUpdateV2']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * SafetyEquipmentTypeApi - factory interface
+ */
+export const SafetyEquipmentTypeApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SafetyEquipmentTypeApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Crée un nouveau type d\'équipement de sécurité.
+         * @param {CreateSafetyEquipmentTypeDto} createSafetyEquipmentTypeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerCreateV2(createSafetyEquipmentTypeDto: CreateSafetyEquipmentTypeDto, options?: RawAxiosRequestConfig): AxiosPromise<SafetyEquipmentType> {
+            return localVarFp.safetyEquipmentTypeControllerCreateV2(createSafetyEquipmentTypeDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Récupère la liste de tous les types d\'équipements de sécurité.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerFindAllV2(options?: RawAxiosRequestConfig): AxiosPromise<Array<GetSafetyEquipmentTypeResponse>> {
+            return localVarFp.safetyEquipmentTypeControllerFindAllV2(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Supprime un type d\'équipement de sécurité.
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerRemoveV2(id: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.safetyEquipmentTypeControllerRemoveV2(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Met à jour un type d\'équipement de sécurité existant.
+         * @param {string} id 
+         * @param {UpdateSafetyEquipmentTypeDto} updateSafetyEquipmentTypeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        safetyEquipmentTypeControllerUpdateV2(id: string, updateSafetyEquipmentTypeDto: UpdateSafetyEquipmentTypeDto, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.safetyEquipmentTypeControllerUpdateV2(id, updateSafetyEquipmentTypeDto, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * SafetyEquipmentTypeApi - object-oriented interface
+ */
+export class SafetyEquipmentTypeApi extends BaseAPI {
+    /**
+     * 
+     * @summary Crée un nouveau type d\'équipement de sécurité.
+     * @param {CreateSafetyEquipmentTypeDto} createSafetyEquipmentTypeDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentTypeControllerCreateV2(createSafetyEquipmentTypeDto: CreateSafetyEquipmentTypeDto, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentTypeApiFp(this.configuration).safetyEquipmentTypeControllerCreateV2(createSafetyEquipmentTypeDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Récupère la liste de tous les types d\'équipements de sécurité.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentTypeControllerFindAllV2(options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentTypeApiFp(this.configuration).safetyEquipmentTypeControllerFindAllV2(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Supprime un type d\'équipement de sécurité.
+     * @param {string} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentTypeControllerRemoveV2(id: string, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentTypeApiFp(this.configuration).safetyEquipmentTypeControllerRemoveV2(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Met à jour un type d\'équipement de sécurité existant.
+     * @param {string} id 
+     * @param {UpdateSafetyEquipmentTypeDto} updateSafetyEquipmentTypeDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public safetyEquipmentTypeControllerUpdateV2(id: string, updateSafetyEquipmentTypeDto: UpdateSafetyEquipmentTypeDto, options?: RawAxiosRequestConfig) {
+        return SafetyEquipmentTypeApiFp(this.configuration).safetyEquipmentTypeControllerUpdateV2(id, updateSafetyEquipmentTypeDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -54,7 +54,7 @@ export function PointsTableRow({
   // 1) Récupère la liste des types (mise en cache par react-query)
   const { data: typesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
     staleTime: 60 * 60 * 1000, // 1h
   });
 

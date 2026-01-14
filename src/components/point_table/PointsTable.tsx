@@ -52,7 +52,7 @@ export function PointsTable({
   /** Types d’équipements (pour le select) */
   const { data: typesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(), // si ton nom diffère, adapte
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
