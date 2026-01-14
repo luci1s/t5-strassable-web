@@ -455,7 +455,6 @@ export default function Map({
           setDrawingMode={setDrawingMode}
           editedPoint={editedPoint}
           setEditedPoint={setEditedPoint}
-          projectId={projectId}
         />
       ))}
 
