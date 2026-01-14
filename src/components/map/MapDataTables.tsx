@@ -23,6 +23,8 @@ export function MapDataTables({
   onSelectArea,
   selectedPolylineIndex,
   onSelectPolyline,
+  statusFilter,
+  onStatusFilterChange,
 }: {
   projectId: string;
   selectedPoint: PointToSecure | null;
@@ -36,6 +38,8 @@ export function MapDataTables({
   onSelectArea: (id: string) => void;
   selectedPolylineIndex: number | null;
   onSelectPolyline: (index: number) => void;
+  statusFilter: "all" | "traite" | "non_traite";
+  onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 }) {
   return (
     <div className="flex-1 min-h-0 overflow-auto">
@@ -74,6 +78,8 @@ export function MapDataTables({
               selectedPoint={selectedPoint}
               setSelectedPoint={setSelectedPoint}
               onViewPosition={onViewPosition}
+              statusFilter={statusFilter}
+              onStatusFilterChange={onStatusFilterChange}
             />
           </TabsContent>
         </Tabs>

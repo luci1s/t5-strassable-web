@@ -6,7 +6,6 @@ import {
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import Map from "@/components/map/Map";
 import { useCallback, useState, useEffect } from "react";
 import type { LatLngTuple } from "leaflet";
@@ -74,7 +73,7 @@ function RouteComponent() {
 
   const [undoStack, setUndoStack] = useState<LatLngTuple[][]>([]);
   const [redoStack, setRedoStack] = useState<LatLngTuple[][]>([]);
-  const [hideTreatedPoints, setHideTreatedPoints] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "traite" | "non_traite">("all");
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
@@ -105,9 +104,12 @@ function RouteComponent() {
     queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
   const rawInterestPoints: InterestPoint[] = securityPointListData?.data ?? [];
-  const interestPoints: InterestPoint[] = hideTreatedPoints
-    ? rawInterestPoints.filter((p) => !p.isTreated)
-    : rawInterestPoints;
+  const interestPoints: InterestPoint[] =
+    statusFilter === "all"
+      ? rawInterestPoints
+      : statusFilter === "traite"
+        ? rawInterestPoints.filter((p) => p.isTreated)
+        : rawInterestPoints.filter((p) => !p.isTreated);
 
   /** ---------- POINTS D'ATTENTION ---------- */
   const { data: attentionPointListData } = useQuery({
@@ -316,17 +318,6 @@ function RouteComponent() {
             setSearchPosition={setSearchPosition}
           />
 
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="hide-treated-points"
-              checked={hideTreatedPoints}
-              onCheckedChange={(checked) => setHideTreatedPoints(checked === true)}
-            />
-            <label htmlFor="hide-treated-points" className="text-sm cursor-pointer">
-              Masquer les points traités
-            </label>
-          </div>
-
           <div className="flex justify-between items-center gap-2">
             <ModeSelector
               selectedMode={selectedMode}
@@ -415,6 +406,8 @@ function RouteComponent() {
                 onSelectArea={handleSelectArea}
                 selectedPolylineIndex={selectedPolylineIndexState}
                 onSelectPolyline={handleSelectPolyline}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
               />
             )}
           </div>
