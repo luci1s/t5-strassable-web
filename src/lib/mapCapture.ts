@@ -1,6 +1,6 @@
 import type { LatLngBoundsExpression } from "leaflet";
 import type L from "leaflet";
-import { SimpleMapScreenshoter } from "leaflet-simple-map-screenshoter";
+import { toPng } from "html-to-image";
 
 export async function captureMapElement(
   bounds?: LatLngBoundsExpression | null,
@@ -13,46 +13,42 @@ export async function captureMapElement(
 
     if (bounds) {
       mapInstance.fitBounds(bounds, {
-        padding: [100, 100],
+        padding: [80, 80],
         animate: false,
-        maxZoom: 14,
+        maxZoom: 15,
       });
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise(resolve => setTimeout(resolve, 500));
     }
 
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 500));
 
-    const screenshoter = new SimpleMapScreenshoter({
-      hideElementsWithSelectors: [
-        '.leaflet-control-zoom',
-        '.leaflet-control-attribution',
-        '.leaflet-control'
-      ],
-      hidden: true
+    const mapContainer = mapInstance.getContainer();
+
+    // Masquer temporairement les contrôles
+    const controlsToHide = mapContainer.querySelectorAll(
+      '.leaflet-control-zoom, .leaflet-control-attribution, .leaflet-control'
+    );
+
+    controlsToHide.forEach((el) => {
+      (el as HTMLElement).style.display = 'none';
     });
 
-    screenshoter.addTo(mapInstance);
-
-    const result = await screenshoter.takeScreen('blob', {
-      caption: null,
-      mimeType: 'image/png'
+    // Capturer avec une meilleure qualité (2x la résolution native)
+    const dataUrl = await toPng(mapContainer, {
+      quality: 1.0,
+      pixelRatio: 2,
+      cacheBust: true,
+      skipAutoScale: false,
     });
 
-    if (!(result instanceof Blob)) {
-      throw new Error("Failed to capture screenshot");
-    }
-
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(result);
+    // Restaurer les contrôles
+    controlsToHide.forEach((el) => {
+      (el as HTMLElement).style.display = '';
     });
-
-    mapInstance.removeControl(screenshoter);
 
     return dataUrl;
   } catch (error) {
+    console.error('Error capturing map:', error);
     return null;
   }
 }

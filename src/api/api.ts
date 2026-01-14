@@ -190,6 +190,8 @@ export interface CreateSafetyEquipmentDto {
      * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
      */
     'unsetAt': string;
+    'setTeamId'?: string;
+    'unsetTeamId'?: string;
 }
 export interface CreateTeamDto {
     /**
@@ -264,6 +266,7 @@ export interface GetAllSafetyEquipmentsResponse {
     'updatedAt': string;
     'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
     'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+    'actions': Array<IntersectionActionPickTypeClass>;
 }
 export interface GetAttentionPointsResponse {
     'id': string;
@@ -309,9 +312,9 @@ export interface GetSafetyEquipmentResponse {
     'safetyEquipmentTypeLengthCount': number;
     'createdAt': string;
     'updatedAt': string;
-    'actions': Array<Action>;
     'safetyEquipmentTypeLength': IntersectionSafetyEquipmentTypeLengthPickTypeClass;
     'safetyEquipmentPoints': Array<IntersectionSafetyEquipmentPointPickTypeClass>;
+    'actions': Array<IntersectionActionPickTypeClass>;
 }
 export interface GetSafetyEquipmentTypeResponse {
     'id': string;
@@ -342,6 +345,18 @@ export interface GetTransferPlanningResponse {
 export interface GetTransferResponse {
     'type': TransferType;
     'data'?: ProjectAndTeams;
+}
+
+
+export interface IntersectionActionPickTypeClass {
+    'id': string;
+    'safetyEquipmentId': string;
+    'teamId'?: string;
+    'type': ActionType;
+    'realizedAt': string;
+    'createdAt': string;
+    'updatedAt': string;
+    'team'?: Team;
 }
 
 
@@ -570,6 +585,8 @@ export interface UpdateSafetyEquipmentDto {
      * Date de retrait de l\'équipement. Date à laquelle l\'équipement de sécurité est démonté. Doit être supérieure à la date de mise en place. @required
      */
     'unsetAt'?: string;
+    'setTeamId'?: string;
+    'unsetTeamId'?: string;
 }
 export interface UpdateTeamDto {
     'addMembers': Array<string>;

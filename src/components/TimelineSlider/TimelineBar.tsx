@@ -1,8 +1,7 @@
 // TimelineBar.tsx - Barre de timeline avec points d'actions (version compacte)
 
-import React from "react";
-import { type TimelineStep } from "./timelineData";
 import { getStepColor, formatDateTimeShort } from "./timelineUtils";
+import type {TimelineStep} from "@/types/timeline.ts";
 
 interface TimelineBarProps {
   steps: TimelineStep[];
@@ -36,7 +35,7 @@ export function TimelineBar({
         {steps.map((step, index) => {
           const position =
             steps.length > 1 ? (index / (steps.length - 1)) * 100 : 50;
-          const color = getStepColor(step.actions);
+          const color = getStepColor(step.actions.map(a => a.action));
           const count = step.actions.length;
           const isActive = index === currentIndex;
 
@@ -89,10 +88,10 @@ export function TimelineBar({
                   </div>
                   {/* Liste des équipements */}
                   <div className="mt-1 text-left max-w-xs">
-                    {step.actions.slice(0, 3).map((action, i) => (
+                    {step.actions.slice(0, 3).map((item, i) => (
                       <div key={i} className="text-[10px]">
-                        {action.type === "mise_en_place" ? "🟢" : "🔴"}{" "}
-                        {action.equipment.type}
+                        {item.action.type === "SET" ? "🟢" : "🔴"}{" "}
+                        {item.safetyEquipmentType.name}
                       </div>
                     ))}
                     {step.actions.length > 3 && (
@@ -153,10 +152,10 @@ export function TimelineBar({
               </div>
               {/* Liste des équipements */}
               <div className="mt-1 text-left max-w-xs">
-                {currentStep.actions.slice(0, 3).map((action, i) => (
+                {currentStep.actions.slice(0, 3).map((item, i) => (
                   <div key={i} className="text-[10px]">
-                    {action.type === "mise_en_place" ? "🟢" : "🔴"}{" "}
-                    {action.equipment.type}
+                    {item.action.type === "SET" ? "🟢" : "🔴"}{" "}
+                    {item.safetyEquipmentType.name}
                   </div>
                 ))}
                 {currentStep.actions.length > 3 && (

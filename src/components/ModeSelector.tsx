@@ -23,6 +23,7 @@ export default function ModeSelector({ selectedMode, onModeChange, disabled }: M
         <SelectItem value="area">Zone</SelectItem>
         <SelectItem value="point">Points à sécuriser</SelectItem>
         <SelectItem value="equipment">Equipements</SelectItem>
+        <SelectItem value="attentionPoint">Points d'attention</SelectItem>
       </SelectContent>
     </Select>
   );

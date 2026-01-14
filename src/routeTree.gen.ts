@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TestRouteImport } from './routes/test'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthIndexRouteImport } from './routes/_auth.index'
@@ -21,11 +20,6 @@ import { Route as AuthEditorProjectIdMapRouteImport } from './routes/_auth.edito
 import { Route as AuthEditorProjectIdAppConnectRouteImport } from './routes/_auth.editor.$projectId.app-connect'
 import { Route as AuthEditorProjectIdMapItemIdRouteImport } from './routes/_auth.editor.$projectId.map.$itemId'
 
-const TestRoute = TestRouteImport.update({
-  id: '/test',
-  path: '/test',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -82,7 +76,6 @@ const AuthEditorProjectIdMapItemIdRoute =
 
 export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
-  '/test': typeof TestRoute
   '/': typeof AuthIndexRoute
   '/dashboard/people': typeof AuthDashboardPeopleRoute
   '/dashboard/projects': typeof AuthDashboardProjectsRoute
@@ -94,7 +87,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
-  '/test': typeof TestRoute
   '/': typeof AuthIndexRoute
   '/dashboard/people': typeof AuthDashboardPeopleRoute
   '/dashboard/projects': typeof AuthDashboardProjectsRoute
@@ -108,7 +100,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
-  '/test': typeof TestRoute
   '/_auth/': typeof AuthIndexRoute
   '/_auth/dashboard/people': typeof AuthDashboardPeopleRoute
   '/_auth/dashboard/projects': typeof AuthDashboardProjectsRoute
@@ -122,7 +113,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/login'
-    | '/test'
     | '/'
     | '/dashboard/people'
     | '/dashboard/projects'
@@ -134,7 +124,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
-    | '/test'
     | '/'
     | '/dashboard/people'
     | '/dashboard/projects'
@@ -147,7 +136,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_auth'
     | '/login'
-    | '/test'
     | '/_auth/'
     | '/_auth/dashboard/people'
     | '/_auth/dashboard/projects'
@@ -161,18 +149,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   LoginRoute: typeof LoginRoute
-  TestRoute: typeof TestRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/test': {
-      id: '/test'
-      path: '/test'
-      fullPath: '/test'
-      preLoaderRoute: typeof TestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -285,7 +265,6 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   LoginRoute: LoginRoute,
-  TestRoute: TestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

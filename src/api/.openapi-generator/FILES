@@ -1,6 +1,5 @@
 .gitignore
 .npmignore
-.openapi-generator-ignore
 api.ts
 base.ts
 common.ts
@@ -39,6 +38,7 @@ docs/GetSafetyEquipmentTypeResponse.md
 docs/GetTeamResponse.md
 docs/GetTransferPlanningResponse.md
 docs/GetTransferResponse.md
+docs/IntersectionActionPickTypeClass.md
 docs/IntersectionGeometryGeometryPoints.md
 docs/IntersectionGeometryPointPickTypeClass.md
 docs/IntersectionProjectGeometries.md

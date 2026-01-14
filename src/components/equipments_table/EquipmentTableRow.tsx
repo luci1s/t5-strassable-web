@@ -15,8 +15,15 @@ type UiEquipment = {
   id: string;
   label: string;
   count: number;
-  createdAt: Date;
-  updatedAt: Date;
+
+  // ✅ vraies dates métier
+  setAt: Date;
+  unsetAt: Date;
+
+  // ✅ teams
+  setTeamId: string | null;
+  unsetTeamId: string | null;
+
   safetyEquipmentTypeLengthId: string;
   points: Array<{ latitude: number; longitude: number; rank: number }>;
 };
@@ -28,7 +35,22 @@ type Props = {
   onView?: (id: string) => void;
 };
 
-export function EquipmentTableRow({ equipment, onEdit, onDelete, onView }: Props) {
+function fmt(d: Date) {
+  return d.toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function EquipmentTableRow({
+  equipment,
+  onEdit,
+  onDelete,
+  onView,
+}: Props) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -46,15 +68,8 @@ export function EquipmentTableRow({ equipment, onEdit, onDelete, onView }: Props
               {equipment.label} (x{equipment.count})
             </TableCell>
 
-            <TableCell>
-              {equipment.createdAt.toLocaleString("fr-FR", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </TableCell>
+            {/* ✅ Affiche la date de pose (SET) au lieu de createdAt */}
+            <TableCell>{fmt(equipment.setAt)}</TableCell>
 
             <TableCell className="text-right">
               <ChevronDown

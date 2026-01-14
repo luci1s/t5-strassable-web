@@ -42,7 +42,6 @@ interface MapProps {
   searchPosition: LatLngTuple | null;
   securityPointPosition: LatLngTuple | null;
   drawingMode: string | null;
-  selectedMode: string | null;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
   courses: GeometryWithId[];
@@ -70,6 +69,8 @@ interface MapProps {
   polylines: PolylineEquipment[];
   setPolylines: (polylines: PolylineEquipment[]) => void;
   selectedSafetyEquipmentTypeLengthId: string | null;
+  selectedSetTeamId: string | null;
+  selectedUnsetTeamId: string | null;
   onSelectSecurityPoint?: (p: PointToSecure | null) => void;
   vehicles: LatLngTuple[];
   newVehicle: LatLngTuple | null;
@@ -112,6 +113,8 @@ export default function Map({
   polylines,
   setPolylines,
   selectedSafetyEquipmentTypeLengthId,
+  selectedSetTeamId,
+  selectedUnsetTeamId,
   onSelectSecurityPoint,
   vehicles,
   newVehicle,
@@ -391,6 +394,8 @@ export default function Map({
           // minimal: 1h (à remplacer par la timeline plus tard)
           setAt: now.toISOString(),
           unsetAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+          ...(selectedSetTeamId && { setTeamId: selectedSetTeamId }),
+          ...(selectedUnsetTeamId && { unsetTeamId: selectedUnsetTeamId }),
         };
 
         await createSafetyEquipmentMutation.mutateAsync(payload);
@@ -499,23 +504,19 @@ export default function Map({
         <EquipmentPolyline key={index} positions={polyline} barLength={3} />
       ))}
 
-      {/* Equipments point (API source) */}
-      {vehicles?.map((vehicle, index) => (
-          <Marker key={index} position={vehicle} icon={getVehicleIcon("#1767d0")} />
-      ))}
-      {newVehicle && <Marker position={newVehicle} icon={getVehicleIcon("#1767d0")} />}
-
       {/* Preview current drawing */}
-      {newPolyline && (
-        <EquipmentPolyline positions={newPolyline} barLength={3} />
-      )}
-
       {newPolyline.length > 0 &&
         (newPolyline.length > 1 ? (
           <EquipmentPolyline positions={newPolyline} barLength={3} />
         ) : (
           <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
         ))}
+
+        {/* Equipments point (API source) */}
+        {vehicles?.map((vehicle, index) => (
+            <Marker key={index} position={vehicle} icon={getVehicleIcon("#1767d0")} />
+        ))}
+        {newVehicle && <Marker position={newVehicle} icon={getVehicleIcon("#1767d0")} />}
     </MapContainer>
   );
 }
