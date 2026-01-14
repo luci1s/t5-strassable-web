@@ -4,30 +4,23 @@ import { Input } from "@/components/ui/input";
 
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import type {
-    CreateAttentionPointDto,
-    CreatePointDto,
-    GetAttentionPointsResponse,
-    PointType,
-} from "@/types/temp.ts";
 import type {LatLngTuple} from "leaflet";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {api} from "@/lib/api.ts";
+import type {CreateAttentionPointDto, CreatePointDto} from "@/api";
 
 export default function AttentionPointCreationForm({
     pointDto,
     setNewAttentionPointPosition,
-    attentionPoints,
-    setAttentionPoints,
     setDrawingMode,
     projectId,
   }: {
     pointDto: CreatePointDto
     setNewAttentionPointPosition: (p: LatLngTuple | null) => void;
     setDrawingMode: (mode: string | null) => void;
-    attentionPoints: GetAttentionPointsResponse[];
-    setAttentionPoints: (attentionPoints: GetAttentionPointsResponse[]) => void;
     projectId: string;
 }) {
-
+    const queryClient = useQueryClient();
     const formRef = useRef<HTMLFormElement>(null);
 
     const handleFinish = () => {
@@ -35,7 +28,16 @@ export default function AttentionPointCreationForm({
         setDrawingMode(null);
     };
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const createAttentionPointMutation = useMutation({
+        mutationFn: async (payload: CreateAttentionPointDto) => {
+            return api.attentionPoint.attentionPointControllerCreateV2(
+                projectId,
+                payload
+            );
+        },
+    });
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const form = new FormData(e.currentTarget);
@@ -44,30 +46,12 @@ export default function AttentionPointCreationForm({
             description: form.get("description") as string,
             point: pointDto
         };
-        console.log("utiliser Dto pour créé avec l'api", dto);
 
-        /**********************
-          EN DESSOUS : TEMPORAIRE EN ATTENDANT L'API
-         **********************/
-        const point = {
-            id: `p_${Date.now()}`,
-            type: "ATTENTION_POINT" as PointType,
-            latitude: pointDto.latitude,
-            longitude: pointDto.longitude,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        }
+        await createAttentionPointMutation.mutateAsync(dto);
 
-        const newAttentionPoint = {
-            id: `ap_${Date.now()}`,
-            description: form.get("description") as string,
-            projectId: projectId,
-            pointId: '',
-            createdAt: Date.now().toString(),
-            point: point
-        }
-
-        setAttentionPoints([...attentionPoints, newAttentionPoint]);
+        await queryClient.invalidateQueries({
+            queryKey: ["attentionPoints", projectId],
+        });
 
         handleFinish();
     };
