@@ -1,14 +1,12 @@
-# Changements : 
+# Changements :
 
-Merge des nouvelles fonctionnalitées : 
+Merge des nouvelles fonctionnalitées :
 
-- Fix/teams
-- Lien avec l'api v2
-- Generation Planning
-
-Voir les Readme des branches respetives de ces fonctionnalités pour plus 
----
+- Point d'attention (à connecter à l'API)
+- Equipment de Sécurité Form
+- Parcours Form
 
 ### Encore à faire
 
-- finir de connecter l'API avec les Teams
+- Connecter les Points D'attentions avec l'API
+- Connecter les Forms avec l'API

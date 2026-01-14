@@ -32,10 +32,10 @@ export class PlanningPdfGenerator {
       yPosition += 8;
 
       const imgWidth = 180;
-      const imgHeight = 100;
+      const imgHeight = 120;
 
       try {
-        this.doc.addImage(mapScreenshot, "PNG", 14, yPosition, imgWidth, imgHeight);
+        this.doc.addImage(mapScreenshot, "PNG", 14, yPosition, imgWidth, imgHeight, undefined, "FAST");
         console.log("PDF Generator: Map image added successfully");
         yPosition += imgHeight + 10;
       } catch (error) {

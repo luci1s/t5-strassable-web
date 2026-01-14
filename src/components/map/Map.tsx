@@ -42,7 +42,6 @@ interface MapProps {
   searchPosition: LatLngTuple | null;
   securityPointPosition: LatLngTuple | null;
   drawingMode: string | null;
-  selectedMode: string | null;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
   courses: GeometryWithId[];
@@ -68,10 +67,15 @@ interface MapProps {
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
   polylines: PolylineEquipment[];
+  selectedSetTeamId: string | null;
+  selectedUnsetTeamId: string | null;
   attentionPoints: GetAttentionPointsResponse[];
   newAttentionPointPosition: LatLngTuple | null;
   setNewAttentionPointPosition: (attentionPoint: LatLngTuple | null) => void;
   onSelectSecurityPoint?: (p: PointToSecure | null) => void;
+  vehicles: LatLngTuple[];
+  newVehicle: LatLngTuple | null;
+  setNewVehicle: (point: LatLngTuple) => void;
 }
 
 interface CreateGeometryPayload {
@@ -108,10 +112,15 @@ export default function Map({
   courses,
   areas,
   polylines,
+  selectedSetTeamId,
+  selectedUnsetTeamId,
   onSelectSecurityPoint,
   attentionPoints,
   newAttentionPointPosition,
   setNewAttentionPointPosition,
+  vehicles,
+  newVehicle,
+  setNewVehicle
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -204,12 +213,11 @@ export default function Map({
       return;
     }
 
-    if (drawingMode === "course")
-      addPointToGeometry(newCourse, setNewCourse, pos);
+    if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
     if (drawingMode === "createPoint") addPointToSecure(pos);
-    if (drawingMode === "polylineEquipment")
-      addPointToGeometry(newPolyline, setNewPolyline, pos);
+    if (drawingMode === "polylineEquipment") addPointToGeometry(newPolyline, setNewPolyline, pos);
+    if (drawingMode === "vehicleEquipment") addVehicleEquipment(pos);
     if (drawingMode === "attentionPoint") addAttentionPoint(pos);
   };
 
@@ -229,7 +237,12 @@ export default function Map({
     setNewAttentionPointPosition(pos);
   }
 
-  /** Undo */
+    function addVehicleEquipment(pos: LatLngTuple) {
+        setSelectedPoint(null);
+        setNewVehicle(pos);
+    }
+
+  /** Undo/Redo */
   const handleUndo = () => {
     if (drawingMode === "course") undoAction(newCourse, setNewCourse);
     if (drawingMode === "area") undoAction(newArea, setNewArea);
@@ -243,7 +256,6 @@ export default function Map({
     if (prev) setGeom(prev);
   }
 
-  /** Redo */
   const handleRedo = () => {
     if (drawingMode === "course") redoAction(newCourse, setNewCourse);
     if (drawingMode === "area") redoAction(newArea, setNewArea);
@@ -310,6 +322,30 @@ export default function Map({
       onSelectSecurityPoint?.(p);
     }
   };
+
+  const getVehicleIcon = (color: string = "#1767d0") => {
+    return L.divIcon({
+      html: renderToString(
+          <div className="flex items-center justify-center">
+            <svg
+                width="32"
+                height="32"
+                viewBox="0 0 24 24"
+                fill={color}
+                xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                  d="M18 18.5C18.83 18.5 19.5 17.83 19.5 17C19.5 16.17 18.83 15.5 18 15.5C17.17 15.5 16.5 16.17 16.5 17C16.5 17.83 17.17 18.5 18 18.5ZM19.5 9.5H17V12H21.46L19.5 9.5ZM6 18.5C6.83 18.5 7.5 17.83 7.5 17C7.5 16.17 6.83 15.5 6 15.5C5.17 15.5 4.5 16.17 4.5 17C4.5 17.83 5.17 18.5 6 18.5ZM20 8L23 12V17H21C21 18.66 19.66 20 18 20C16.34 20 15 18.66 15 17H9C9 18.66 7.66 20 6 20C4.34 20 3 18.66 3 17H1V6C1 4.89 1.89 4 3 4H17V8H20ZM3 6V15H3.76C4.31 14.39 5.11 14 6 14C6.89 14 7.69 14.39 8.24 15H15V6H3Z"
+              />
+            </svg>
+          </div>
+      ),
+      className: "",
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
+    });
+  };
+
 
   /** Validate (create geometry) */
   const handleValidateInternal = async () => {
@@ -432,22 +468,29 @@ export default function Map({
         <EquipmentPolyline key={index} positions={polyline} barLength={3} />
       ))}
 
-      {newPolyline.length > 0 &&
-        (newPolyline.length > 1 ? (
-          <EquipmentPolyline positions={newPolyline} barLength={3} />
-        ) : (
-          <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
-        ))}
+    {/* Preview current drawing */}
+    {newPolyline.length > 0 &&
+    (newPolyline.length > 1 ? (
+      <EquipmentPolyline positions={newPolyline} barLength={3} />
+    ) : (
+      <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
+    ))}
 
-      {attentionPoints.map((attentionPoint) => (
-        <AttentionPointMarker key={attentionPoint.id} attentionPoint={attentionPoint} projectId={projectId}/>
-      ))}
-      {newAttentionPointPosition && (
-        <Marker
-          position={newAttentionPointPosition}
-          icon={getAttentionPointIcon()}
-        />
-      )}
+    {attentionPoints.map((attentionPoint) => (
+    <AttentionPointMarker key={attentionPoint.id} attentionPoint={attentionPoint} projectId={projectId}/>
+    ))}
+    {newAttentionPointPosition && (
+    <Marker
+      position={newAttentionPointPosition}
+      icon={getAttentionPointIcon()}
+    />
+    )}
+
+    {/* Equipments point (API source) */}
+    {vehicles?.map((vehicle, index) => (
+        <Marker key={index} position={vehicle} icon={getVehicleIcon("#1767d0")} />
+    ))}
+    {newVehicle && <Marker position={newVehicle} icon={getVehicleIcon("#1767d0")} />}
     </MapContainer>
   );
 }
