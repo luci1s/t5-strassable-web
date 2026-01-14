@@ -10,7 +10,7 @@ import {api} from "@/lib/api.ts";
 import type {CreateSafetyEquipmentDto} from "@/api";
 
 interface EquipmentCreationFormProps {
-    points: Equipment;
+    newEquipment: Equipment | null;
     selectedSafetyEquipmentTypeLengthId: string | null;
     projectId: string;
     onCancel: () => void;
@@ -18,7 +18,7 @@ interface EquipmentCreationFormProps {
 }
 
 export default function EquipmentCreationForm({
-    points,
+    newEquipment,
     onCancel,
     onSuccess,
     projectId,
@@ -26,6 +26,7 @@ export default function EquipmentCreationForm({
 }: EquipmentCreationFormProps) {
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
+    if (!newEquipment) return;
 
     const createSafetyEquipmentMutation = useMutation({
         mutationFn: async (payload: CreateSafetyEquipmentDto) => {
@@ -39,13 +40,13 @@ export default function EquipmentCreationForm({
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!selectedSafetyEquipmentTypeLengthId || points.length === 0) return;
+        if (!selectedSafetyEquipmentTypeLengthId || newEquipment.length === 0) return;
 
         const form = new FormData(e.currentTarget);
 
-        const pointsArray: LatLngTuple[] = Array.isArray(points[0])
-            ? (points as LatLngTuple[])
-            : [points as LatLngTuple];
+        const pointsArray: LatLngTuple[] = Array.isArray(newEquipment[0])
+            ? (newEquipment as LatLngTuple[])
+            : [newEquipment as LatLngTuple];
 
         const dto = {
             safetyEquipmentTypeLengthId: selectedSafetyEquipmentTypeLengthId,
@@ -91,15 +92,6 @@ export default function EquipmentCreationForm({
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-1">
-                        <Label>Points ({points.length})</Label>
-                        <p className="text-sm text-muted-foreground">
-                            {points.length === 0
-                                ? "Aucun point sélectionné"
-                                : `${points.length} point(s) sélectionné(s)`}
-                        </p>
-                    </div>
-
                     <div className="flex gap-2">
                         <Button variant="outline" className="w-1/2 cursor-pointer" type="button" onClick={onCancel}>
                             Annuler
@@ -107,7 +99,7 @@ export default function EquipmentCreationForm({
                         <Button
                             className="w-1/2 cursor-pointer"
                             type="submit"
-                            disabled={!selectedSafetyEquipmentTypeLengthId || points.length === 0}
+                            disabled={!selectedSafetyEquipmentTypeLengthId || newEquipment.length === 0}
                         >
                             Créer
                         </Button>

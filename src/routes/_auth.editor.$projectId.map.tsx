@@ -24,13 +24,9 @@ import { api } from "@/lib/api.ts";
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
 import type {
-  Action,
   SafetyEquipment,
 } from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
-import {
-  mockActions,
-} from "@/components/TimelineSlider/timelineData.ts";
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
 import PointCreationForm from "@/components/interest-points/PointCreationForm";
@@ -56,8 +52,6 @@ function RouteComponent() {
   // affichage équipements => source API
   const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
   const [vehicles, setVehicles] = useState<LatLngTuple[]>([]);
-
-  const [actions, setActions] = useState<Action[]>(mockActions);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
@@ -251,10 +245,6 @@ function RouteComponent() {
     setSelectedSafetyEquipmentTypeModel(type?.model ?? null);
   }
 
-  const openProjectInfos = () => {
-    console.log("Open project infos DIALOG  ");
-  };
-
   function safetyEquipmentsToPolylines(
     safetyEquipments: SafetyEquipment[]
   ): LatLngTuple[][] {
@@ -367,7 +357,7 @@ function RouteComponent() {
               />
             ) : selectedMode === "equipment" && drawingMode ? (
               <EquipmentCreationForm
-                points={newPolyline}
+                newEquipment={drawingMode == 'polylineEquipment' ? newPolyline : newVehicle}
                 projectId={projectId}
                 onCancel={handleCancel}
                 onSuccess={handleValidate}
@@ -424,7 +414,6 @@ function RouteComponent() {
           <div className="w-full h-3/4">
             <Map
               drawingMode={drawingMode}
-              selectedMode={selectedMode}
               searchPosition={searchPosition}
               securityPointPosition={securityPointPosition}
               newCourse={newCourse}
@@ -453,7 +442,6 @@ function RouteComponent() {
               polylines={polylines}
               courses={courses}
               areas={areas}
-              selectedSafetyEquipmentTypeLengthId={selectedSafetyEquipmentTypeLengthId}
               vehicles={vehicles}
               newVehicle={newVehicle}
               setNewVehicle={setNewVehicle}

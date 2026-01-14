@@ -67,8 +67,6 @@ interface MapProps {
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
   polylines: PolylineEquipment[];
-  selectedSetTeamId: string | null;
-  selectedUnsetTeamId: string | null;
   attentionPoints: GetAttentionPointsResponse[];
   newAttentionPointPosition: LatLngTuple | null;
   setNewAttentionPointPosition: (attentionPoint: LatLngTuple | null) => void;
@@ -112,8 +110,6 @@ export default function Map({
   courses,
   areas,
   polylines,
-  selectedSetTeamId,
-  selectedUnsetTeamId,
   onSelectSecurityPoint,
   attentionPoints,
   newAttentionPointPosition,
@@ -238,8 +234,8 @@ export default function Map({
   }
 
     function addVehicleEquipment(pos: LatLngTuple) {
-        setSelectedPoint(null);
-        setNewVehicle(pos);
+      setSelectedPoint(null);
+      setNewVehicle(pos);
     }
 
   /** Undo/Redo */
