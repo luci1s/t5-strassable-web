@@ -42,6 +42,7 @@ interface MapProps {
   searchPosition: LatLngTuple | null;
   securityPointPosition: LatLngTuple | null;
   drawingMode: string | null;
+  setDrawingMode: (mode: string | null) => void;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
   courses: GeometryWithId[];
@@ -85,6 +86,7 @@ export default function Map({
   searchPosition,
   securityPointPosition,
   drawingMode,
+  setDrawingMode,
   newCourse,
   setNewCourse,
   newArea,
@@ -450,8 +452,10 @@ export default function Map({
           selectedPoint={selectedPoint}
           handleSelectPoint={handleSelectPoint}
           drawingMode={drawingMode}
+          setDrawingMode={setDrawingMode}
           editedPoint={editedPoint}
           setEditedPoint={setEditedPoint}
+          projectId={projectId}
         />
       ))}
 
