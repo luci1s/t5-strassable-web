@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateAndTimePicker } from "../DateAndTimePicker";
+import { Input } from "@/components/ui/input";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -39,12 +40,11 @@ type Props = {
 
 type FormState = {
   safetyEquipmentTypeLengthId: string;
+  items: number;
 
-  // ✅ vraies dates métier
   setAt: Date;
   unsetAt: Date;
 
-  // ✅ teams métier
   setTeamId: string | null;
   unsetTeamId: string | null;
 };
@@ -75,14 +75,15 @@ export function EquipmentEditSheet({
       return;
     }
 
+    const initialItems = Math.max(1, Math.round(equipment.count ?? 1));
+
     setForm({
       safetyEquipmentTypeLengthId: equipment.safetyEquipmentTypeLengthId,
+      items: initialItems,
 
-      // ✅ prérempli avec actions.realizedAt
       setAt: equipment.setAt,
       unsetAt: equipment.unsetAt,
 
-      // ✅ prérempli avec actions.teamId
       setTeamId: equipment.setTeamId ?? null,
       unsetTeamId: equipment.unsetTeamId ?? null,
     });
@@ -93,7 +94,7 @@ export function EquipmentEditSheet({
       if (!equipment || !form) return;
 
       const dto: UpdateSafetyEquipmentDto = {
-        safetyEquipmentTypeLengthId: form.safetyEquipmentTypeLengthId,
+        items: form.items,
         setAt: form.setAt.toISOString(),
         unsetAt: form.unsetAt.toISOString(),
 
@@ -132,25 +133,12 @@ export function EquipmentEditSheet({
           {/* TYPE */}
           <div className="grid gap-3">
             <Label>Type</Label>
-            <Select
-              value={form.safetyEquipmentTypeLengthId}
-              onValueChange={(value) =>
-                setForm((prev) =>
-                  prev ? { ...prev, safetyEquipmentTypeLengthId: value } : prev
-                )
+            <div className="px-3 py-2 border rounded bg-muted text-muted-foreground">
+              {
+                typeOptions.find((opt) => opt.id === form.safetyEquipmentTypeLengthId)
+                  ?.label || "Type inconnu"
               }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Type d'équipement" />
-              </SelectTrigger>
-              <SelectContent>
-                {typeOptions.map((opt) => (
-                  <SelectItem key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            </div>
           </div>
 
           {/* TEAM SET */}
@@ -202,7 +190,19 @@ export function EquipmentEditSheet({
           {/* COUNT */}
           <div className="grid gap-3">
             <Label>Nombre d&apos;équipements</Label>
-            <div className="text-sm">{equipment.count} unités</div>
+            <Input
+              type="number"
+              min={1}
+              value={form.items}
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                const next = Number.isNaN(value) ? 1 : Math.max(1, value);
+                setForm((prev) => (prev ? { ...prev, items: next } : prev));
+              }}
+            />
+            <div className="text-xs text-muted-foreground">
+              Ajustez au besoin le nombre d&apos;unités.
+            </div>
           </div>
 
           {/* SET */}
