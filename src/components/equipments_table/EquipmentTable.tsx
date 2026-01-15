@@ -143,10 +143,6 @@ export function EquipmentTable({
     setSheetOpen(true);
   }
 
-  function handleView(id: string) {
-    alert(`Viewing on Map equipment ID: ${id}`);
-  }
-
   function handleDelete(id: string) {
     deleteMutation.mutate(id);
   }
@@ -182,7 +178,6 @@ export function EquipmentTable({
                 equipment={e}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
-                onView={handleView}
                 isSelected={selectedEquipmentId === e.id}
                 onSelect={onSelectEquipment ? () => onSelectEquipment(selectedEquipmentId === e.id ? "" : e.id) : undefined}
               />
