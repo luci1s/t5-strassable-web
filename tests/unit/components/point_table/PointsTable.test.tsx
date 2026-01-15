@@ -23,7 +23,7 @@ describe('PointsTable', () => {
 
   it('devrait rendre le composant avec QueryClient', () => {
     const { container } = renderWithProviders(
-      <PointsTable projectId="project-123" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} />
+      <PointsTable projectId="project-123" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} statusFilter="all" onStatusFilterChange={vi.fn()} />
     );
     expect(container).toBeInTheDocument();
   });
@@ -113,7 +113,7 @@ describe('PointsTable', () => {
   it('devrait gérer les points vides', () => {
     const { container } = render(
       <QueryClientProvider client={createQueryClient()}>
-        <PointsTable projectId="" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} />
+        <PointsTable projectId="" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} statusFilter="all" onStatusFilterChange={vi.fn()} />
       </QueryClientProvider>
     );
     expect(container).toBeInTheDocument();
