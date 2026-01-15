@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -49,6 +50,7 @@ export function ParcoursEditSheet({
   parcours,
   onSave,
 }: Props) {
+  const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [startAt, setStartAt] = useState<Date | null>(null);
   const [faster, setFaster] = useState<number>(1);
@@ -100,6 +102,9 @@ export function ParcoursEditSheet({
       };
 
       await api.geometry.geometryControllerUpdateV2(projectId, current.id, payload);
+
+      // Invalider la query des géométries pour mettre à jour la carte
+      await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
 
       // Build updated object with required fields preserved from current
       const updated = {

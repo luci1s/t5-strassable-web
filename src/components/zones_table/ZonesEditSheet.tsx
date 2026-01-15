@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +48,7 @@ export function ZonesEditSheet({
   zone,
   onSave,
 }: Props) {
+  const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -78,6 +80,9 @@ export function ZonesEditSheet({
       };
 
       await api.geometry.geometryControllerUpdateV2(projectId, current.id, payload);
+
+      // Invalider la query des géométries pour mettre à jour la carte
+      await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
 
       // Build updated object with required fields preserved from current
       const updated = {
