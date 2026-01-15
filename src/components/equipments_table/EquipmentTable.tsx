@@ -184,6 +184,8 @@ export function EquipmentTable({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] });
+      // Invalidation du cache des équipes pour assurer la cohérence
+      qc.invalidateQueries({ queryKey: ["teams", projectId] });
       toast.success(
         `Équipes attribuées avec succès pour ${selectedEquipmentIds.size} équipement(s)`
       );
