@@ -66,8 +66,20 @@ export function EquipmentEditSheet({
       const res = await api.team.teamControllerFindAllV2(projectId);
       return res.data as Team[];
     },
+    // Force le refetch quand le modal s'ouvre pour s'assurer d'avoir les données à jour
+    refetchOnMount: true,
+    // Actualise les données quand la fenêtre reprend le focus
+    refetchOnWindowFocus: true,
   });
-  const teams: Team[] = teamsQuery.data ?? [];
+  // Sécurité : s'assurer que teams est toujours un tableau
+  const teams: Team[] = Array.isArray(teamsQuery.data) ? teamsQuery.data : [];
+  
+  // Refetch des équipes quand le modal s'ouvre
+  useEffect(() => {
+    if (open && projectId) {
+      teamsQuery.refetch();
+    }
+  }, [open, projectId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!equipment) {
@@ -154,11 +166,17 @@ export function EquipmentEditSheet({
                 <SelectValue placeholder="Sélectionner une équipe" />
               </SelectTrigger>
               <SelectContent>
-                {teams.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
+                {Array.isArray(teams) && teams.length > 0 ? (
+                  teams.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="no-teams" disabled>
+                    {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
                   </SelectItem>
-                ))}
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -178,11 +196,17 @@ export function EquipmentEditSheet({
                 <SelectValue placeholder="Sélectionner une équipe" />
               </SelectTrigger>
               <SelectContent>
-                {teams.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
+                {Array.isArray(teams) && teams.length > 0 ? (
+                  teams.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="no-teams" disabled>
+                    {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
                   </SelectItem>
-                ))}
+                )}
               </SelectContent>
             </Select>
           </div>

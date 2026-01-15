@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
-import type { SafetyEquipment } from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
@@ -70,8 +69,9 @@ function RouteComponent() {
     useState<LatLngTuple | null>(null);
 
   // affichage équipements => source API
-  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
-  const [vehicles, setVehicles] = useState<LatLngTuple[]>([]);
+  const [polylines, setPolylines] = useState<GetAllSafetyEquipmentsResponse[]>(
+    []
+  );
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
@@ -151,6 +151,10 @@ function RouteComponent() {
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
+
+  const safetyEquipmentTypesName = safetyEquipmentTypes.map(
+    (type) => type.name
+  );
 
   /** ---------- POINTS A SECURISER ---------- */
   const { data: securityPointListData } = useQuery({
@@ -234,7 +238,7 @@ function RouteComponent() {
     [safetyEquipmentsRes?.data]
   );
 
-    const obstacleEquipments = useMemo(
+  const obstacleEquipments = useMemo(
     () =>
       safetyEquipments.filter(
         (safetyEquipment) =>
@@ -265,31 +269,25 @@ function RouteComponent() {
     [vehicleEquipments]
   );
 
+  const equipmentIdToPolyline: { [key: string]: LatLngTuple[] } = {};
+  safetyEquipments.forEach((se: any) => {
+    const coordinates = (se.safetyEquipmentPoints ?? [])
+      .slice()
+      .sort((a: any, b: any) => a.rank - b.rank)
+      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple);
+    if (coordinates.length > 0) {
+      equipmentIdToPolyline[se.id] = coordinates;
+    }
+  });
 
-   const equipmentIdToPolyline: { [key: string]: LatLngTuple[] } = {};
-   safetyEquipments.forEach((se: any) => {
-     const coordinates = (se.safetyEquipmentPoints ?? [])
-       .slice()
-       .sort((a: any, b: any) => a.rank - b.rank)
-       .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple);
-     if (coordinates.length > 0) {
-       equipmentIdToPolyline[se.id] = coordinates;
-     }
-   });
-
-   // Map equipment ID to vehicle position (for VEHICLE equipments)
-   const equipmentIdToVehiclePosition: { [key: string]: LatLngTuple } = {};
-   vehicleEquipments.forEach((se: any) => {
-     const point = se.safetyEquipmentPoints?.[0]?.point;
-     if (point) {
-       equipmentIdToVehiclePosition[se.id] = [point.latitude, point.longitude];
-     }
-   });
-
-   const polylinesFromApi: LatLngTuple[][] = Object.values(
-     equipmentIdToPolyline
-   );
-
+  // Map equipment ID to vehicle position (for VEHICLE equipments)
+  const equipmentIdToVehiclePosition: { [key: string]: LatLngTuple } = {};
+  vehicleEquipments.forEach((se: any) => {
+    const point = se.safetyEquipmentPoints?.[0]?.point;
+    if (point) {
+      equipmentIdToVehiclePosition[se.id] = [point.latitude, point.longitude];
+    }
+  });
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -397,18 +395,9 @@ function RouteComponent() {
     setSelectedSafetyEquipmentTypeModel(type?.model ?? null);
   }
 
-  // fonction qui :
-  // - prend en paramètre : La liste des equipement actifs
-  // - Les transforme en quelque chose qu'on peut utiliser dans <Map>
-  // - Finalement:  Change la liste des Polylignes à afficher dans <Map>
   const handleActiveSafetyEquipmentsChange = useCallback(
     (activeSafetyEquipments: GetAllSafetyEquipmentsResponse[]) => {
-      console.log("🔄 handleActiveSafetyEquipmentsChange appelé");
-      const safetyEquipmentsPositions = safetyEquipmentsToPolylines(
-        activeSafetyEquipments
-      );
-
-      setPolylines(safetyEquipmentsPositions);
+      setPolylines(activeSafetyEquipments);
     },
     []
   );
@@ -604,6 +593,7 @@ function RouteComponent() {
               onSelectCourse={handleSelectCourse}
               selectedAreaId={selectedAreaIdState}
               onSelectArea={handleSelectArea}
+              safetyEquipmentTypesName={safetyEquipmentTypesName}
               selectedEquipmentId={selectedEquipmentIdState}
               onSelectEquipment={handleSelectEquipment}
             />

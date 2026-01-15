@@ -29,7 +29,8 @@ export function SelectEquipe({
     queryFn: () => api.team.teamControllerFindAllV2(projectId),
   });
 
-  const teams = (teamsData?.data ?? []) as Team[];
+  // Assurance que teams est toujours un tableau
+  const teams = Array.isArray(teamsData?.data) ? (teamsData.data as Team[]) : [];
 
   return (
     <Select
@@ -37,7 +38,7 @@ export function SelectEquipe({
       onValueChange={onChange}
       disabled={disabled || isLoading || isError}
     >
-      <SelectTrigger className="w-[180px]">
+      <SelectTrigger className="w-full">
         <SelectValue
           placeholder={
             isLoading ? "Chargement..." : isError ? "Erreur" : "Choisir une équipe"
@@ -66,6 +67,7 @@ export function SelectEquipe({
 
         {!isLoading &&
           !isError &&
+          teams.length > 0 &&
           teams.map((team) => (
             <SelectItem key={team.id} value={team.id}>
               {team.name}
