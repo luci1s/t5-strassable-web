@@ -26,7 +26,6 @@ export default function EquipmentCreationForm({
 }: EquipmentCreationFormProps) {
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
-    if (!newEquipment) return;
 
     const createSafetyEquipmentMutation = useMutation({
         mutationFn: async (payload: CreateSafetyEquipmentDto) => {
@@ -36,6 +35,8 @@ export default function EquipmentCreationForm({
             );
         },
     });
+
+    if (!newEquipment) return;
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
