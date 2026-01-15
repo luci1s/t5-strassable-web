@@ -18,6 +18,8 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api.ts";
+import { processAxiosError, logError } from "@/utils/error";
+import { useError } from "@/contexts/ErrorContext";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
@@ -56,6 +58,7 @@ function safetyEquipmentsToPolylines(
 function RouteComponent() {
   const { projectId } = Route.useParams();
   const queryClient = useQueryClient();
+  const { showError } = useError();
 
   const [activeTab, setActiveTab] = useState<
     "equipments" | "parcours" | "zones" | "points"
@@ -203,6 +206,10 @@ function RouteComponent() {
         queryKey: ["pointsToSecure", projectId],
       });
       setEditedPoint(null);
+    },
+    onError: (error) => {
+      logError(error, "UpdatePoint");
+      showError(processAxiosError(error, "Impossible de modifier le point"));
     },
   });
 
