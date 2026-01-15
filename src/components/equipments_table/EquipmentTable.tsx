@@ -1,5 +1,5 @@
 // EquipmentTable.tsx
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Select,
@@ -15,7 +15,10 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
 import { SelectEquipe } from "@/components/SelectEquipe";
 
 import type {
@@ -103,6 +106,7 @@ export function EquipmentTable({
   onSelectEquipment
 }: Props) {
   const qc = useQueryClient();
+  const { showError } = useError();
 
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -117,36 +121,56 @@ export function EquipmentTable({
   const [batchActionType, setBatchActionType] = useState<"set" | "unset">("set");
 
   // 1) Types via API
-  const { data: typesRes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-  });
+  const typesQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
 
   const typeOptions = useMemo(() => {
-    const list = (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
+    const list = (typesQuery.data?.data ?? []) as GetSafetyEquipmentTypeResponse[];
     return buildTypeOptions(list);
-  }, [typesRes]);
+  }, [typesQuery.data]);
 
   // 2) Equipements via API
-  const { data: eqRes } = useQuery({
-    queryKey: ["safetyEquipments", projectId],
-    queryFn: () =>
-      api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
-  });
+  const eqQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipments", projectId],
+      queryFn: () =>
+        api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetSafetyEquipments",
+    "Impossible de charger les équipements"
+  );
 
   const data: UiEquipment[] = useMemo(() => {
-    const raw = (eqRes?.data ?? []) as GetAllSafetyEquipmentsResponse[];
+    const raw = (eqQuery.data?.data ?? []) as GetAllSafetyEquipmentsResponse[];
     const mapped = raw.map(mapEquipment);
 
     if (typeFilter === "all") return mapped;
     return mapped.filter((e) => e.safetyEquipmentTypeLengthId === typeFilter);
-  }, [eqRes, typeFilter]);
+  }, [eqQuery.data, typeFilter]);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) =>
       api.safetyEquipment.safetyEquipmentControllerRemoveV2(projectId, id),
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] });
+      toast.success("Équipement supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteEquipment");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer l'équipement"
+      );
+      showError(errorInfo);
+    },
   });
 
   // Mutation pour la mise à jour en batch
@@ -193,10 +217,13 @@ export function EquipmentTable({
       setShowBatchActions(false);
       setBatchTeamId("");
     },
-    onError: () => {
-      toast.error(
+    onError: (error) => {
+      logError(error, "BatchUpdateEquipments");
+      const errorInfo = processAxiosError(
+        error,
         "Une erreur est survenue lors de l'attribution des équipes"
       );
+      showError(errorInfo);
     },
   });
 

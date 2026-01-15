@@ -47,7 +47,8 @@ function ProjectView() {
           <Timeline
             projectStart={project.startAtDate!}
             projectEnd={project.endAtDate!}
-            onTimeChange={handleTimeChange}
+            equipments={[]}
+            onActiveSafetyEquipmentsChange={() => {}}
           />
         </div>
       </div>

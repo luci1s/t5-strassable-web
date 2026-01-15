@@ -9,6 +9,8 @@ import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import type {CreateSafetyEquipmentDto} from "@/api";
 import {SelectEquipe} from "@/components/SelectEquipe.tsx";
+import { processAxiosError, logError } from "@/utils/error";
+import { useError } from "@/contexts/ErrorContext";
 
 interface EquipmentCreationFormProps {
     newEquipment: Equipment | null;
@@ -30,6 +32,7 @@ export default function EquipmentCreationForm({
 
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
+    const { showError } = useError();
     const [setTeamId, setSetTeamId] = useState<string>();
     const [unsetTeamId, setUnsetTeamId] = useState<string>();
 
@@ -39,6 +42,13 @@ export default function EquipmentCreationForm({
                 projectId,
                 payload
             );
+        },
+        onSuccess: () => {
+            onSuccess();
+        },
+        onError: (error) => {
+            logError(error, "CreateSafetyEquipment");
+            showError(processAxiosError(error, "Impossible de créer l'équipement de sécurité"));
         },
     });
 
@@ -73,8 +83,6 @@ export default function EquipmentCreationForm({
         await queryClient.invalidateQueries({
             queryKey: ["safetyEquipments", projectId],
         });
-
-        onSuccess();
     };
 
     return (

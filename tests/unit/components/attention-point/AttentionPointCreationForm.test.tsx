@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ErrorProvider } from '@/contexts/ErrorContext';
 import AttentionPointCreationForm from '@/components/attention-point/AttentionPointCreationForm';
 
 describe('AttentionPointCreationForm', () => {
@@ -25,34 +26,30 @@ describe('AttentionPointCreationForm', () => {
     projectId: 'project-123',
   };
 
-  it('devrait afficher le titre du formulaire', () => {
+  const wrapper = ({ children }: { children: React.ReactNode }) => {
     const queryClient = createQueryClient();
-    render(
+    return (
       <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm {...defaultProps} />
+        <ErrorProvider>
+          {children}
+        </ErrorProvider>
       </QueryClientProvider>
     );
+  };
+
+  it('devrait afficher le titre du formulaire', () => {
+    render(<AttentionPointCreationForm {...defaultProps} />, { wrapper });
     expect(screen.getByText(/Création d'un point d'attention/i)).toBeInTheDocument();
   });
 
   it('devrait afficher le champ Description', () => {
-    const queryClient = createQueryClient();
-    render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm {...defaultProps} />
-      </QueryClientProvider>
-    );
+    render(<AttentionPointCreationForm {...defaultProps} />, { wrapper });
     expect(screen.getByText('Description')).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
 
   it('devrait afficher les boutons Annuler et Créer', () => {
-    const queryClient = createQueryClient();
-    render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm {...defaultProps} />
-      </QueryClientProvider>
-    );
+    render(<AttentionPointCreationForm {...defaultProps} />, { wrapper });
     expect(screen.getByRole('button', { name: /Annuler/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Créer/i })).toBeInTheDocument();
   });
@@ -60,15 +57,13 @@ describe('AttentionPointCreationForm', () => {
   it('devrait appeler setDrawingMode(null) lors du clic sur Annuler', async () => {
     const user = userEvent.setup();
     const setDrawingMode = vi.fn();
-    const queryClient = createQueryClient();
 
     render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm
-          {...defaultProps}
-          setDrawingMode={setDrawingMode}
-        />
-      </QueryClientProvider>
+      <AttentionPointCreationForm
+        {...defaultProps}
+        setDrawingMode={setDrawingMode}
+      />,
+      { wrapper }
     );
 
     await user.click(screen.getByRole('button', { name: /Annuler/i }));
@@ -78,15 +73,13 @@ describe('AttentionPointCreationForm', () => {
   it('devrait appeler setNewAttentionPointPosition(null) lors du clic sur Annuler', async () => {
     const user = userEvent.setup();
     const setNewAttentionPointPosition = vi.fn();
-    const queryClient = createQueryClient();
 
     render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm
-          {...defaultProps}
-          setNewAttentionPointPosition={setNewAttentionPointPosition}
-        />
-      </QueryClientProvider>
+      <AttentionPointCreationForm
+        {...defaultProps}
+        setNewAttentionPointPosition={setNewAttentionPointPosition}
+      />,
+      { wrapper }
     );
 
     await user.click(screen.getByRole('button', { name: /Annuler/i }));
@@ -94,14 +87,7 @@ describe('AttentionPointCreationForm', () => {
   });
 
   it('devrait appeler setAttentionPoints avec un nouveau point lors de la soumission', async () => {
-    const user = userEvent.setup();
-    const queryClient = createQueryClient();
-
-    render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm {...defaultProps} />
-      </QueryClientProvider>
-    );
+    render(<AttentionPointCreationForm {...defaultProps} />, { wrapper });
 
     // Le formulaire devrait se rendre avec les boutons
     expect(screen.getByRole('button', { name: /Annuler/i })).toBeInTheDocument();
@@ -109,25 +95,14 @@ describe('AttentionPointCreationForm', () => {
   });
 
   it('devrait réinitialiser le formulaire après soumission', async () => {
-    const queryClient = createQueryClient();
-
-    render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm {...defaultProps} />
-      </QueryClientProvider>
-    );
+    render(<AttentionPointCreationForm {...defaultProps} />, { wrapper });
 
     // Le formulaire devrait être rendu avec le titre
     expect(screen.getByText(/Création d'un point d'attention/i)).toBeInTheDocument();
   });
 
   it('devrait rendre sans erreur', () => {
-    const queryClient = createQueryClient();
-    const { container } = render(
-      <QueryClientProvider client={queryClient}>
-        <AttentionPointCreationForm {...defaultProps} />
-      </QueryClientProvider>
-    );
+    const { container } = render(<AttentionPointCreationForm {...defaultProps} />, { wrapper });
     expect(container.firstChild).toBeInTheDocument();
   });
 });

@@ -1,8 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
+import { useState, useEffect } from "react";
 import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -65,6 +69,7 @@ interface SafetyEquipmentType {
 
 function SafetyEquipmentTypePage() {
   const queryClient = useQueryClient();
+  const { showError } = useError();
 
   // État local
   const [mode, setMode] = useState<"create" | "edit" | null>(null);
@@ -72,13 +77,18 @@ function SafetyEquipmentTypePage() {
     useState<SafetyEquipmentType | null>(null);
 
   // Replace hardcoded data fetching with API call
-  const getEquipmentTypeQuery = useQuery({
-    queryKey: ["safetyEquipmentType"],
-    queryFn: async () => {
-      const response = await api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2();
-      return response.data;
-    },
-  });
+  const getEquipmentTypeQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentType"],
+      queryFn: async () => {
+        const response = await api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2();
+        return response.data;
+      },
+      retry: 0,
+    }),
+    "GetEquipmentType",
+    "Impossible de charger les types d'équipements"
+  );
 
   // ======================================
   // MUTATIONS - Equipment Types
@@ -95,6 +105,15 @@ function SafetyEquipmentTypePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
+      toast.success("Type d'équipement créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateEquipmentType");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer le type d'équipement"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -130,6 +149,15 @@ function SafetyEquipmentTypePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
+      toast.success("Type d'équipement modifié avec succès");
+    },
+    onError: (error) => {
+      logError(error, "UpdateEquipmentType");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de modifier le type d'équipement"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -140,6 +168,15 @@ function SafetyEquipmentTypePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
+      toast.success("Type d'équipement supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteEquipmentType");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer le type d'équipement"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -216,14 +253,14 @@ function SafetyEquipmentTypePage() {
     }
   };
 
-  if (getEquipmentTypeQuery.isLoading) {
+  if (getEquipmentTypeQuery.isLoading && !getEquipmentTypeQuery.error) {
     return <div className="p-4">Chargement...</div>;
   }
 
   return (
     <div className="flex flex-col gap-4 w-full p-4 h-screen">
       <ListViewer
-        items={getEquipmentTypeQuery.data || []}
+        items={(getEquipmentTypeQuery.data as SafetyEquipmentType[]) || []}
         getId={(e) => e.id}
         getLabel={(e) => `${e.name} (${e.model})`}
         title="Types d'équipements de sécurité"

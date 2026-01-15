@@ -28,6 +28,7 @@ import selectedVehicleIcon from "@/assets/images/selected_vehicle_icon.png";
 
 import SecurityPointMarker from "@/components/map/SecurityPointMarker.tsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
 import CoursePolyline, {
   getCrossIcon,
@@ -35,6 +36,9 @@ import CoursePolyline, {
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
 import { api } from "@/lib/api.ts";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import type {
   GetAllPointsToSecureResponse as PointToSecure,
   CreateGeometryDto, GetAttentionPointsResponse, GetAllSafetyEquipmentsResponse,
@@ -143,6 +147,7 @@ export default function Map({
   onSelectEquipment
 }: MapProps) {
   const queryClient = useQueryClient();
+  const { showError } = useError();
   const [warning, setWarning] = useState<string | null>(null);
 
   const showWarning = (message: string) => {
@@ -151,15 +156,20 @@ export default function Map({
   };
 
   /** GET 1 POINT (edit) */
-  const { data: editedPointData } = useQuery({
-    queryKey: ["editedPoint", editedPoint?.id],
-    queryFn: () =>
-      api.pointToSecure.pointToSecureControllerFindOneV2(
-        projectId,
-        editedPoint!.id
-      ),
-    enabled: editedPoint !== null,
-  });
+  const { data: editedPointData } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["editedPoint", editedPoint?.id],
+      queryFn: () =>
+        api.pointToSecure.pointToSecureControllerFindOneV2(
+          projectId,
+          editedPoint!.id
+        ),
+      enabled: editedPoint !== null,
+      retry: 0,
+    }),
+    "GetEditedPoint",
+    "Impossible de charger le point"
+  );
 
   /** MUTATION → CREATE GEOMETRY (V2) */
   const createGeometryMutation = useMutation({
@@ -188,6 +198,17 @@ export default function Map({
       };
 
       return api.geometry.geometryControllerCreateV2(projectId, payload);
+    },
+    onSuccess: () => {
+      toast.success("Géométrie créée avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateGeometry");
+      const errorInfo = processAxiosError(
+        error,
+        "Erreur lors de l'enregistrement"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -246,6 +267,14 @@ export default function Map({
     });
   };
 
+  /** Désélectionne tous les éléments de la carte */
+  const clearSelection = () => {
+    onSelectCourse("");
+    onSelectArea("");
+    onSelectEquipment("");
+    onSelectSecurityPoint?.(null);
+  };
+
   /** CLICK MAP */
   const handleMapClick = (pos: LatLngTuple) => {
     if (!drawingMode) return;
@@ -254,6 +283,9 @@ export default function Map({
       showWarning("Hors zone");
       return;
     }
+
+    // Désélectionner tous les éléments lorsque l'utilisateur commence à dessiner
+    clearSelection();
 
     if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);

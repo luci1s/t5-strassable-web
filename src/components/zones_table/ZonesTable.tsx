@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -15,7 +15,11 @@ import {
 } from "@/components/ui/select";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import type { GetGeometryResponse } from "@/api";
 
 import { ZonesTableRow } from "./ZonesTableRow";
@@ -30,16 +34,20 @@ export function ZonesTable({
   selectedAreaId?: string | null;
   onSelectArea?: (id: string) => void;
 }) {
-  const queryClient = useQueryClient();
-
+  const queryClient = useQueryClient();  const { showError } = useError();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
 
   // Utiliser React Query pour récupérer les zones
-  const { data: geometriesResponse } = useQuery({
-    queryKey: ["geometries", projectId],
-    queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
-  });
+  const { data: geometriesResponse } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["geometries", projectId],
+      queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetGeometries",
+    "Impossible de charger les géométries"
+  );
 
   const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
   
@@ -65,6 +73,15 @@ export function ZonesTable({
     onSuccess: async () => {
       // Invalider la query des géométries pour mettre à jour la carte
       await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+      toast.success("Zone supprimée avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteArea");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer la zone"
+      );
+      showError(errorInfo);
     },
   });
 

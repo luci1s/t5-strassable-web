@@ -9,6 +9,7 @@ import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 import reportWebVitals from "./reportWebVitals.ts";
 import { AuthProvider, useAuth } from "@/providers/auth.tsx";
+import { ErrorProvider } from "@/contexts/ErrorContext";
 
 // Create a new QueryClient for React Query
 const queryClient = new QueryClient();
@@ -53,7 +54,9 @@ if (rootElement && !rootElement.innerHTML) {
     <StrictMode>
       <AuthProvider>
         <QueryClientProvider client={queryClient}>
-          <App />
+          <ErrorProvider>
+            <App />
+          </ErrorProvider>
         </QueryClientProvider>
       </AuthProvider>
     </StrictMode>

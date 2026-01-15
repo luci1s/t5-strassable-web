@@ -20,6 +20,9 @@ import { DateAndTimePicker } from "../DateAndTimePicker";
 import { Input } from "@/components/ui/input";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
+import { useError } from "@/contexts/ErrorContext";
+import { logError, processAxiosError } from "@/utils/error";
 import { api } from "@/lib/api";
 
 import type { UpdateSafetyEquipmentDto, Team } from "@/api";
@@ -57,20 +60,26 @@ export function EquipmentEditSheet({
   typeOptions,
   onSaved,
 }: Props) {
+  const { showError } = useError();
   const [form, setForm] = useState<FormState | null>(null);
 
   /** ---------- TEAMS ---------- */
-  const teamsQuery = useQuery({
-    queryKey: ["teams", projectId],
-    queryFn: async () => {
-      const res = await api.team.teamControllerFindAllV2(projectId);
-      return res.data as Team[];
-    },
-    // Force le refetch quand le modal s'ouvre pour s'assurer d'avoir les données à jour
-    refetchOnMount: true,
-    // Actualise les données quand la fenêtre reprend le focus
-    refetchOnWindowFocus: true,
-  });
+  const teamsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["teams", projectId],
+      queryFn: async () => {
+        const res = await api.team.teamControllerFindAllV2(projectId);
+        return res.data as Team[];
+      },
+      // Force le refetch quand le modal s'ouvre pour s'assurer d'avoir les données à jour
+      refetchOnMount: true,
+      // Actualise les données quand la fenêtre reprend le focus
+      refetchOnWindowFocus: true,
+      retry: 0,
+    }),
+    "GetTeams",
+    "Impossible de charger les équipes"
+  );
   // Sécurité : s'assurer que teams est toujours un tableau
   const teams: Team[] = Array.isArray(teamsQuery.data) ? teamsQuery.data : [];
   
@@ -129,6 +138,10 @@ export function EquipmentEditSheet({
     onSuccess: () => {
       onSaved();
       onOpenChange(false);
+    },
+    onError: (error) => {
+      logError(error, "UpdateEquipment");
+      showError(processAxiosError(error, "Impossible de modifier l'équipement"));
     },
   });
 
