@@ -84,6 +84,8 @@ export default function EquipmentPolyline({
     const startBar = calculatePerpendicularBar(start, positions[1]);
     const endBar = calculatePerpendicularBar(end, positions[positions.length - 2]);
 
+
+
     return (
         <>
             <Polyline ref={mainPolylineRef} positions={positions} pathOptions={{ color, weight, bubblingMouseEvents: false }} />
