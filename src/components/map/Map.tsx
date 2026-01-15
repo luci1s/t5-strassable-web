@@ -490,11 +490,13 @@ export default function Map({
       center={[48.583726, 7.759735]}
       zoom={14}
       minZoom={12}
-      maxZoom={18}
+      maxZoom={21}
     >
       <TileLayer
         attribution="&copy; OpenStreetMap"
         url={`${import.meta.env.VITE_HTTP_API_URL}/v2/maps/tiles/{z}/{x}/{y}`}
+        maxZoom={21}
+        maxNativeZoom={19}
       />
 
       <MapScreenshotEvent getBounds={getScreenshotBounds} />
