@@ -35,7 +35,7 @@ export default function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="h-auto p-0 hover:bg-transparent" variant="ghost">
+        <Button className="h-auto p-0 hover:bg-transparent cursor-pointer" variant="ghost">
           <UserIcon aria-hidden="true" className="opacity-60" size={16} />
         </Button>
       </DropdownMenuTrigger>
@@ -51,7 +51,7 @@ export default function UserMenu() {
 
         <DropdownMenuSeparator />
         <DropdownMenuItem>
-          <Button onClick={handleLogout}>
+          <Button className='cursor-pointer' onClick={handleLogout}>
             <LogOutIcon aria-hidden="true" className="opacity-60" size={16} />
             Se déconnecter
           </Button>

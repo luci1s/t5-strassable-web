@@ -65,7 +65,7 @@ export default function ListViewer<T>({
         </h1>
 
         <div className="flex items-center gap-3">
-          <Button onClick={onAdd}>Ajouter</Button>
+          <Button className='cursor-pointer' onClick={onAdd}>Ajouter</Button>
 
           {/* J'ai mis en commentaire pcq ce n'est plus utile
           
@@ -120,6 +120,7 @@ export default function ListViewer<T>({
                       size="icon"
                       variant="outline"
                       onClick={() => onEdit(item)}
+                      className='cursor-pointer'
                     >
                       <Pencil className="size-4" />
                     </Button>
@@ -130,6 +131,7 @@ export default function ListViewer<T>({
                       size="icon"
                       variant="destructive"
                       onClick={() => onDelete(item)}
+                      className='cursor-pointer'
                     >
                       <Trash2 className="size-4" />
                     </Button>

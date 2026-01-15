@@ -86,12 +86,12 @@ export function PointsExpandedContent({
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
-        <Button variant="outline" onClick={onEdit} className="flex items-center gap-2">
+        <Button variant="outline" onClick={onEdit} className="flex items-center gap-2 hover:cursor-pointer">
           <Edit className="w-6 h-4" />
           Modifier
         </Button>
 
-        <Button variant="destructive" onClick={onDelete} className="flex items-center gap-2">
+        <Button variant="destructive" onClick={onDelete} className="flex items-center gap-2 hover:cursor-pointer">
           <Trash2 className="w-6 h-4" />
           Supprimer
         </Button>

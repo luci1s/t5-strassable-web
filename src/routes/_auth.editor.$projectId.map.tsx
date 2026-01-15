@@ -434,7 +434,7 @@ function RouteComponent() {
             </Button>
 
             <Button
-              className="w-full bg-green-600 hover:bg-green-500"
+              className="w-full bg-green-600 hover:bg-green-500 hover:cursor-pointer"
               onClick={() => navigate({ to: teamUrl })}
             >
               Équipe
@@ -442,7 +442,7 @@ function RouteComponent() {
 
             <Button
               variant="outline"
-              className="w-full"
+              className="w-full hover:cursor-pointer"
               onClick={() => navigate({ to: syncUrl })}
             >
               Synchroniser avec le Mobile

@@ -114,7 +114,7 @@ export function ZonesEditSheet({
         </div>
 
         <SheetFooter>
-          <Button onClick={submit} disabled={saving}>
+          <Button className='hover:cursor-pointer' onClick={submit} disabled={saving}>
             {saving ? "Sauvegarde..." : "Sauvegarder"}
           </Button>
         </SheetFooter>
