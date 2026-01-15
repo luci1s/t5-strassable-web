@@ -76,6 +76,7 @@ interface MapProps {
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
   polylines: GetAllSafetyEquipmentsResponse[];
+  vehicles: GetAllSafetyEquipmentsResponse[];
   equipmentIdToPolyline: { [key: string]: PolylineEquipment };
   equipmentIdToVehiclePosition: { [key: string]: LatLngTuple };
   attentionPoints: GetAttentionPointsResponse[];
@@ -91,6 +92,7 @@ interface MapProps {
   safetyEquipmentTypesName: string[],
   selectedEquipmentId: string | null;
   onSelectEquipment: (id: string) => void;
+  isTimelinePlaying: boolean
 }
 
 interface CreateGeometryPayload {
@@ -128,6 +130,7 @@ export default function Map({
   courses,
   areas,
   polylines,
+  vehicles,
   equipmentIdToPolyline,
   equipmentIdToVehiclePosition,
   onSelectSecurityPoint,
@@ -142,7 +145,8 @@ export default function Map({
   onSelectArea,
   safetyEquipmentTypesName,
   selectedEquipmentId,
-  onSelectEquipment
+  onSelectEquipment,
+  isTimelinePlaying
 }: MapProps) {
   const queryClient = useQueryClient();
   const { showError } = useError();
@@ -386,7 +390,8 @@ export default function Map({
   };
 
   /** Zoom sur une géométrie */
-  const selectedGeometryPoints: LatLngTuple[] | null = selectedCourseId
+  const selectedGeometryPoints: LatLngTuple[] | null =
+      isTimelinePlaying ? null : selectedCourseId
     ? courses.find(c => c.geometryId === selectedCourseId)?.points || null
     : selectedAreaId
     ? areas.find(a => a.geometryId === selectedAreaId)?.points || null
@@ -490,11 +495,13 @@ export default function Map({
       center={[48.583726, 7.759735]}
       zoom={14}
       minZoom={12}
-      maxZoom={18}
+      maxZoom={21}
     >
       <TileLayer
         attribution="&copy; OpenStreetMap"
         url={`${import.meta.env.VITE_HTTP_API_URL}/v2/maps/tiles/{z}/{x}/{y}`}
+        maxZoom={21}
+        maxNativeZoom={19}
       />
 
       <MapScreenshotEvent getBounds={getScreenshotBounds} />
@@ -543,8 +550,8 @@ export default function Map({
       {/* Parcours et Équipements au même niveau (au-dessus des zones) */}
       {/* Parcours */}
       {courses.map((course) => (
-        <CoursePolyline 
-          key={course.geometryId} 
+        <CoursePolyline
+          key={course.geometryId}
           coursePoints={course.points}
           geometryId={course.geometryId}
           isSelected={selectedCourseId === course.geometryId}
@@ -574,6 +581,23 @@ export default function Map({
       <Marker position={newPolyline[0]} icon={getCrossIcon("#16A34A")} />
     ))}
 
+      {/* Equipments point (API source) */}
+      {vehicles.map((vehicle) => {
+        console.log(vehicle);
+        const isSelected = selectedEquipmentId === vehicle.id;
+        return (
+            <Marker
+                key={vehicle.id}
+                position={[vehicle.safetyEquipmentPoints[0]?.point.latitude, vehicle.safetyEquipmentPoints[0]?.point.longitude]}
+                icon={getVehicleIcon(isSelected)}
+                eventHandlers={{
+                  click: () => handleSelectEquipment(vehicle.id)
+                }}
+            />
+        );
+      })}
+      {newVehicle && <Marker position={newVehicle} icon={getVehicleIcon(false)} />}
+
       {/* Points à sécuriser */}
       {securityPoints.map((p) => (
         <SecurityPointMarker
@@ -601,22 +625,6 @@ export default function Map({
       icon={getNewAttentionPointIcon()}
     />
     )}
-
-    {/* Equipments point (API source) */}
-    {Object.entries(equipmentIdToVehiclePosition).map(([equipmentId, position]) => {
-      const isSelected = selectedEquipmentId === equipmentId;
-      return (
-        <Marker
-          key={equipmentId}
-          position={position}
-          icon={getVehicleIcon(isSelected)}
-          eventHandlers={{
-            click: () => handleSelectEquipment(equipmentId)
-          }}
-        />
-      );
-    })}
-    {newVehicle && <Marker position={newVehicle} icon={getVehicleIcon(false)} />}
     </MapContainer>
   );
 }

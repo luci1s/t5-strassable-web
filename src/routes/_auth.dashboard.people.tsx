@@ -60,11 +60,14 @@ function RouteComponent() {
   );
 
   const createUserMutation = useMutation({
-    mutationFn: async ({ name, email }: { name: string; email: string }) =>
+    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) =>
       await authClient.admin.createUser({
         name,
         email,
         password: "",
+        data: {
+          phone,
+        }
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["getUsers"] });
@@ -81,12 +84,13 @@ function RouteComponent() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ name, email }: { name: string; email: string }) =>
+    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) =>
       await authClient.admin.updateUser({
         userId: selectedUser!.id,
         data: {
           name,
           email,
+          phone: phone || null,
         },
       }),
     onSuccess: () => {
@@ -163,7 +167,7 @@ function RouteComponent() {
       createUserMutation.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "updateMember" && selectedUser) {
       updateUserMutation.mutate(
-        { name: data.name, email: data.email },
+        data,
         { onSuccess: handleFormCancel }
       );
     }
@@ -228,7 +232,7 @@ function RouteComponent() {
                   : {
                       name: selectedUser?.name || "",
                       email: selectedUser?.email || "",
-                      phone: "",
+                      phone: (selectedUser as any)?.phone as string || "",
                     }
               }
               onSubmit={handleUserFormSubmit}

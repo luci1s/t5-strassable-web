@@ -51,7 +51,7 @@ export default function UserForm({
           />
         </div>
 
-        {/* Email (optionnel) */}
+        {/* Email */}
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
