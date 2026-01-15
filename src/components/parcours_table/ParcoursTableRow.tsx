@@ -18,6 +18,8 @@ type Props = {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onViewMap?: (id: string) => void;
+  isSelected?: boolean;
+  onSelect?: () => void;
 };
 
 export function ParcoursTableRow({
@@ -25,6 +27,8 @@ export function ParcoursTableRow({
   onEdit,
   onDelete,
   onViewMap,
+  isSelected = false,
+  onSelect,
 }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -38,8 +42,12 @@ export function ParcoursTableRow({
       <>
         <CollapsibleTrigger asChild>
           <TableRow
-            className="cursor-pointer transition-colors hover:bg-muted"
+            className={clsx(
+              "cursor-pointer transition-colors hover:bg-muted",
+              isSelected && "bg-red-100"
+            )}
             data-state={open && "selected"}
+            onClick={onSelect}
           >
             <TableCell className="font-medium">
               <div className="flex items-center gap-2">

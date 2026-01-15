@@ -8,6 +8,7 @@ import {
   AttentionPointApi,
   PointToSecureApi,
   SafetyEquipmentApi,
+  SafetyEquipmentTypeApi,
   MemberApi,
   UserApi,
   TeamApi,
@@ -40,6 +41,7 @@ const geometryApi = new GeometryApi(configuration, undefined, axiosInstance);
 const attentionPointApi = new AttentionPointApi(configuration, undefined, axiosInstance);
 const pointToSecureApi = new PointToSecureApi(configuration, undefined, axiosInstance);
 const safetyEquipmentApi = new SafetyEquipmentApi(configuration, undefined, axiosInstance);
+const safetyEquipmentTypeApi = new SafetyEquipmentTypeApi(configuration, undefined, axiosInstance);
 const memberApi = new MemberApi(configuration, undefined, axiosInstance);
 const userApi = new UserApi(configuration, undefined, axiosInstance);
 const teamApi = new TeamApi(configuration, undefined, axiosInstance);
@@ -58,6 +60,7 @@ export const api = {
   attentionPoint: attentionPointApi,
   pointToSecure: pointToSecureApi,
   safetyEquipment: safetyEquipmentApi,
+  safetyEquipmentType: safetyEquipmentTypeApi,
   member: memberApi,
   user: userApi,
   team: teamApi,

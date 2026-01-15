@@ -17,6 +17,14 @@ export function MapDataTables({
   onViewPosition,
   activeTab,
   setActiveTab,
+  selectedCourseId,
+  onSelectCourse,
+  selectedAreaId,
+  onSelectArea,
+  selectedPolylineIndex,
+  onSelectPolyline,
+  statusFilter,
+  onStatusFilterChange,
 }: {
   projectId: string;
   selectedPoint: PointToSecure | null;
@@ -24,6 +32,14 @@ export function MapDataTables({
   onViewPosition: (pos: LatLngTuple) => void;
   activeTab: TabValue;
   setActiveTab: (t: TabValue) => void;
+  selectedCourseId: string | null;
+  onSelectCourse: (id: string) => void;
+  selectedAreaId: string | null;
+  onSelectArea: (id: string) => void;
+  selectedPolylineIndex: number | null;
+  onSelectPolyline: (index: number) => void;
+  statusFilter: "all" | "traite" | "non_traite";
+  onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 }) {
   return (
     <div className="flex-1 min-h-0 overflow-auto">
@@ -37,11 +53,19 @@ export function MapDataTables({
           </TabsList>
 
           <TabsContent value="equipments">
-            <EquipmentTable projectId={projectId} />
+            <EquipmentTable 
+              projectId={projectId}
+              selectedPolylineIndex={selectedPolylineIndex}
+              onSelectPolyline={onSelectPolyline}
+            />
           </TabsContent>
 
           <TabsContent value="parcours">
-            <ParcoursTable projectId={projectId} />
+            <ParcoursTable 
+              projectId={projectId}
+              selectedCourseId={selectedCourseId}
+              onSelectCourse={onSelectCourse}
+            />
           </TabsContent>
 
           <TabsContent value="zones">
@@ -54,6 +78,8 @@ export function MapDataTables({
               selectedPoint={selectedPoint}
               setSelectedPoint={setSelectedPoint}
               onViewPosition={onViewPosition}
+              statusFilter={statusFilter}
+              onStatusFilterChange={onStatusFilterChange}
             />
           </TabsContent>
         </Tabs>

@@ -20,7 +20,15 @@ import type { GetGeometryResponse } from "@/api";
 import { ParcoursTableRow } from "./ParcoursTableRow";
 import { ParcoursEditSheet } from "./ParcoursEditSheet";
 
-export function ParcoursTable({ projectId }: { projectId: string }) {
+export function ParcoursTable({ 
+  projectId,
+  selectedCourseId,
+  onSelectCourse
+}: { 
+  projectId: string;
+  selectedCourseId?: string | null;
+  onSelectCourse?: (id: string) => void;
+}) {
   const [data, setData] = useState<GetGeometryResponse[]>([]);
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -104,6 +112,8 @@ export function ParcoursTable({ projectId }: { projectId: string }) {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onViewMap={handleView}
+                isSelected={selectedCourseId === p.id}
+                onSelect={onSelectCourse ? () => onSelectCourse(p.id === selectedCourseId ? "" : p.id) : undefined}
               />
             ))}
           </TableBody>

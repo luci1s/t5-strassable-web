@@ -74,16 +74,27 @@ function RouteComponent() {
 
   const [undoStack, setUndoStack] = useState<LatLngTuple[][]>([]);
   const [redoStack, setRedoStack] = useState<LatLngTuple[][]>([]);
+  const [statusFilter, setStatusFilter] = useState<"all" | "traite" | "non_traite">("all");
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
 
+  // Sélection des éléments de la carte
+  const [selectedCourseIdState, setSelectedCourseIdState] = useState<string | null>(null);
+  const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(null);
+  const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<number | null>(null);
+
+  // Wrappers pour convertir "" à null et -1 à null
+  const handleSelectCourse = (id: string) => setSelectedCourseIdState(id === "" ? null : id);
+  const handleSelectArea = (id: string) => setSelectedAreaIdState(id === "" ? null : id);
+  const handleSelectPolyline = (index: number) => setSelectedPolylineIndexState(index === -1 ? null : index);
+
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
@@ -93,7 +104,13 @@ function RouteComponent() {
     queryKey: ["pointsToSecure", projectId],
     queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
   });
-  const interestPoints: InterestPoint[] = securityPointListData?.data ?? [];
+  const rawInterestPoints: InterestPoint[] = securityPointListData?.data ?? [];
+  const interestPoints: InterestPoint[] =
+    statusFilter === "all"
+      ? rawInterestPoints
+      : statusFilter === "traite"
+        ? rawInterestPoints.filter((p) => p.isTreated)
+        : rawInterestPoints.filter((p) => !p.isTreated);
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, dto }: { id: string; dto: UpdatePointToSecureDto }) =>
@@ -401,6 +418,14 @@ function RouteComponent() {
                 onViewPosition={(pos) => setSecurityPointPosition(pos)}
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
+                selectedCourseId={selectedCourseIdState}
+                onSelectCourse={handleSelectCourse}
+                selectedAreaId={selectedAreaIdState}
+                onSelectArea={handleSelectArea}
+                selectedPolylineIndex={selectedPolylineIndexState}
+                onSelectPolyline={handleSelectPolyline}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
               />
             )}
           </div>
@@ -467,6 +492,12 @@ function RouteComponent() {
               attentionPoints={attentionPoints}
               newAttentionPointPosition={newAttentionPointPosition}
               setNewAttentionPointPosition={setNewAttentionPointPosition}
+              selectedCourseId={selectedCourseIdState}
+              onSelectCourse={handleSelectCourse}
+              selectedAreaId={selectedAreaIdState}
+              onSelectArea={handleSelectArea}
+              selectedPolylineIndex={selectedPolylineIndexState}
+              onSelectPolyline={handleSelectPolyline}
             />
           </div>
 

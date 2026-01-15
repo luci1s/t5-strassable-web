@@ -18,6 +18,8 @@ import type {
 } from "@/types/geometry";
 import MapClickEvent from "./events/MapclickEvent.tsx";
 import MapFlyTo from "./events/MapFlyTo.tsx";
+import MapAutoBounds from "./events/MapAutoBounds.tsx";
+import MapZoomOnGeometry from "./events/MapZoomOnGeometry.tsx";
 import { renderToString } from "react-dom/server";
 import L from "leaflet";
 import DrawingBar from "@/components/map/drawing-bar/DrawingBar.tsx";
@@ -33,7 +35,6 @@ import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 import { api } from "@/lib/api.ts";
 import type {
   GetAllPointsToSecureResponse as PointToSecure,
-  PointType,
   CreateGeometryDto, GetAttentionPointsResponse,
 } from "@/api";
 import AttentionPointMarker, {getAttentionPointIcon} from "@/components/attention-point/AttentionPointMarker.tsx";
@@ -75,6 +76,12 @@ interface MapProps {
   vehicles: LatLngTuple[];
   newVehicle: LatLngTuple | null;
   setNewVehicle: (point: LatLngTuple) => void;
+  selectedCourseId: string | null;
+  onSelectCourse: (id: string) => void;
+  selectedAreaId: string | null;
+  onSelectArea: (id: string) => void;
+  selectedPolylineIndex: number | null;
+  onSelectPolyline: (index: number) => void;
 }
 
 interface CreateGeometryPayload {
@@ -118,7 +125,13 @@ export default function Map({
   setNewAttentionPointPosition,
   vehicles,
   newVehicle,
-  setNewVehicle
+  setNewVehicle,
+  selectedCourseId,
+  onSelectCourse,
+  selectedAreaId,
+  onSelectArea,
+  selectedPolylineIndex,
+  onSelectPolyline
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -311,6 +324,45 @@ export default function Map({
     ];
   };
 
+  /** Zoom sur une géométrie */
+  const selectedGeometryPoints: LatLngTuple[] | null = selectedCourseId
+    ? courses.find(c => c.geometryId === selectedCourseId)?.points || null
+    : selectedAreaId
+    ? areas.find(a => a.geometryId === selectedAreaId)?.points || null
+    : selectedPolylineIndex !== null
+    ? polylines?.[selectedPolylineIndex] || null
+    : null;
+
+  const handleSelectCourse = (geometryId: string) => {
+    if (selectedCourseId === geometryId) {
+      onSelectCourse("");
+    } else {
+      onSelectCourse(geometryId);
+      onSelectArea("");
+      onSelectPolyline(-1);
+    }
+  };
+
+  const handleSelectArea = (geometryId: string) => {
+    if (selectedAreaId === geometryId) {
+      onSelectArea("");
+    } else {
+      onSelectArea(geometryId);
+      onSelectCourse("");
+      onSelectPolyline(-1);
+    }
+  };
+
+  const handleSelectPolyline = (index: number) => {
+    if (selectedPolylineIndex === index) {
+      onSelectPolyline(-1);
+    } else {
+      onSelectPolyline(index);
+      onSelectCourse("");
+      onSelectArea("");
+    }
+  };
+
   /** Select point */
   const handleSelectPoint = (p: PointToSecure) => {
     if (editedPoint || newPointPosition) return;
@@ -376,9 +428,6 @@ export default function Map({
     }
   };
 
-  /** Default point type for creation (adjust if needed) */
-  const defaultPointType: PointType = "POINT_TO_SECURE" as PointType;
-
   return (
     <MapContainer
       maxBounds={maxDisplayBounds}
@@ -394,6 +443,8 @@ export default function Map({
       />
 
       <MapScreenshotEvent getBounds={getScreenshotBounds} />
+      <MapAutoBounds courses={courses} areas={areas} />
+      <MapZoomOnGeometry points={selectedGeometryPoints} />
       {searchPosition ? (
         <MapFlyTo newPosition={searchPosition} />
       ) : (
@@ -426,23 +477,56 @@ export default function Map({
         />
       )}
 
-      {/* Parcours */}
-      {courses.map((course) => (
-        <CoursePolyline key={course.geometryId} coursePoints={course.points} />
-      ))}
-      {newCourse.length > 0 && <CoursePolyline coursePoints={newCourse} />}
-
-      {/* Zones */}
+      {/* Zones - Rendu en premier (en arrière-plan) */}
       {areas.map((area) => (
         <Polygon
           key={area.geometryId}
           positions={area.points}
-          pathOptions={{ color: "black" }}
+          pathOptions={{ 
+            color: selectedAreaId === area.geometryId ? "red" : "black",
+            weight: selectedAreaId === area.geometryId ? 4 : 2,
+            bubblingMouseEvents: false
+          }}
+          eventHandlers={{
+            click: () => handleSelectArea(area.geometryId)
+          }}
         />
       ))}
       {newArea.length > 0 && (
         <Polygon positions={newArea} pathOptions={{ color: "black" }} />
       )}
+
+      {/* Parcours et Équipements au même niveau (au-dessus des zones) */}
+      {/* Parcours */}
+      {courses.map((course) => (
+        <CoursePolyline 
+          key={course.geometryId} 
+          coursePoints={course.points}
+          geometryId={course.geometryId}
+          isSelected={selectedCourseId === course.geometryId}
+          onSelect={() => handleSelectCourse(course.geometryId)}
+        />
+      ))}
+      {newCourse.length > 0 && <CoursePolyline coursePoints={newCourse} />}
+
+      {/* Equipments polylines (API source) */}
+      {polylines?.map((polyline, index) => (
+        <EquipmentPolyline 
+          key={index} 
+          positions={polyline} 
+          barLength={3}
+          isSelected={selectedPolylineIndex === index}
+          onSelect={() => handleSelectPolyline(index)}
+        />
+      ))}
+
+    {/* Preview current drawing */}
+    {newPolyline.length > 0 &&
+    (newPolyline.length > 1 ? (
+      <EquipmentPolyline positions={newPolyline} barLength={3} />
+    ) : (
+      <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
+    ))}
 
       {/* Points à sécuriser */}
       {securityPoints.map((p) => (
@@ -461,19 +545,6 @@ export default function Map({
       {newPointPosition && (
         <Marker position={newPointPosition} icon={getNewPointIcon()} />
       )}
-
-      {/* Equipments polylines (API source) */}
-      {polylines?.map((polyline, index) => (
-        <EquipmentPolyline key={index} positions={polyline} barLength={3} />
-      ))}
-
-    {/* Preview current drawing */}
-    {newPolyline.length > 0 &&
-    (newPolyline.length > 1 ? (
-      <EquipmentPolyline positions={newPolyline} barLength={3} />
-    ) : (
-      <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
-    ))}
 
     {attentionPoints.map((attentionPoint) => (
     <AttentionPointMarker key={attentionPoint.id} attentionPoint={attentionPoint} projectId={projectId}/>
