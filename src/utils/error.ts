@@ -22,6 +22,23 @@ export function processAxiosError(
   let status: number | undefined;
   let statusText: string | undefined;
 
+  // Cas spécifique Better Auth: objet avec {error: "...", status: 400}
+  if (error && typeof error === 'object' && !axios.isAxiosError(error)) {
+    const betterAuthError = error as any;
+    if (betterAuthError.error && typeof betterAuthError.error === 'string') {
+      apiMessage = betterAuthError.error;
+      status = betterAuthError.status || betterAuthError.statusCode;
+      statusText = betterAuthError.statusText || "Bad Request";
+      return {
+        contextMessage: defaultMessage,
+        message: apiMessage,
+        status,
+        statusText,
+        originalError: error,
+      };
+    }
+  }
+
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError;
 
@@ -32,9 +49,20 @@ export function processAxiosError(
     // Essayer de récupérer le message depuis la réponse
     if (axiosError.response?.data) {
       const data = axiosError.response.data as any;
+      
+      // Gestion des formats d'erreur différents
       if (data.message) {
         apiMessage = data.message;
       } else if (data.error) {
+        // Gère aussi le cas où error peut être un objet (Better Auth)
+        if (typeof data.error === 'string') {
+          apiMessage = data.error;
+        } else if (typeof data.error === 'object' && data.error?.message) {
+          apiMessage = data.error.message;
+        }
+      }
+      // Cas spécifique Better Auth: {statusCode: 400, error: "message"}
+      else if (data.statusCode && data.error && typeof data.error === 'string') {
         apiMessage = data.error;
       }
     }
