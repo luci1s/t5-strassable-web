@@ -95,6 +95,8 @@ function RouteComponent() {
 
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
 
+  const [isTimelinePlaying, setIsTimelinePlaying] = useState(false);
+
   // Sélection des éléments de la carte
   const [selectedCourseIdState, setSelectedCourseIdState] = useState<
     string | null
@@ -636,6 +638,7 @@ function RouteComponent() {
               safetyEquipmentTypesName={safetyEquipmentTypesName}
               selectedEquipmentId={selectedEquipmentIdState}
               onSelectEquipment={handleSelectEquipment}
+              isTimelinePlaying={isTimelinePlaying}
             />
           </div>
 
@@ -649,6 +652,8 @@ function RouteComponent() {
                 onActiveSafetyEquipmentsChange={
                   handleActiveSafetyEquipmentsChange
                 }
+                isPlaying={isTimelinePlaying}
+                setIsPlaying={setIsTimelinePlaying}
               />
             </div>
           ) : (

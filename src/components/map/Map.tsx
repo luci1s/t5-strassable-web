@@ -92,6 +92,7 @@ interface MapProps {
   safetyEquipmentTypesName: string[],
   selectedEquipmentId: string | null;
   onSelectEquipment: (id: string) => void;
+  isTimelinePlaying: boolean
 }
 
 interface CreateGeometryPayload {
@@ -144,7 +145,8 @@ export default function Map({
   onSelectArea,
   safetyEquipmentTypesName,
   selectedEquipmentId,
-  onSelectEquipment
+  onSelectEquipment,
+  isTimelinePlaying
 }: MapProps) {
   const queryClient = useQueryClient();
   const { showError } = useError();
@@ -388,7 +390,8 @@ export default function Map({
   };
 
   /** Zoom sur une géométrie */
-  const selectedGeometryPoints: LatLngTuple[] | null = selectedCourseId
+  const selectedGeometryPoints: LatLngTuple[] | null =
+      isTimelinePlaying ? null : selectedCourseId
     ? courses.find(c => c.geometryId === selectedCourseId)?.points || null
     : selectedAreaId
     ? areas.find(a => a.geometryId === selectedAreaId)?.points || null
@@ -545,8 +548,8 @@ export default function Map({
       {/* Parcours et Équipements au même niveau (au-dessus des zones) */}
       {/* Parcours */}
       {courses.map((course) => (
-        <CoursePolyline 
-          key={course.geometryId} 
+        <CoursePolyline
+          key={course.geometryId}
           coursePoints={course.points}
           geometryId={course.geometryId}
           isSelected={selectedCourseId === course.geometryId}
