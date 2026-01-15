@@ -29,11 +29,15 @@ function hashStringToIndex(str: string, max: number): number {
     return Math.abs(hash) % max;
 }
 
+// Couleur utilisée pendant la phase de création
+const CREATION_COLOR = "#16A34A"; // Vert
+
 interface CourseProps {
     coursePoints: Course;
     isSelected?: boolean;
     onSelect?: () => void;
     geometryId?: string;
+    isCreating?: boolean;
 }
 
 export function getCrossIcon(color: string) {
@@ -45,7 +49,7 @@ export function getCrossIcon(color: string) {
     });
 }
 
-export default function CoursePolyline({ coursePoints, isSelected = false, onSelect, geometryId } : CourseProps) {
+export default function CoursePolyline({ coursePoints, isSelected = false, onSelect, geometryId, isCreating = false } : CourseProps) {
     const polylineRef = useRef<any>(null);
 
     // Couleur déterministe basée sur l'ID
@@ -55,7 +59,8 @@ export default function CoursePolyline({ coursePoints, isSelected = false, onSel
         return COURSE_COLORS[index];
     }, [geometryId]);
 
-    const color = isSelected ? "red" : baseColor;
+    // Vert pendant la création, rouge si sélectionné, sinon couleur de base
+    const color = isCreating ? CREATION_COLOR : (isSelected ? "red" : baseColor);
 
     useEffect(() => {
         if (polylineRef.current && onSelect) {
@@ -77,7 +82,7 @@ export default function CoursePolyline({ coursePoints, isSelected = false, onSel
                 positions={coursePoints}
                 pathOptions={{
                     color,
-                    weight: isSelected ? 4 : 2,
+                    weight: isSelected ? 6 : 4,
                     bubblingMouseEvents: false
                 }}
             />

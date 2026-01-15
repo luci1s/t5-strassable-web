@@ -39,7 +39,7 @@ import type {
   GetAllPointsToSecureResponse as PointToSecure,
   CreateGeometryDto, GetAttentionPointsResponse, GetAllSafetyEquipmentsResponse,
 } from "@/api";
-import AttentionPointMarker, {getAttentionPointIcon} from "@/components/attention-point/AttentionPointMarker.tsx";
+import AttentionPointMarker from "@/components/attention-point/AttentionPointMarker.tsx";
 import AreaPolyline from "@/components/map/AreaPolyline.tsx";
 
 interface MapProps {
@@ -205,20 +205,42 @@ export default function Map({
     return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
   };
 
+  // Icône verte pour les nouveaux points à sécuriser (pendant la création)
   const getNewPointIcon = () => {
     return L.divIcon({
       html: renderToString(
         <div className="relative flex items-center justify-center animate-pulse">
-          <span className="absolute h-8 w-8 rounded-full bg-blue-500 opacity-75 animate-ping" />
-          <span className="relative h-6 w-6 rounded-full bg-blue-600 shadow-lg border-2 border-white flex items-center justify-center">
+          <span className="absolute h-8 w-8 rounded-full bg-green-500 opacity-75 animate-ping" />
+          <span className="relative h-6 w-6 rounded-full bg-green-600 shadow-lg border-2 border-white flex items-center justify-center">
             <span className="h-2 w-2 rounded-full bg-white" />
           </span>
-          <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-blue-600" />
+          <span className="absolute -bottom-1 h-2 w-2 rotate-45 bg-green-600" />
         </div>
       ),
       className: "",
       iconSize: [32, 32],
       iconAnchor: [16, 24],
+    });
+  };
+
+  // Icône verte pour les nouveaux points d'attention (pendant la création)
+  const getNewAttentionPointIcon = () => {
+    return L.divIcon({
+      html: renderToString(
+        <div className="relative flex items-center justify-center">
+          <span className="absolute h-4 w-4 rounded-full bg-green-400 opacity-30 animate-ping" />
+          <div className="relative bg-green-500 rounded-full p-1 shadow-lg border border-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" x2="12" y1="8" y2="12"/>
+              <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+          </div>
+        </div>
+      ),
+      className: "",
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
     });
   };
 
@@ -349,6 +371,7 @@ export default function Map({
       onSelectCourse(geometryId);
       onSelectArea("");
       onSelectEquipment("");
+      onSelectSecurityPoint?.(null);
     }
   };
 
@@ -359,6 +382,7 @@ export default function Map({
       onSelectArea(geometryId);
       onSelectCourse("");
       onSelectEquipment("");
+      onSelectSecurityPoint?.(null);
     }
   };
 
@@ -369,6 +393,7 @@ export default function Map({
       onSelectEquipment(equipmentId);
       onSelectCourse("");
       onSelectArea("");
+      onSelectSecurityPoint?.(null);
     }
   };
 
@@ -376,9 +401,14 @@ export default function Map({
   const handleSelectPoint = (p: PointToSecure) => {
     if (editedPoint || newPointPosition) return;
 
-    if (selectedPoint?.id === p.id) onSelectSecurityPoint?.(null);
-    else {
+    if (selectedPoint?.id === p.id) {
+      onSelectSecurityPoint?.(null);
+    } else {
       onSelectSecurityPoint?.(p);
+      // Désélectionner les autres catégories
+      onSelectCourse("");
+      onSelectArea("");
+      onSelectEquipment("");
     }
   };
 
@@ -475,7 +505,7 @@ export default function Map({
           <AreaPolyline key={area.geometryId} area={area} selectedAreaId={selectedAreaId} handleSelectArea={handleSelectArea}/>
       ))}
       {newArea.length > 0 && (
-        <Polygon positions={newArea} pathOptions={{ color: "black" }} />
+        <Polygon positions={newArea} pathOptions={{ color: "#16A34A", weight: 4 }} />
       )}
 
       {/* Parcours et Équipements au même niveau (au-dessus des zones) */}
@@ -489,7 +519,7 @@ export default function Map({
           onSelect={() => handleSelectCourse(course.geometryId)}
         />
       ))}
-      {newCourse.length > 0 && <CoursePolyline coursePoints={newCourse} />}
+      {newCourse.length > 0 && <CoursePolyline coursePoints={newCourse} isCreating={true} />}
 
       {/* Equipments polylines (API source) */}
       {polylines.map((polyline) => (
@@ -507,9 +537,9 @@ export default function Map({
     {/* Preview current drawing */}
     {newPolyline.length > 0 &&
     (newPolyline.length > 1 ? (
-      <EquipmentPolyline positions={newPolyline} barLength={3} />
+      <EquipmentPolyline positions={newPolyline} barLength={3} isCreating={true} />
     ) : (
-      <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
+      <Marker position={newPolyline[0]} icon={getCrossIcon("#16A34A")} />
     ))}
 
       {/* Points à sécuriser */}
@@ -536,7 +566,7 @@ export default function Map({
     {newAttentionPointPosition && (
     <Marker
       position={newAttentionPointPosition}
-      icon={getAttentionPointIcon()}
+      icon={getNewAttentionPointIcon()}
     />
     )}
 
