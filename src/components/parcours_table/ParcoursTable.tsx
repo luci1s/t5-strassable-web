@@ -16,6 +16,9 @@ import {
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import type { GetGeometryResponse } from "@/api";
 
 import { ParcoursTableRow } from "./ParcoursTableRow";
@@ -30,8 +33,7 @@ export function ParcoursTable({
   selectedCourseId?: string | null;
   onSelectCourse?: (id: string) => void;
 }) {
-  const queryClient = useQueryClient();
-
+  const queryClient = useQueryClient();  const { showError } = useError();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
 
@@ -65,6 +67,15 @@ export function ParcoursTable({
     onSuccess: async () => {
       // Invalider la query des géométries pour mettre à jour la carte
       await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+      toast.success("Parcours supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteRoute");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer le parcours"
+      );
+      showError(errorInfo);
     },
   });
 

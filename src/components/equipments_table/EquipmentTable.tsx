@@ -16,6 +16,8 @@ import { toast } from "sonner";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
 import { SelectEquipe } from "@/components/SelectEquipe";
 
 import type {
@@ -103,6 +105,7 @@ export function EquipmentTable({
   onSelectEquipment
 }: Props) {
   const qc = useQueryClient();
+  const { showError } = useError();
 
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -145,8 +148,18 @@ export function EquipmentTable({
   const deleteMutation = useMutation({
     mutationFn: (id: string) =>
       api.safetyEquipment.safetyEquipmentControllerRemoveV2(projectId, id),
-    onSuccess: () =>
-      qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["safetyEquipments", projectId] });
+      toast.success("Équipement supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteEquipment");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer l'équipement"
+      );
+      showError(errorInfo);
+    },
   });
 
   // Mutation pour la mise à jour en batch
@@ -193,10 +206,13 @@ export function EquipmentTable({
       setShowBatchActions(false);
       setBatchTeamId("");
     },
-    onError: () => {
-      toast.error(
+    onError: (error) => {
+      logError(error, "BatchUpdateEquipments");
+      const errorInfo = processAxiosError(
+        error,
         "Une erreur est survenue lors de l'attribution des équipes"
       );
+      showError(errorInfo);
     },
   });
 

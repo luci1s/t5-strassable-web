@@ -35,6 +35,9 @@ import CoursePolyline, {
 import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 
 import { api } from "@/lib/api.ts";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import type {
   GetAllPointsToSecureResponse as PointToSecure,
   CreateGeometryDto, GetAttentionPointsResponse, GetAllSafetyEquipmentsResponse,
@@ -141,6 +144,7 @@ export default function Map({
   onSelectEquipment
 }: MapProps) {
   const queryClient = useQueryClient();
+  const { showError } = useError();
   const [warning, setWarning] = useState<string | null>(null);
 
   const showWarning = (message: string) => {
@@ -186,6 +190,17 @@ export default function Map({
       };
 
       return api.geometry.geometryControllerCreateV2(projectId, payload);
+    },
+    onSuccess: () => {
+      toast.success("Géométrie créée avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateGeometry");
+      const errorInfo = processAxiosError(
+        error,
+        "Erreur lors de l'enregistrement"
+      );
+      showError(errorInfo);
     },
   });
 

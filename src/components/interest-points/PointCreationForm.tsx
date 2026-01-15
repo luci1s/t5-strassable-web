@@ -7,6 +7,9 @@ import type {
   GetSafetyEquipmentTypeResponse,
 } from "@/api";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +37,7 @@ export default function PointCreationForm({
   projectId: string;
 }) {
   const queryClient = useQueryClient();
+  const { showError } = useError();
   const formRef = useRef<HTMLFormElement>(null);
 
   const [isTreated, setIsTreated] = useState<boolean>(false);
@@ -65,6 +69,16 @@ export default function PointCreationForm({
 
       setNewPointPosition(null);
       setDrawingMode(null);
+      
+      toast.success("Point créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreatePoint");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer le point"
+      );
+      showError(errorInfo);
     },
   });
 

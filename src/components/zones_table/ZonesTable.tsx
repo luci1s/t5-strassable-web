@@ -16,6 +16,9 @@ import {
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import type { GetGeometryResponse } from "@/api";
 
 import { ZonesTableRow } from "./ZonesTableRow";
@@ -30,8 +33,7 @@ export function ZonesTable({
   selectedAreaId?: string | null;
   onSelectArea?: (id: string) => void;
 }) {
-  const queryClient = useQueryClient();
-
+  const queryClient = useQueryClient();  const { showError } = useError();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
 
@@ -65,6 +67,15 @@ export function ZonesTable({
     onSuccess: async () => {
       // Invalider la query des géométries pour mettre à jour la carte
       await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+      toast.success("Zone supprimée avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteArea");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer la zone"
+      );
+      showError(errorInfo);
     },
   });
 

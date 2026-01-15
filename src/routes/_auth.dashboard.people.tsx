@@ -4,6 +4,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client.ts";
 import { api } from "@/lib/api.ts";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +33,7 @@ function RouteComponent() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const queryClient = useQueryClient();
+  const { showError } = useError();
 
   /**
    * USERS
@@ -55,7 +59,18 @@ function RouteComponent() {
         email,
         password: "",
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getUsers"] });
+      toast.success("Utilisateur créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateUser");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer l'utilisateur"
+      );
+      showError(errorInfo);
+    },
   });
 
   const updateUserMutation = useMutation({
@@ -67,7 +82,18 @@ function RouteComponent() {
           email,
         },
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getUsers"] });
+      toast.success("Utilisateur modifié avec succès");
+    },
+    onError: (error) => {
+      logError(error, "UpdateUser");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de modifier l'utilisateur"
+      );
+      showError(errorInfo);
+    },
   });
 
   const deleteUserMutation = useMutation({
@@ -75,7 +101,18 @@ function RouteComponent() {
       await authClient.admin.removeUser({
         userId: selectedUser!.id,
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getUsers"] });
+      toast.success("Utilisateur supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteUser");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer l'utilisateur"
+      );
+      showError(errorInfo);
+    },
   });
 
   /**

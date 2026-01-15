@@ -3,6 +3,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -65,6 +68,7 @@ interface SafetyEquipmentType {
 
 function SafetyEquipmentTypePage() {
   const queryClient = useQueryClient();
+  const { showError } = useError();
 
   // État local
   const [mode, setMode] = useState<"create" | "edit" | null>(null);
@@ -95,6 +99,15 @@ function SafetyEquipmentTypePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
+      toast.success("Type d'équipement créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateEquipmentType");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer le type d'équipement"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -130,6 +143,15 @@ function SafetyEquipmentTypePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
+      toast.success("Type d'équipement modifié avec succès");
+    },
+    onError: (error) => {
+      logError(error, "UpdateEquipmentType");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de modifier le type d'équipement"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -140,6 +162,15 @@ function SafetyEquipmentTypePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
+      toast.success("Type d'équipement supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteEquipmentType");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer le type d'équipement"
+      );
+      showError(errorInfo);
     },
   });
 
