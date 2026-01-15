@@ -228,6 +228,7 @@ function RouteComponent() {
     setNewCourse([]);
     setNewArea([]);
     setNewPolyline([]);
+    setNewVehicle(null);
     setDrawingMode(null);
   };
 
@@ -237,6 +238,7 @@ function RouteComponent() {
     setNewCourse([]);
     setNewArea([]);
     setNewPolyline([]);
+    setNewVehicle(null);
     setEditedPoint(null);
     setDrawingMode(null);
   };
