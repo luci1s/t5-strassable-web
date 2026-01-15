@@ -40,6 +40,7 @@ import type {
   CreateGeometryDto, GetAttentionPointsResponse, GetAllSafetyEquipmentsResponse,
 } from "@/api";
 import AttentionPointMarker, {getAttentionPointIcon} from "@/components/attention-point/AttentionPointMarker.tsx";
+import AreaPolyline from "@/components/map/AreaPolyline.tsx";
 
 interface MapProps {
   searchPosition: LatLngTuple | null;
@@ -471,18 +472,7 @@ export default function Map({
 
       {/* Zones - Rendu en premier (en arrière-plan) */}
       {areas.map((area) => (
-        <Polygon
-          key={area.geometryId}
-          positions={area.points}
-          pathOptions={{ 
-            color: selectedAreaId === area.geometryId ? "red" : "black",
-            weight: selectedAreaId === area.geometryId ? 4 : 2,
-            bubblingMouseEvents: false
-          }}
-          eventHandlers={{
-            click: () => handleSelectArea(area.geometryId)
-          }}
-        />
+          <AreaPolyline key={area.geometryId} area={area} selectedAreaId={selectedAreaId} handleSelectArea={handleSelectArea}/>
       ))}
       {newArea.length > 0 && (
         <Polygon positions={newArea} pathOptions={{ color: "black" }} />

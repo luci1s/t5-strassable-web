@@ -48,7 +48,6 @@ function RouteComponent() {
 
   // affichage équipements => source API
   const [polylines, setPolylines] = useState<GetAllSafetyEquipmentsResponse[]>([]);
-  const [vehicles, setVehicles] = useState<LatLngTuple[]>([]);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
@@ -186,9 +185,6 @@ function RouteComponent() {
 
   const obstacleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'OBSTACLE');
   const vehicleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'VEHICLE');
-  const vehicleEquipmentsPoints: LatLngTuple[] = vehicleEquipments.flatMap((vehicleEquipment) =>
-      vehicleEquipment.safetyEquipmentPoints.map((point) => [point.point.latitude, point.point.longitude] as LatLngTuple)
-  );
 
   const sortedObstacleEquipments = obstacleEquipments.slice().sort((a: any, b: any) => a.rank - b.rank);
 
@@ -215,7 +211,6 @@ function RouteComponent() {
 
   useEffect(() => {
     setPolylines(sortedObstacleEquipments);
-    setVehicles(vehicleEquipmentsPoints);
   }, [safetyEquipmentsRes?.data]);
 
   const deleteGeometry = () => {
