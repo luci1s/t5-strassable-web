@@ -17,11 +17,9 @@ type UiEquipment = {
   label: string;
   count: number;
 
-  // ✅ vraies dates métier
   setAt: Date;
   unsetAt: Date;
 
-  // ✅ teams
   setTeamId: string | null;
   unsetTeamId: string | null;
 
@@ -65,6 +63,7 @@ export function EquipmentTableRow({
       <>
         <CollapsibleTrigger asChild>
           <TableRow
+            onClick={onSelect}
             className={clsx(
               "cursor-pointer transition-colors",
               open && "bg-muted/20 hover:bg-muted/30",
@@ -83,7 +82,6 @@ export function EquipmentTableRow({
               {equipment.label} (x{equipment.count})
             </TableCell>
 
-            {/* ✅ Affiche la date de pose (SET) au lieu de createdAt */}
             <TableCell onClick={onSelect}>{fmt(equipment.setAt)}</TableCell>
 
             <TableCell className="text-right" onClick={onSelect}>
