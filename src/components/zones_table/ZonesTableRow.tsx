@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useMemo} from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
 import {
   Collapsible,
@@ -10,8 +10,7 @@ import clsx from "clsx";
 
 import type { GetGeometryResponse } from "@/api";
 import { ZonesExpandedContent } from "./ZonesExpandedContent";
-
-const ZONE_COLOR = "#10b981";
+import {getAreaColorById} from "@/components/map/AreaPolyline.tsx";
 
 type Props = {
   zone: GetGeometryResponse;
@@ -19,6 +18,7 @@ type Props = {
   onDelete?: (id: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
+  onDeselect?: () => void;
 };
 
 export function ZonesTableRow({
@@ -27,13 +27,23 @@ export function ZonesTableRow({
   onDelete,
   isSelected = false,
   onSelect,
+  onDeselect,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const color = useMemo(() => getAreaColorById(zone.id), [zone.id]);
 
   const createdDate = zone.createdAt ? new Date(zone.createdAt) : null;
 
+  // Gère l'ouverture/fermeture du collapsible lié à la sélection
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      onSelect?.();
+    } else {
+      onDeselect?.();
+    }
+  };
+
   return (
-    <Collapsible open={open} onOpenChange={setOpen} asChild>
+    <Collapsible open={isSelected} onOpenChange={handleOpenChange} asChild>
       <>
         <CollapsibleTrigger asChild>
           <TableRow
@@ -41,12 +51,11 @@ export function ZonesTableRow({
               "cursor-pointer transition-colors hover:bg-muted",
               isSelected && "bg-red-100"
             )}
-            data-state={open && "selected"}
-            onClick={onSelect}
+            data-state={isSelected && "selected"}
           >
             <TableCell className="font-medium">
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: ZONE_COLOR }} />
+                <div className="w-4 h-4 rounded" style={{ backgroundColor: color }} />
                 {zone.name}
               </div>
             </TableCell>
@@ -59,7 +68,7 @@ export function ZonesTableRow({
               <ChevronDown
                 className={clsx(
                   "inline h-4 w-4 transition-transform",
-                  open && "rotate-180"
+                  isSelected && "rotate-180"
                 )}
               />
             </TableCell>

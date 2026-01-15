@@ -11,17 +11,17 @@ import { toast } from "sonner";
 import { useState } from "react";
 import ListViewer from "@/components/ListViewer";
 import { ProjectForm } from "@/components/projects/ProjectForm";
-import { ExternalLink } from "lucide-react";
 
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 import type { Project, CreateProjectDto, UpdateProjectDto } from "@/api";
- import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_auth/dashboard/projects")({
   component: ProjectsPage,
@@ -53,7 +53,7 @@ function ProjectsPage() {
   // ----------------------------------------------
   const createProject = useMutation({
     mutationFn: (dto: CreateProjectDto) =>
-      api.project.projectControllerCreateV2(dto),
+        api.project.projectControllerCreateV2(dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects", "v2"] });
       toast.success("Projet créé avec succès");
@@ -70,7 +70,7 @@ function ProjectsPage() {
 
   const updateProject = useMutation({
     mutationFn: (payload: { id: string; dto: UpdateProjectDto }) =>
-      api.project.projectControllerUpdateV2(payload.id, payload.dto),
+        api.project.projectControllerUpdateV2(payload.id, payload.dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects", "v2"] });
       toast.success("Projet modifié avec succès");
@@ -104,7 +104,7 @@ function ProjectsPage() {
   // ----------------------------------------------
   // UI local state
   // ----------------------------------------------
-  const [mode, setMode] = useState<"create" | "edit" | null>(null);
+  const [mode, setMode] = useState<"create" | "edit" | "delete" | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const openCreateForm = () => {
@@ -117,8 +117,16 @@ function ProjectsPage() {
     setMode("edit");
   };
 
-  const handleDelete = (project: Project) => {
-    deleteProject.mutate(project.id);
+  const openDeleteConfirm = (project: Project) => {
+    setSelectedProject(project);
+    setMode("delete");
+  };
+
+  const handleDelete = () => {
+    if (!selectedProject) return;
+    deleteProject.mutate(selectedProject.id, {
+      onSuccess: handleFormCancel,
+    });
   };
 
   const handleFormCancel = () => {
@@ -136,8 +144,8 @@ function ProjectsPage() {
 
     if (mode === "edit" && selectedProject) {
       updateProject.mutate(
-        { id: selectedProject.id, dto: data as UpdateProjectDto },
-        { onSuccess: handleFormCancel }
+          { id: selectedProject.id, dto: data as UpdateProjectDto },
+          { onSuccess: handleFormCancel }
       );
     }
   };
@@ -147,49 +155,67 @@ function ProjectsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-full p-4 h-screen">
+      <div className="flex flex-col gap-4 w-full p-4 h-screen">
 
-      <ListViewer
-        items={getProjectsQuery.data || []}
-        getId={(p) => p.id}
-        getLabel={(p) => p.name}
-        title="Projets"
-        filters={["All"]}
-        onAdd={openCreateForm}
-        onEdit={openEditForm}
-        onDelete={handleDelete}
-        renderActions={(p) => (
-          <Button
-            size="icon"
-            variant="secondary"
-            onClick={() =>
-              router.navigate({
-                to: `/editor/$projectId/map`,
-                params: { projectId: p.id },
-              })
+        <ListViewer
+            items={getProjectsQuery.data || []}
+            getId={(p) => p.id}
+            getLabel={(p) => p.name}
+            title="Projets"
+            filters={["All"]}
+            onAdd={openCreateForm}
+            onEdit={openEditForm}
+            onDelete={openDeleteConfirm}
+            onItemClick={(p) =>
+                router.navigate({
+                  to: `/editor/$projectId/map`,
+                  params: { projectId: p.id },
+                })
             }
-          >
-            <ExternalLink className="size-4" />
-          </Button>
-        )}
-      />
+        />
 
-      <Dialog open={mode !== null} onOpenChange={(v) => !v && handleFormCancel()}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {mode === "create" ? "Créer un projet" : "Modifier un projet"}
-            </DialogTitle>
-          </DialogHeader>
+        <Dialog open={mode !== null} onOpenChange={(v) => !v && handleFormCancel()}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {mode === "create" && "Créer un projet"}
+                {mode === "edit" && "Modifier un projet"}
+                {mode === "delete" && "Supprimer un projet"}
+              </DialogTitle>
+            </DialogHeader>
 
-          <ProjectForm
-            mode={mode === "create" ? "create" : "edit"}
-            project={selectedProject}
-            onCancel={handleFormCancel}
-            onSubmit={handleFormSubmit}
-          />
-        </DialogContent>
-      </Dialog>
-    </div>
+            {(mode === "create" || mode === "edit") && (
+                <ProjectForm
+                    mode={mode === "create" ? "create" : "edit"}
+                    project={selectedProject}
+                    onCancel={handleFormCancel}
+                    onSubmit={handleFormSubmit}
+                />
+            )}
+
+            {mode === "delete" && (
+                <div className="space-y-4">
+                  <p>
+                    Êtes-vous sûr de vouloir supprimer le projet{" "}
+                    <strong>{selectedProject?.name}</strong> ?
+                  </p>
+                  <DialogFooter>
+                    <Button className="cursor-pointer" variant="outline" onClick={handleFormCancel}>
+                      Annuler
+                    </Button>
+                    <Button
+                        className="cursor-pointer"
+                        variant="destructive"
+                        type="button"
+                        onClick={handleDelete}
+                    >
+                      Confirmer
+                    </Button>
+                  </DialogFooter>
+                </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
   );
 }

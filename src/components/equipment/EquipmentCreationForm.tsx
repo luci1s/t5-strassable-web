@@ -2,12 +2,13 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useRef } from "react";
+import {useRef, useState} from "react";
 import type {Equipment} from "@/types/geometry.ts";
 import type { LatLngTuple } from "leaflet";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import type {CreateSafetyEquipmentDto} from "@/api";
+import {SelectEquipe} from "@/components/SelectEquipe.tsx";
 
 interface EquipmentCreationFormProps {
     newEquipment: Equipment | null;
@@ -29,6 +30,8 @@ export default function EquipmentCreationForm({
 
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
+    const [setTeamId, setSetTeamId] = useState<string>();
+    const [unsetTeamId, setUnsetTeamId] = useState<string>();
 
     const createSafetyEquipmentMutation = useMutation({
         mutationFn: async (payload: CreateSafetyEquipmentDto) => {
@@ -52,7 +55,7 @@ export default function EquipmentCreationForm({
             ? (newEquipment as LatLngTuple[])
             : [newEquipment as LatLngTuple];
 
-        const dto = {
+        const dto: CreateSafetyEquipmentDto = {
             safetyEquipmentTypeLengthId: selectedSafetyEquipmentTypeLengthId,
             setAt: `${form.get("setDate")}T${form.get("setTime")}`,
             unsetAt: `${form.get("unsetDate")}T${form.get("unsetTime")}`,
@@ -61,6 +64,8 @@ export default function EquipmentCreationForm({
                 longitude: p[1],
                 rank: index,
             })),
+            setTeamId: setTeamId,
+            unsetTeamId: unsetTeamId
         };
 
         await createSafetyEquipmentMutation.mutateAsync(dto);
@@ -80,6 +85,24 @@ export default function EquipmentCreationForm({
 
             <CardContent className="px-4 py-1">
                 <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-1">
+                        <Label>Equipe de pose</Label>
+                        <SelectEquipe
+                            projectId={projectId}
+                            value={setTeamId}
+                            onChange={setSetTeamId}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                        <Label>Equipe de retrait</Label>
+                        <SelectEquipe
+                            projectId={projectId}
+                            value={unsetTeamId}
+                            onChange={setUnsetTeamId}
+                        />
+                    </div>
+
                     <div className="flex flex-col gap-1">
                         <Label>Date de pose</Label>
                         <div className="flex gap-2">

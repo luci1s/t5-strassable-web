@@ -157,7 +157,7 @@ function PlanningPage() {
         {/* Bouton retour */}
         <Button
           variant="outline"
-          className="mb-6"
+          className="mb-6 cursor-pointer"
           onClick={() => navigate({ to: mapUrl })}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -189,7 +189,7 @@ function PlanningPage() {
                 <Button
                   onClick={handleGeneratePlanning}
                   disabled={!selectedEquipeId}
-                  className="w-full"
+                  className="w-full cursor-pointer"
                   size="lg"
                 >
                   <FileText className="mr-2 h-5 w-5" />

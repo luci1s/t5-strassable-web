@@ -124,22 +124,31 @@ function RouteComponent() {
     string | null
   >(null);
 
-  // Wrappers pour convertir "" à null
+  // Wrappers pour convertir "" à null et désélectionner les autres catégories
   const handleSelectCourse = (id: string) => {
     setSelectedCourseIdState(id === "" ? null : id);
     if (id !== "") {
+      setSelectedAreaIdState(null);
+      setSelectedEquipmentIdState(null);
+      setSelectedPoint(null);
       setActiveTab("parcours");
     }
   };
   const handleSelectArea = (id: string) => {
     setSelectedAreaIdState(id === "" ? null : id);
     if (id !== "") {
+      setSelectedCourseIdState(null);
+      setSelectedEquipmentIdState(null);
+      setSelectedPoint(null);
       setActiveTab("zones");
     }
   };
   const handleSelectEquipment = (id: string) => {
     setSelectedEquipmentIdState(id === "" ? null : id);
     if (id !== "") {
+      setSelectedCourseIdState(null);
+      setSelectedAreaIdState(null);
+      setSelectedPoint(null);
       setActiveTab("equipments");
     }
   };
@@ -361,6 +370,10 @@ function RouteComponent() {
   const selectSecurityPoint = (p: InterestPoint | null) => {
     setSelectedPoint(p);
     if (p) {
+      // Désélectionner les autres catégories
+      setSelectedCourseIdState(null);
+      setSelectedAreaIdState(null);
+      setSelectedEquipmentIdState(null);
       setSelectedMode("point");
       setActiveTab("points");
     }
@@ -563,7 +576,7 @@ function RouteComponent() {
             </Button>
 
             <Button
-              className="w-full bg-green-600 hover:bg-green-500"
+              className="w-full bg-green-600 hover:bg-green-500 hover:cursor-pointer"
               onClick={() => navigate({ to: teamUrl })}
             >
               Équipe
@@ -571,7 +584,7 @@ function RouteComponent() {
 
             <Button
               variant="outline"
-              className="w-full"
+              className="w-full hover:cursor-pointer"
               onClick={() => navigate({ to: syncUrl })}
             >
               Synchroniser avec le Mobile

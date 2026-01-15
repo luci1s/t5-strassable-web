@@ -183,6 +183,7 @@ export function PointsEditSheet({
 
         <SheetFooter>
           <Button
+            className='hover:cursor-pointer'
             onClick={() => {
               const dto: UpdatePointToSecureDto = {
                 comment: comment.length ? comment : undefined,

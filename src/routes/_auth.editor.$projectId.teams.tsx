@@ -218,7 +218,7 @@ function RouteComponent() {
     <div className="w-full h-full p-4">
       <div>
         <Link to={mapUrl}>
-          <Button variant="outline" className="m-4">
+          <Button variant="outline" className="m-4 cursor-pointer">
             <ArrowLeft className="w-4 h-4" />
             Retour
           </Button>
@@ -271,10 +271,11 @@ function RouteComponent() {
                 <strong>{selectedTeam?.name}</strong> ?
               </p>
               <DialogFooter>
-                <Button variant="outline" onClick={handleFormCancel}>
+                <Button className='cursor-pointer' variant="outline" onClick={handleFormCancel}>
                   Annuler
                 </Button>
                 <Button
+                  className='cursor-pointer'
                   variant="destructive"
                   type="button"
                   onClick={handleTeamDelete}

@@ -94,7 +94,7 @@ export default function TeamForm({
         </CardContent>
 
         <CardFooter>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full cursor-pointer">
             {team ? "Enregistrer" : "Créer une équipe"}
           </Button>
         </CardFooter>
