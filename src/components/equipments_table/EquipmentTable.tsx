@@ -22,8 +22,8 @@ import { EquipmentEditSheet } from "./EquipmentEditSheet";
 
 type Props = {
   projectId: string;
-  selectedPolylineIndex?: number | null;
-  onSelectPolyline?: (index: number) => void;
+  selectedEquipmentId?: string | null;
+  onSelectEquipment?: (id: string) => void;
 };
 
 export type UiEquipment = {
@@ -92,8 +92,8 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
 
 export function EquipmentTable({ 
   projectId,
-  selectedPolylineIndex,
-  onSelectPolyline
+  selectedEquipmentId,
+  onSelectEquipment
 }: Props) {
   const qc = useQueryClient();
 
@@ -143,10 +143,6 @@ export function EquipmentTable({
     setSheetOpen(true);
   }
 
-  function handleView(id: string) {
-    alert(`Viewing on Map equipment ID: ${id}`);
-  }
-
   function handleDelete(id: string) {
     deleteMutation.mutate(id);
   }
@@ -182,9 +178,8 @@ export function EquipmentTable({
                 equipment={e}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
-                onView={handleView}
-                isSelected={selectedPolylineIndex === index}
-                onSelect={onSelectPolyline ? () => onSelectPolyline(selectedPolylineIndex === index ? -1 : index) : undefined}
+                isSelected={selectedEquipmentId === e.id}
+                onSelect={onSelectEquipment ? () => onSelectEquipment(selectedEquipmentId === e.id ? "" : e.id) : undefined}
               />
             ))}
           </TableBody>
