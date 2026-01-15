@@ -30,6 +30,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { X, Plus } from "lucide-react";
+import { api } from "@/lib/api";
 
 export const Route = createFileRoute("/_auth/dashboard/equipments")({
   component: SafetyEquipmentTypePage,
@@ -62,10 +63,6 @@ interface SafetyEquipmentType {
   lengths: SafetyEquipmentTypeLength[];
 }
 
-const createLengthSchema = z.object({
-  length: z.number().positive("La longueur doit être positive"),
-});
-
 function SafetyEquipmentTypePage() {
   const queryClient = useQueryClient();
 
@@ -74,153 +71,72 @@ function SafetyEquipmentTypePage() {
   const [selectedEquipmentType, setSelectedEquipmentType] =
     useState<SafetyEquipmentType | null>(null);
 
+  // Replace hardcoded data fetching with API call
   const getEquipmentTypeQuery = useQuery({
     queryKey: ["safetyEquipmentType"],
     queryFn: async () => {
-      return [
-        {
-          id: "1",
-          name: "Cône de signalisation",
-          model: "OBSTACLE" as const,
-          createdAt: "2026-01-14T21:58:19.106Z",
-          lengths: [
-            { id: "l1", safetyEquipmentTypeId: "1", length: 0.5, createdAt: "2026-01-14T21:58:19.106Z" },
-            { id: "l2", safetyEquipmentTypeId: "1", length: 0.75, createdAt: "2026-01-14T21:58:19.106Z" },
-            { id: "l3", safetyEquipmentTypeId: "1", length: 1.0, createdAt: "2026-01-14T21:58:19.106Z" },
-          ],
-        },
-        {
-          id: "2",
-          name: "Barrière de sécurité",
-          model: "OBSTACLE" as const,
-          createdAt: "2026-01-14T21:58:19.106Z",
-          lengths: [
-            { id: "l4", safetyEquipmentTypeId: "2", length: 2.0, createdAt: "2026-01-14T21:58:19.106Z" },
-            { id: "l5", safetyEquipmentTypeId: "2", length: 3.0, createdAt: "2026-01-14T21:58:19.106Z" },
-            { id: "l6", safetyEquipmentTypeId: "2", length: 4.0, createdAt: "2026-01-14T21:58:19.106Z" },
-          ],
-        },
-        {
-          id: "3",
-          name: "Véhicule de patrouille",
-          model: "VEHICLE" as const,
-          createdAt: "2026-01-14T21:58:19.106Z",
-          lengths: [
-            { id: "l7", safetyEquipmentTypeId: "3", length: 4.5, createdAt: "2026-01-14T21:58:19.106Z" },
-            { id: "l8", safetyEquipmentTypeId: "3", length: 5.2, createdAt: "2026-01-14T21:58:19.106Z" },
-          ],
-        },
-      ] as SafetyEquipmentType[];
+      const response = await api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2();
+      return response.data;
     },
   });
 
   // ======================================
   // MUTATIONS - Equipment Types
   // ======================================
+  // Replace create mutation with API call
   const createEquipmentTypeMutation = useMutation({
     mutationFn: async (data: SafetyEquipmentTypeFormData) => {
-      const lengths = data.lengths.map((l) => ({ length: parseFloat(l.length) }));
-      return {
-        id: Date.now().toString(),
+      const response = await api.safetyEquipmentType.safetyEquipmentTypeControllerCreateV2({
         name: data.name,
         model: data.model,
-        createdAt: new Date().toISOString(),
-        lengths: lengths.map((l, idx) => ({
-          id: `l${idx}`,
-          safetyEquipmentTypeId: Date.now().toString(),
-          length: l.length,
-          createdAt: new Date().toISOString(),
-        })),
-      };
+        lengths: data.lengths.map((l) => ({ length: parseFloat(l.length) })),
+      });
+      return response.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
     },
   });
 
+  // Update the update mutation to handle name updates and manage lengths
   const updateEquipmentTypeMutation = useMutation({
     mutationFn: async (data: SafetyEquipmentTypeFormData) => {
-      // PATCH /v2/safety-equipment-types/{id}
-      // Body: { name: string }
-      return {
-        id: selectedEquipmentType!.id,
-        name: data.name,
-        model: selectedEquipmentType!.model,
-        createdAt: selectedEquipmentType!.createdAt,
-        lengths: selectedEquipmentType!.lengths,
-      };
+      // Update the name of the safety equipment type
+      await api.safetyEquipmentType.safetyEquipmentTypeControllerUpdateV2(
+        selectedEquipmentType!.id,
+        {
+          name: data.name,
+        }
+      );
+
+      // Determine added and removed lengths
+      const currentLengths = selectedEquipmentType!.lengths.map((l) => l.length);
+      const submittedLengths = data.lengths.map((l) => parseFloat(l.length));
+
+      const lengthsToAdd = submittedLengths.filter((l) => !currentLengths.includes(l));
+      const lengthsToRemove = selectedEquipmentType!.lengths.filter(
+        (l) => !submittedLengths.includes(l.length)
+      );
+
+      // Add new lengths
+      for (const length of lengthsToAdd) {
+        await api.length.lengthControllerCreateV2(selectedEquipmentType!.id, { length });
+      }
+
+      // Remove deleted lengths
+      for (const length of lengthsToRemove) {
+        await api.length.lengthControllerRemoveV2(selectedEquipmentType!.id, length.id);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
     },
   });
 
+  // Replace delete mutation with API call
   const deleteEquipmentTypeMutation = useMutation({
     mutationFn: async (id: string) => {
-      // DELETE /v2/safety-equipment-types/{id}
-      // Retourne 204 No Content
-      return { success: true };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
-    },
-  });
-
-  // ======================================
-  // MUTATIONS - Lengths
-  // ======================================
-  const createLengthMutation = useMutation({
-    mutationFn: async ({
-      safetyEquipmentTypeId,
-      length,
-    }: {
-      safetyEquipmentTypeId: string;
-      length: number;
-    }) => {
-      // POST /v2/safety-equipment-types/{safetyEquipmentTypeId}/lengths
-      // Body: { length: number }
-      return {
-        id: Date.now().toString(),
-        safetyEquipmentTypeId,
-        length,
-        createdAt: new Date().toISOString(),
-      } as SafetyEquipmentTypeLength;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
-    },
-  });
-
-  const updateLengthMutation = useMutation({
-    mutationFn: async ({
-      lengthId,
-      length,
-    }: {
-      lengthId: string;
-      length: number;
-    }) => {
-      // PATCH /v2/safety-equipment-types/{id}/lengths/{lengthId}
-      // Body: { length: number }
-      return {
-        length,
-      };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
-    },
-  });
-
-  const deleteLengthMutation = useMutation({
-    mutationFn: async ({
-      safetyEquipmentTypeId,
-      id,
-    }: {
-      safetyEquipmentTypeId: string;
-      id: string;
-    }) => {
-      // DELETE /v2/safety-equipment-types/{safetyEquipmentTypeId}/lengths/{id}
-      // Retourne 204 No Content
-      return { success: true };
+      await api.safetyEquipmentType.safetyEquipmentTypeControllerRemoveV2(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["safetyEquipmentType"] });
