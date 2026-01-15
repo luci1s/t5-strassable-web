@@ -17,7 +17,6 @@ type Props = {
   parcours: GetGeometryResponse;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
-  onViewMap?: (id: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
 };
@@ -26,7 +25,6 @@ export function ParcoursTableRow({
   parcours,
   onEdit,
   onDelete,
-  onViewMap,
   isSelected = false,
   onSelect,
 }: Props) {
@@ -78,7 +76,6 @@ export function ParcoursTableRow({
                 parcours={parcours}
                 onEdit={onEdit}
                 onDelete={onDelete}
-                onViewMap={onViewMap}
               />
             </TableCell>
           </TableRow>

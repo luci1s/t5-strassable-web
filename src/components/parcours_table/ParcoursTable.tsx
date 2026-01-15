@@ -111,7 +111,6 @@ export function ParcoursTable({
                 parcours={p}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
-                onViewMap={handleView}
                 isSelected={selectedCourseId === p.id}
                 onSelect={onSelectCourse ? () => onSelectCourse(p.id === selectedCourseId ? "" : p.id) : undefined}
               />

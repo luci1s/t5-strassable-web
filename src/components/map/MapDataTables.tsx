@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 
 import { EquipmentTable } from "@/components/equipments_table/EquipmentTable";
 import { ParcoursTable } from "@/components/parcours_table/ParcoursTable";
+import { ZonesTable } from "@/components/zones_table/ZonesTable";
 import { PointsTable } from "@/components/point_table/PointsTable";
 
 import type { LatLngTuple } from "leaflet";
@@ -69,7 +70,11 @@ export function MapDataTables({
           </TabsContent>
 
           <TabsContent value="zones">
-            <Card className="p-4">Zones table</Card>
+            <ZonesTable 
+              projectId={projectId}
+              selectedAreaId={selectedAreaId}
+              onSelectArea={onSelectArea}
+            />
           </TabsContent>
 
           <TabsContent value="points">
