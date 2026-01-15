@@ -18,6 +18,11 @@ export const authClient = createAuthClient({
                     type: "string",
                     returned: true,
                 },
+                phone: {
+                    type: "string",
+                    returned: true,
+                    required: false,
+                },
             },
         },
     },
