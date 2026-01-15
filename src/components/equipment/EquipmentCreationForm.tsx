@@ -39,6 +39,8 @@ export default function EquipmentCreationForm({
         },
     });
 
+    if (!newEquipment) return;
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 

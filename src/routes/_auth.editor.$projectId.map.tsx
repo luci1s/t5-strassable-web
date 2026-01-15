@@ -16,9 +16,9 @@ import type {
   GetAttentionPointsResponse as AttentionPoint,
   GetGeometryResponse,
   GetAllSafetyEquipmentsResponse,
-  GetSafetyEquipmentTypeResponse,
+  GetSafetyEquipmentTypeResponse, UpdatePointToSecureDto,
 } from "@/api";
-import { useQuery } from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
+  const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<
     "equipments" | "parcours" | "zones" | "points"
@@ -126,6 +127,15 @@ function RouteComponent() {
         ? rawInterestPoints.filter((p) => p.isTreated)
         : rawInterestPoints.filter((p) => !p.isTreated);
 
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, dto }: { id: string; dto: UpdatePointToSecureDto }) =>
+        api.pointToSecure.pointToSecureControllerUpdateV2(projectId, id, dto),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["pointsToSecure", projectId] });
+      setEditedPoint(null);
+    },
+  });
+
   /** ---------- POINTS D'ATTENTION ---------- */
   const { data: attentionPointListData } = useQuery({
     queryKey: ["attentionPoints", projectId],
@@ -206,13 +216,20 @@ function RouteComponent() {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
   };
 
-  const handleValidate = () => {
+  const handleValidate = async () => {
+    if (drawingMode == 'editPoint') {
+      if (!editedPoint) return;
+      await updateMutation.mutateAsync({ id: editedPoint.id, dto: { point: { latitude: editedPoint.point.latitude, longitude: editedPoint.point.longitude }}});
+    }
+
     setRedoStack([]);
     setUndoStack([]);
     setNewCourse([]);
     setNewArea([]);
     setNewPolyline([]);
     setDrawingMode(null);
+
+
   };
 
   const handleCancel = () => {
@@ -221,6 +238,7 @@ function RouteComponent() {
     setNewCourse([]);
     setNewArea([]);
     setNewPolyline([]);
+    setEditedPoint(null);
     setDrawingMode(null);
   };
 
@@ -469,6 +487,7 @@ function RouteComponent() {
           <div className="w-full h-3/4">
             <Map
               drawingMode={drawingMode}
+              setDrawingMode={setDrawingMode}
               searchPosition={searchPosition}
               securityPointPosition={securityPointPosition}
               newCourse={newCourse}
