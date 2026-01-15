@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Play, Pause, Calendar, Power } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +30,8 @@ type TimelineProps = {
   projectStart: string;
   projectEnd: string;
   equipments: GetAllSafetyEquipmentsResponse[];
+  isPlaying: boolean;
+  setIsPlaying: (isPlaying: boolean) => void;
   onActiveSafetyEquipmentsChange: (
     filteredEquipments: GetAllSafetyEquipmentsResponse[]
   ) => void;
@@ -48,13 +50,14 @@ export function Timeline({
   projectEnd,
   equipments,
   onActiveSafetyEquipmentsChange,
+  isPlaying,
+  setIsPlaying
 }: TimelineProps) {
   const startDate = new Date(projectStart);
   const endDate = new Date(projectEnd);
   const totalDuration = endDate.getTime() - startDate.getTime();
 
   const [currentTime, setCurrentTime] = useState<Date>(startDate);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<TimelineSpeed>("1h");
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [isTimelineActive, setIsTimelineActive] = useState(false);
