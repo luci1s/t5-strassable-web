@@ -64,7 +64,7 @@ export function ZonesExpandedContent({
         <Button
           variant="outline"
           onClick={() => onEdit?.(zone.id)}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 hover:cursor-pointer"
         >
           <Edit className="w-4 h-4" />
           Modifier
@@ -73,7 +73,7 @@ export function ZonesExpandedContent({
         <Button
           variant="destructive"
           onClick={() => onDelete?.(zone.id)}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 hover:cursor-pointer"
         >
           <Trash2 className="w-4 h-4" />
           Supprimer

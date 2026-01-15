@@ -56,7 +56,7 @@ export function EquipmentExpandedContent({
           <Button
             variant="outline"
             onClick={() => onEdit?.(equipment.id)}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 hover:cursor-pointer"
           >
             <Edit className="w-4 h-4" />
             Modifier
@@ -65,7 +65,7 @@ export function EquipmentExpandedContent({
           <Button
             variant="destructive"
             onClick={() => onDelete?.(equipment.id)}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 hover:cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
             Supprimer

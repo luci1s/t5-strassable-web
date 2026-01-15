@@ -299,6 +299,7 @@ function SafetyEquipmentTypePage() {
                     variant="outline"
                     size="sm"
                     onClick={() => append({ length: "" })}
+                    className='cursor-pointer'
                   >
                     <Plus className="size-4 mr-1" />
                     Ajouter
@@ -328,6 +329,7 @@ function SafetyEquipmentTypePage() {
                       <Button
                         type="button"
                         variant="destructive"
+                        className='cursor-pointer'
                         size="icon"
                         onClick={() => remove(index)}
                         disabled={fields.length === 1}
@@ -346,13 +348,14 @@ function SafetyEquipmentTypePage() {
 
               <DialogFooter className="gap-2">
                 <Button
+                  className='cursor-pointer'
                   type="button"
                   variant="outline"
                   onClick={handleFormCancel}
                 >
                   Annuler
                 </Button>
-                <Button type="submit">
+                <Button className='cursor-pointer' type="submit">
                   {mode === "create" ? "Créer" : "Modifier"}
                 </Button>
               </DialogFooter>
