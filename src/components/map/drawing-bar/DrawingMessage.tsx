@@ -1,4 +1,4 @@
-import {CircleAlert, MapPin, SquareDashedMousePointer, Waypoints} from "lucide-react";
+import {CircleAlert, Fence, MapPin, SquareDashedMousePointer, Waypoints, Car} from "lucide-react";
 
 interface DrawingMessageProps {
     warning: string | null;
@@ -10,8 +10,11 @@ export default function DrawingMessage({ warning, drawingMode } : DrawingMessage
         switch (drawingMode) {
             case 'course': return 'Parcours';
             case 'area': return 'Zone';
-            case 'createPoint': return 'Création point';
-            case 'editPoint': return 'Édition point';
+            case 'createPoint': return 'Point (création)';
+            case 'editPoint': return 'Point (édition)';
+            case 'polylineEquipment': return 'Obstacle';
+            case 'vehicleEquipment': return 'Véhicule';
+            case 'attentionPoint': return 'Point d\'attention';
             default: return drawingMode;
         }
     };
@@ -29,6 +32,9 @@ export default function DrawingMessage({ warning, drawingMode } : DrawingMessage
                         { drawingMode == 'course' && <Waypoints size={20} />}
                         { drawingMode == 'area' && <SquareDashedMousePointer />}
                         { (drawingMode == 'createPoint' || drawingMode == 'editPoint') && <MapPin />}
+                        { drawingMode == 'polylineEquipment' && <Fence />}
+                        { drawingMode == 'vehicleEquipment' && <Car />}
+                        { drawingMode == 'attentionPoint' && <CircleAlert />}
                         <p className="text-sm">Mode {getModeLabel()}</p>
                     </div>
             }

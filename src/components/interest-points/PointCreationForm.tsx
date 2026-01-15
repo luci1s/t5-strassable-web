@@ -44,7 +44,7 @@ export default function PointCreationForm({
   // Récupération des types d'équipements de sécurité
   const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(),
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
 
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =

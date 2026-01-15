@@ -32,6 +32,8 @@ type Props = {
   selectedPoint: PointToSecure | null;
   setSelectedPoint: (p: PointToSecure | null) => void;
   onViewPosition: (pos: LatLngTuple) => void;
+  statusFilter: "all" | "traite" | "non_traite";
+  onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 };
 
 export function PointsTable({
@@ -39,12 +41,10 @@ export function PointsTable({
   selectedPoint,
   setSelectedPoint,
   onViewPosition,
+  statusFilter,
+  onStatusFilterChange,
 }: Props) {
   const queryClient = useQueryClient();
-
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "traite" | "non_traite"
-  >("all");
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetPointId, setSheetPointId] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export function PointsTable({
   /** Types d’équipements (pour le select) */
   const { data: typesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(), // si ton nom diffère, adapte
+    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
@@ -120,7 +120,7 @@ export function PointsTable({
           <Select
             value={statusFilter}
             onValueChange={(v) =>
-              setStatusFilter(v as "all" | "traite" | "non_traite")
+              onStatusFilterChange(v as "all" | "traite" | "non_traite")
             }
           >
             <SelectTrigger className="w-44">
@@ -139,7 +139,6 @@ export function PointsTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-12" />
-              <TableHead>Localisation</TableHead>
               <TableHead>Type équipement</TableHead>
               <TableHead className="w-12" />
             </TableRow>

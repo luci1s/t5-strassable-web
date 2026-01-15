@@ -21,8 +21,10 @@ export function MapDataTables({
   onSelectCourse,
   selectedAreaId,
   onSelectArea,
-  selectedPolylineIndex,
-  onSelectPolyline,
+  selectedEquipmentId,
+  onSelectEquipment,
+  statusFilter,
+  onStatusFilterChange,
 }: {
   projectId: string;
   selectedPoint: PointToSecure | null;
@@ -34,8 +36,10 @@ export function MapDataTables({
   onSelectCourse: (id: string) => void;
   selectedAreaId: string | null;
   onSelectArea: (id: string) => void;
-  selectedPolylineIndex: number | null;
-  onSelectPolyline: (index: number) => void;
+  selectedEquipmentId: string | null;
+  onSelectEquipment: (id: string) => void;
+  statusFilter: "all" | "traite" | "non_traite";
+  onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 }) {
   return (
     <div className="flex-1 min-h-0 overflow-auto">
@@ -51,8 +55,8 @@ export function MapDataTables({
           <TabsContent value="equipments">
             <EquipmentTable 
               projectId={projectId}
-              selectedPolylineIndex={selectedPolylineIndex}
-              onSelectPolyline={onSelectPolyline}
+              selectedEquipmentId={selectedEquipmentId}
+              onSelectEquipment={onSelectEquipment}
             />
           </TabsContent>
 
@@ -74,6 +78,8 @@ export function MapDataTables({
               selectedPoint={selectedPoint}
               setSelectedPoint={setSelectedPoint}
               onViewPosition={onViewPosition}
+              statusFilter={statusFilter}
+              onStatusFilterChange={onStatusFilterChange}
             />
           </TabsContent>
         </Tabs>

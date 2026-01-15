@@ -58,7 +58,7 @@ export default function DrawingBar({
             </div>
             <DrawingMessage warning={warning} drawingMode={drawingMode}/>
             <div>
-                { (drawingMode == 'area') &&
+                { (drawingMode == 'area' || drawingMode == 'editPoint') &&
                     <CancelValidButtons handleCancel={handleCancel} handleValidate={handleValidate}/>
                 }
                 { (drawingMode == 'createPoint') &&
