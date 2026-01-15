@@ -31,27 +31,6 @@ export const Route = createFileRoute("/_auth/editor/$projectId/map")({
   component: RouteComponent,
 });
 
-function safetyEquipmentsToPolylines(
-  safetyEquipments: GetAllSafetyEquipmentsResponse[]
-): LatLngTuple[][] {
-  return safetyEquipments
-    .map((equipment) => {
-      const points = equipment.safetyEquipmentPoints;
-      if (!points || points.length === 0) return null;
-
-      const coordinates: LatLngTuple[] = points
-        .filter(
-          (p) =>
-            p.point?.latitude !== undefined && p.point?.longitude !== undefined
-        )
-        .sort((a, b) => a.rank - b.rank)
-        .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
-
-      return coordinates.length > 0 ? coordinates : null;
-    })
-    .filter((polyline): polyline is LatLngTuple[] => polyline !== null);
-}
-
 function RouteComponent() {
   const { projectId } = Route.useParams();
   const queryClient = useQueryClient();
@@ -68,10 +47,10 @@ function RouteComponent() {
   const [securityPointPosition, setSecurityPointPosition] =
     useState<LatLngTuple | null>(null);
 
-  // affichage équipements => source API
-  const [polylines, setPolylines] = useState<GetAllSafetyEquipmentsResponse[]>(
-    []
-  );
+  // affichage équipements type obstacles
+  const [equipments, setEquipments] = useState<GetAllSafetyEquipmentsResponse[]>([]);
+  const polylines = equipments.filter((equipment) => equipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'OBSTACLE');
+  const vehicles = equipments.filter((equipment) => equipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'VEHICLE');
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
@@ -412,7 +391,7 @@ function RouteComponent() {
 
   const handleActiveSafetyEquipmentsChange = useCallback(
     (activeSafetyEquipments: GetAllSafetyEquipmentsResponse[]) => {
-      setPolylines(activeSafetyEquipments);
+      setEquipments(activeSafetyEquipments);
     },
     []
   );
@@ -594,11 +573,12 @@ function RouteComponent() {
               editedPoint={editedPoint}
               setEditedPoint={setEditedPoint}
               projectId={projectId}
-              polylines={polylines}
               equipmentIdToPolyline={equipmentIdToPolyline}
               equipmentIdToVehiclePosition={equipmentIdToVehiclePosition}
               courses={courses}
               areas={areas}
+              polylines={polylines}
+              vehicles={vehicles}
               newVehicle={newVehicle}
               setNewVehicle={setNewVehicle}
               attentionPoints={attentionPoints}
