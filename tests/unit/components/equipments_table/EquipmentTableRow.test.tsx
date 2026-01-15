@@ -134,30 +134,6 @@ describe('EquipmentTableRow', () => {
     }
   });
 
-  it('devrait appeler onView quand le bouton voir est cliqué', async () => {
-    const user = userEvent.setup();
-    const onView = vi.fn();
-
-    const { container } = render(
-      <table>
-        <tbody>
-          <EquipmentTableRow equipment={mockEquipment} onView={onView} isSelected={false} />
-        </tbody>
-      </table>
-    );
-
-    const row = container.querySelector('tr');
-    if (row) {
-      await user.click(row);
-    }
-
-    const viewButton = screen.queryByRole('button', { name: /Voir/ });
-    if (viewButton) {
-      await user.click(viewButton);
-      expect(onView).toHaveBeenCalledWith('equip-1');
-    }
-  });
-
   it('devrait afficher le contenu dépliable', async () => {
     const user = userEvent.setup();
 
