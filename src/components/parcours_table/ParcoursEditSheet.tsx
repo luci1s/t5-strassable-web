@@ -185,7 +185,7 @@ export function ParcoursEditSheet({
         </div>
 
         <SheetFooter>
-          <Button onClick={submit} disabled={saving || (isRoute && !startAt)}>
+          <Button className='hover:cursor-pointer' onClick={submit} disabled={saving || (isRoute && !startAt)}>
             {saving ? "Sauvegarde..." : "Sauvegarder"}
           </Button>
         </SheetFooter>

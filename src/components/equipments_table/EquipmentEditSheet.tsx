@@ -264,6 +264,7 @@ export function EquipmentEditSheet({
 
         <SheetFooter>
           <Button
+            className='hover:cursor-pointer'
             disabled={updateMutation.isPending}
             onClick={() => updateMutation.mutate()}
           >

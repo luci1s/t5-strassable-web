@@ -4,13 +4,6 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
 import { ScrollArea } from "./ui/scroll-area";
 
 type ListViewerProps<T> = {
@@ -25,6 +18,7 @@ type ListViewerProps<T> = {
   onAdd?: () => void;
   onEdit?: (item: T) => void;
   onDelete?: (item: T) => void;
+  onItemClick?: (item: T) => void;
 
   // ✅ NEW: custom per-item actions (optional)
   renderActions?: (item: T) => React.ReactNode;
@@ -43,6 +37,7 @@ export default function ListViewer<T>({
   onEdit,
   onDelete,
   renderActions,
+  onItemClick
 }: ListViewerProps<T>) {
   const [selectedFilter, setSelectedFilter] = useState(filters[0]);
 
@@ -65,7 +60,7 @@ export default function ListViewer<T>({
         </h1>
 
         <div className="flex items-center gap-3">
-          <Button onClick={onAdd}>Ajouter</Button>
+          <Button className='cursor-pointer' onClick={onAdd}>Ajouter</Button>
 
           {/* J'ai mis en commentaire pcq ce n'est plus utile
           
@@ -95,10 +90,14 @@ export default function ListViewer<T>({
             const avatarLetters = getAvatarLetters?.(item);
 
             return (
-              <div
-                key={id}
-                className="w-full rounded-xl border bg-card text-card-foreground shadow p-4 flex items-center justify-between "
-              >
+                <div
+                    key={id}
+                    className={cn(
+                        "w-full rounded-xl border bg-card text-card-foreground shadow p-4 flex items-center justify-between",
+                        onItemClick && "cursor-pointer hover:bg-accent transition-colors"
+                    )}
+                    onClick={() => onItemClick?.(item)}
+                >
                 {/* LEFT */}
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   {showAvatar && (
@@ -119,7 +118,11 @@ export default function ListViewer<T>({
                     <Button
                       size="icon"
                       variant="outline"
-                      onClick={() => onEdit(item)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onEdit(item)
+                      }}
+                      className='cursor-pointer'
                     >
                       <Pencil className="size-4" />
                     </Button>
@@ -129,7 +132,11 @@ export default function ListViewer<T>({
                     <Button
                       size="icon"
                       variant="destructive"
-                      onClick={() => onDelete(item)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onDelete(item)
+                      }}
+                      className='cursor-pointer'
                     >
                       <Trash2 className="size-4" />
                     </Button>

@@ -76,7 +76,7 @@ function AppConnectPage() {
             type="button"
             className="
                   bg-blue-600 text-white font-medium px-6 py-3
-                  rounded-xl shadow hover:bg-blue-700 transition
+                  rounded-xl shadow hover:bg-blue-700 transition hover:cursor-pointer
                 "
           >
             Envoyer
@@ -86,7 +86,7 @@ function AppConnectPage() {
             type="button"
             className="
                   bg-green-600 text-white font-medium px-6 py-3
-                  rounded-xl shadow hover:bg-green-700 transition
+                  rounded-xl shadow hover:bg-green-700 transition hover:cursor-pointer
                 "
           >
             Recevoir
@@ -96,7 +96,7 @@ function AppConnectPage() {
               type="button"
               className="
                   bg-red-600 text-white font-medium px-6 py-3
-                  rounded-xl shadow hover:bg-red-700 transition
+                  rounded-xl shadow hover:bg-red-700 transition hover:cursor-pointer
                 "
           >
             Envoyer le planning
