@@ -206,4 +206,49 @@ describe('EquipmentTableRow', () => {
     expect(screen.getByText(/Barrière \(x3\)/)).toBeInTheDocument();
     expect(screen.getByText(/Clôture \(x5\)/)).toBeInTheDocument();
   });
+
+  it('devrait appeler onSelect quand la ligne est cliquée', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+
+    const { container } = render(
+      <table>
+        <tbody>
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} onSelect={onSelect} />
+        </tbody>
+      </table>
+    );
+
+    const row = container.querySelector('tr');
+    if (row) {
+      await user.click(row);
+      expect(onSelect).toHaveBeenCalled();
+    }
+  });
+
+  it('devrait afficher le background rouge quand isSelected est true', () => {
+    const { container } = render(
+      <table>
+        <tbody>
+          <EquipmentTableRow equipment={mockEquipment} isSelected={true} />
+        </tbody>
+      </table>
+    );
+
+    const row = container.querySelector('tr');
+    expect(row).toHaveClass('bg-red-100');
+  });
+
+  it('devrait afficher le background normal quand isSelected est false', () => {
+    const { container } = render(
+      <table>
+        <tbody>
+          <EquipmentTableRow equipment={mockEquipment} isSelected={false} />
+        </tbody>
+      </table>
+    );
+
+    const row = container.querySelector('tr');
+    expect(row).not.toHaveClass('bg-red-100');
+  });
 });

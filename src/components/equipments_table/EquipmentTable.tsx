@@ -143,10 +143,6 @@ export function EquipmentTable({
     setSheetOpen(true);
   }
 
-  function handleView(id: string) {
-    alert(`Viewing on Map equipment ID: ${id}`);
-  }
-
   function handleDelete(id: string) {
     deleteMutation.mutate(id);
   }

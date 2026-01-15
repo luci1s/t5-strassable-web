@@ -344,4 +344,41 @@ describe('EquipmentPolyline', () => {
       expect(polylines.length).toBe(3);
     });
   });
+
+  describe('Sélection bidirectionnelle', () => {
+    it('devrait accepter la prop isSelected', () => {
+      const { container } = renderWithProviders(
+        <EquipmentPolyline positions={mockEquipment} isSelected={true} />
+      );
+
+      const polylines = container.querySelectorAll('[data-testid="polyline"]');
+      expect(polylines.length).toBe(3);
+    });
+
+    it('devrait accepter la prop onSelect', () => {
+      const mockOnSelect = () => {};
+      const { container } = renderWithProviders(
+        <EquipmentPolyline positions={mockEquipment} onSelect={mockOnSelect} />
+      );
+
+      const polylines = container.querySelectorAll('[data-testid="polyline"]');
+      expect(polylines.length).toBe(3);
+    });
+
+    it('devrait afficher les polylignes avec isSelected={true} et isSelected={false}', () => {
+      const { rerender, container: container1 } = renderWithProviders(
+        <EquipmentPolyline positions={mockEquipment} isSelected={false} />
+      );
+
+      let polylines = container1.querySelectorAll('[data-testid="polyline"]');
+      expect(polylines.length).toBe(3);
+
+      rerender(
+        <EquipmentPolyline positions={mockEquipment} isSelected={true} />
+      );
+
+      polylines = container1.querySelectorAll('[data-testid="polyline"]');
+      expect(polylines.length).toBe(3);
+    });
+  });
 });

@@ -86,18 +86,24 @@ function RouteComponent() {
   const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(null);
   const [selectedEquipmentIdState, setSelectedEquipmentIdState] = useState<string | null>(null);
 
-  // Wrappers pour convertir "" à null et -1 à null
+  // Wrappers pour convertir "" à null
   const handleSelectCourse = (id: string) => {
     setSelectedCourseIdState(id === "" ? null : id);
-    if (id !== "") setActiveTab("parcours");
+    if (id !== "") {
+      setActiveTab("parcours");
+    }
   };
   const handleSelectArea = (id: string) => {
     setSelectedAreaIdState(id === "" ? null : id);
-    if (id !== "") setActiveTab("zones");
+    if (id !== "") {
+      setActiveTab("zones");
+    }
   };
   const handleSelectEquipment = (id: string) => {
     setSelectedEquipmentIdState(id === "" ? null : id);
-    if (id !== "") setActiveTab("equipments");
+    if (id !== "") {
+      setActiveTab("equipments");
+    }
   };
 
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
@@ -182,47 +188,29 @@ function RouteComponent() {
 
   const obstacleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'OBSTACLE');
   const vehicleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'VEHICLE');
-  const vehicleEquipmentsPoints: LatLngTuple[] = vehicleEquipments.flatMap((vehicleEquipment) =>
-      vehicleEquipment.safetyEquipmentPoints.map((point) => [point.point.latitude, point.point.longitude] as LatLngTuple)
-  );
 
-  const polylinesFromApi: LatLngTuple[][] = obstacleEquipments.map((se: any) =>
-    (se.safetyEquipmentPoints ?? [])
+  // Map equipment ID to polyline coordinates - include ALL equipment with coordinates
+  const equipmentIdToPolyline: { [key: string]: LatLngTuple[] } = {};
+  safetyEquipments.forEach((se: any) => {
+    const coordinates = (se.safetyEquipmentPoints ?? [])
       .slice()
       .sort((a: any, b: any) => a.rank - b.rank)
-      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple)
-  );
-
-  // Mapping entre index de polyline et ID d'équipement (obstacles uniquement)
-  const polylineIndexToEquipmentId: Record<number, string> = {};
-  obstacleEquipments.forEach((eq, index) => {
-    polylineIndexToEquipmentId[index] = eq.id;
+      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple);
+    if (coordinates.length > 0) {
+      equipmentIdToPolyline[se.id] = coordinates;
+    }
   });
 
-  // Convertir l'ID d'équipement sélectionné en index de polyline
-  const selectedPolylineIndex = selectedEquipmentIdState 
-    ? Object.entries(polylineIndexToEquipmentId).find(([_, id]) => id === selectedEquipmentIdState)?.[0]
-    : null;
-  const selectedPolylineIndexNumber = selectedPolylineIndex !== null && selectedPolylineIndex !== undefined
-    ? parseInt(selectedPolylineIndex)
-    : null;
-
-  // Handler pour convertir l'index de polyline en ID d'équipement
-  const handleSelectPolyline = (index: number) => {
-    if (index === -1) {
-      handleSelectEquipment("");
-    } else {
-      const equipmentId = polylineIndexToEquipmentId[index];
-      if (equipmentId) {
-        handleSelectEquipment(equipmentId);
-      }
+  // Map equipment ID to vehicle position (for VEHICLE equipments)
+  const equipmentIdToVehiclePosition: { [key: string]: LatLngTuple } = {};
+  vehicleEquipments.forEach((se: any) => {
+    const point = se.safetyEquipmentPoints?.[0]?.point;
+    if (point) {
+      equipmentIdToVehiclePosition[se.id] = [point.latitude, point.longitude];
     }
-  };
+  });
 
-  useEffect(() => {
-    setPolylines(polylinesFromApi);
-    setVehicles(vehicleEquipmentsPoints);
-  }, [safetyEquipmentsRes?.data]);
+  const polylinesFromApi: LatLngTuple[][] = Object.values(equipmentIdToPolyline);
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -476,12 +464,19 @@ function RouteComponent() {
               <FileDown /> Planning
             </Button>
 
-            <Button className="w-full">
-              <Link to={teamUrl}>Équipe</Link>
+            <Button 
+              className="w-full bg-green-600 hover:bg-green-500"
+              onClick={() => navigate({ to: teamUrl })}
+            >
+              Équipe
             </Button>
 
-            <Button variant={"outline"} className="w-full">
-              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
+            <Button 
+              variant="outline" 
+              className="w-full"
+              onClick={() => navigate({ to: syncUrl })}
+            >
+              Synchroniser avec le Mobile
             </Button>
           </div>
         </div>
@@ -519,9 +514,10 @@ function RouteComponent() {
               setEditedPoint={setEditedPoint}
               projectId={projectId}
               polylines={polylines}
+              equipmentIdToPolyline={equipmentIdToPolyline}
+              equipmentIdToVehiclePosition={equipmentIdToVehiclePosition}
               courses={courses}
               areas={areas}
-              vehicles={vehicles}
               newVehicle={newVehicle}
               setNewVehicle={setNewVehicle}
               attentionPoints={attentionPoints}
@@ -531,8 +527,8 @@ function RouteComponent() {
               onSelectCourse={handleSelectCourse}
               selectedAreaId={selectedAreaIdState}
               onSelectArea={handleSelectArea}
-              selectedPolylineIndex={selectedPolylineIndexNumber}
-              onSelectPolyline={handleSelectPolyline}
+              selectedEquipmentId={selectedEquipmentIdState}
+              onSelectEquipment={handleSelectEquipment}
             />
           </div>
 

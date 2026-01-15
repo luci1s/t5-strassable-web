@@ -24,6 +24,9 @@ export default function EquipmentCreationForm({
     projectId,
     selectedSafetyEquipmentTypeLengthId
 }: EquipmentCreationFormProps) {
+    // ✅ Check AVANT les hooks
+    if (!newEquipment) return null;
+
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
 
