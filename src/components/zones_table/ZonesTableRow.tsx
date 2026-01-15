@@ -10,7 +10,7 @@ import clsx from "clsx";
 
 import type { GetGeometryResponse } from "@/api";
 import { ZonesExpandedContent } from "./ZonesExpandedContent";
-import {getCourseColorById} from "@/components/map/CoursePolyline.tsx";
+import {getAreaColorById} from "@/components/map/AreaPolyline.tsx";
 
 type Props = {
   zone: GetGeometryResponse;
@@ -29,7 +29,7 @@ export function ZonesTableRow({
   onSelect,
   onDeselect,
 }: Props) {
-  const color = useMemo(() => getCourseColorById(zone.id), [zone.id]);
+  const color = useMemo(() => getAreaColorById(zone.id), [zone.id]);
 
   const createdDate = zone.createdAt ? new Date(zone.createdAt) : null;
 
