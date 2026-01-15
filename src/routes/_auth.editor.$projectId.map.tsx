@@ -354,6 +354,14 @@ function RouteComponent() {
   };
 
   const handleButtonClick = () => {
+    // Deselect all elements when entering drawing mode
+    setSelectedCourseIdState(null);
+    setSelectedAreaIdState(null);
+    setSelectedEquipmentIdState(null);
+    setSelectedPoint(null);
+    setDrawingMode(null);
+    setEditedPoint(null);
+
     if (selectedMode === "point") {
       setDrawingMode("createPoint");
     } else if (selectedMode === "course") {
