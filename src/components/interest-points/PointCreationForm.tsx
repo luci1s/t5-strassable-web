@@ -2,11 +2,15 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import type {
   CreatePointToSecureDto,
   GetSafetyEquipmentTypeResponse,
 } from "@/api";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +38,7 @@ export default function PointCreationForm({
   projectId: string;
 }) {
   const queryClient = useQueryClient();
+  const { showError } = useError();
   const formRef = useRef<HTMLFormElement>(null);
 
   const [isTreated, setIsTreated] = useState<boolean>(false);
@@ -42,10 +47,15 @@ export default function PointCreationForm({
   >(undefined);
 
   // Récupération des types d'équipements de sécurité
-  const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-  });
+  const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
 
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyEquipmentTypesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
@@ -65,6 +75,16 @@ export default function PointCreationForm({
 
       setNewPointPosition(null);
       setDrawingMode(null);
+      
+      toast.success("Point créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreatePoint");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer le point"
+      );
+      showError(errorInfo);
     },
   });
 

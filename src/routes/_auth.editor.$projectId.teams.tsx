@@ -2,6 +2,7 @@ import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api.ts";
 import { authClient } from "@/lib/auth-client.ts";
 import {
@@ -48,46 +49,61 @@ function RouteComponent() {
   /**
    * USERS (via authClient.admin pour avoir la liste globale)
    */
-  const getUsersQuery = useQuery({
-    queryKey: ["getUsers"],
-    queryFn: async () =>
-      await authClient.admin.listUsers({
-        query: {
-          sortBy: "name",
-          sortDirection: "desc",
-          filterField: "role",
-          filterValue: "user",
-          filterOperator: "eq",
-        },
-      }),
-  });
+  const getUsersQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getUsers"],
+      queryFn: async () =>
+        await authClient.admin.listUsers({
+          query: {
+            sortBy: "name",
+            sortDirection: "desc",
+            filterField: "role",
+            filterValue: "user",
+            filterOperator: "eq",
+          },
+        }),
+      retry: 0,
+    }),
+    "GetUsers",
+    "Impossible de charger les utilisateurs"
+  );
 
   /**
    * GET TEAM WITH MEMBERS (récupère la team avec sa liste de users)
    */
-  const getTeamDetailQuery = useQuery({
-    queryKey: ["getTeamDetail", selectedProjectId, selectedTeam?.id],
-    enabled: !!selectedProjectId && !!selectedTeam?.id,
-    queryFn: async () => {
-      const res = await api.team.teamControllerFindOneV2(
-        selectedProjectId!,
-        selectedTeam!.id
-      );
-      return res.data;
-    },
-  });
+  const getTeamDetailQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getTeamDetail", selectedProjectId, selectedTeam?.id],
+      enabled: !!selectedProjectId && !!selectedTeam?.id,
+      queryFn: async () => {
+        const res = await api.team.teamControllerFindOneV2(
+          selectedProjectId!,
+          selectedTeam!.id
+        );
+        return res.data;
+      },
+      retry: 0,
+    }),
+    "GetTeamDetail",
+    "Impossible de charger les d\u00e9tails de l'\u00e9quipe"
+  );
 
   /**
    * TEAMS (V2 = sous /projects/{projectId})
    */
-  const getTeamsQuery = useQuery({
-    queryKey: ["getTeamsV2", selectedProjectId],
-    enabled: !!selectedProjectId,
-    queryFn: async () => {
-      const res = await api.team.teamControllerFindAllV2(selectedProjectId!);
-      return res.data;
-    },
-  });
+  const getTeamsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getTeamsV2", selectedProjectId],
+      enabled: !!selectedProjectId,
+      queryFn: async () => {
+        const res = await api.team.teamControllerFindAllV2(selectedProjectId!);
+        return res.data;
+      },
+      retry: 0,
+    }),
+    "GetTeams",
+    "Impossible de charger les \u00e9quipes"
+  );
 
   const createTeamMutation = useMutation({
     mutationFn: async (dto: CreateTeamDto) =>
@@ -161,11 +177,11 @@ function RouteComponent() {
       createTeamMutation.mutate(dto, { onSuccess: handleFormCancel });
     } else if (mode === "updateTeam" && selectedTeam) {
       // Déterminer les membres à ajouter et à supprimer
-      const currentMembers = getTeamDetailQuery.data?.users?.map((u) => u.id) || [];
+      const currentMembers = getTeamDetailQuery.data?.users?.map((u: any) => u.id) || [];
       const newMembers = data.memberIds;
 
-      const addMembers = newMembers.filter((id) => !currentMembers.includes(id));
-      const removeMembers = currentMembers.filter((id) => !newMembers.includes(id));
+      const addMembers = newMembers.filter((id: any) => !currentMembers.includes(id));
+      const removeMembers = currentMembers.filter((id: any) => !newMembers.includes(id));
 
       const dto: UpdateTeamDto = {
         name: data.name,
@@ -213,11 +229,11 @@ function RouteComponent() {
             title="Equipes"
             showAvatar={false}
             items={getTeamsQuery.data || []}
-            getId={(t) => t.id}
-            getLabel={(t) => t.name}
+            getId={(t: any) => t.id}
+            getLabel={(t: any) => t.name}
             onAdd={() => openForm("createTeam")}
-            onEdit={(t) => openForm("updateTeam", t)}
-            onDelete={(t) => openForm("deleteTeam", t)}
+            onEdit={(t: any) => openForm("updateTeam", t)}
+            onDelete={(t: any) => openForm("deleteTeam", t)}
           />
         </div>
       </div>

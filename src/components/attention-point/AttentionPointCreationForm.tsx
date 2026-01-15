@@ -8,6 +8,8 @@ import type {LatLngTuple} from "leaflet";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import type {CreateAttentionPointDto, CreatePointDto} from "@/api";
+import { processAxiosError, logError } from "@/utils/error";
+import { useError } from "@/contexts/ErrorContext";
 
 export default function AttentionPointCreationForm({
     pointDto,
@@ -22,6 +24,7 @@ export default function AttentionPointCreationForm({
 }) {
     const queryClient = useQueryClient();
     const formRef = useRef<HTMLFormElement>(null);
+    const { showError } = useError();
 
     const handleFinish = () => {
         setNewAttentionPointPosition(null);
@@ -34,6 +37,16 @@ export default function AttentionPointCreationForm({
                 projectId,
                 payload
             );
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["attentionPoints", projectId],
+            });
+            handleFinish();
+        },
+        onError: (error) => {
+            logError(error, "CreateAttentionPoint");
+            showError(processAxiosError(error, "Impossible de créer le point d'attention"));
         },
     });
 
@@ -48,12 +61,6 @@ export default function AttentionPointCreationForm({
         };
 
         await createAttentionPointMutation.mutateAsync(dto);
-
-        await queryClient.invalidateQueries({
-            queryKey: ["attentionPoints", projectId],
-        });
-
-        handleFinish();
     };
 
     return (

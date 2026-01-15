@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { Label } from "@/components/ui/label";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import React, { useState } from "react";
@@ -32,10 +33,15 @@ export const Route = createFileRoute("/login")({
 
 function RouteComponent() {
   const router = useRouter();
-  const isAnyAdminQuery = useQuery({
-    queryKey: ["isAnyAdmin"],
-    queryFn: async () => await api.user.userControllerFindOneAdminV2(),
-  });
+  const isAnyAdminQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["isAnyAdmin"],
+      queryFn: async () => await api.user.userControllerFindOneAdminV2(),
+      retry: 0,
+    }),
+    "IsAnyAdmin",
+    "Erreur lors de la vérification des administrateurs"
+  );
 
   const [fullname, setFullname] = useState("");
   const [email, setEmail] = useState("");

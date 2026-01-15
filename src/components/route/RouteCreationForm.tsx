@@ -7,6 +7,8 @@ import type {CreateGeometryDto} from "@/api";
 import type {LatLngTuple} from "leaflet";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
+import { processAxiosError, logError } from "@/utils/error";
+import { useError } from "@/contexts/ErrorContext";
 
 interface RouteCreationFormProps {
     onFinish: () => void;
@@ -23,6 +25,7 @@ interface CreateCoursePayload {
 export default function RouteCreationForm({ onFinish, points, projectId }: RouteCreationFormProps) {
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
+    const { showError } = useError();
 
     const createGeometryMutation = useMutation({
         mutationFn: async ({ slowerSpeed, fasterSpeed, startAt }: CreateCoursePayload) => {
@@ -46,6 +49,13 @@ export default function RouteCreationForm({ onFinish, points, projectId }: Route
             };
 
             return api.geometry.geometryControllerCreateV2(projectId, payload);
+        },
+        onSuccess: () => {
+            onFinish();
+        },
+        onError: (error) => {
+            logError(error, "CreateGeometry");
+            showError(processAxiosError(error, "Impossible de créer le parcours"));
         },
     });
 
@@ -72,7 +82,6 @@ export default function RouteCreationForm({ onFinish, points, projectId }: Route
         await createGeometryMutation.mutateAsync(payload);
 
         await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
-        onFinish();
     };
 
     return (

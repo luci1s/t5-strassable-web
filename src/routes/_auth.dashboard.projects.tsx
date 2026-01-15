@@ -1,7 +1,12 @@
 // src/routes/projects.tsx
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
+import { useEffect } from "react";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 
 import { useState } from "react";
 import ListViewer from "@/components/ListViewer";
@@ -25,17 +30,23 @@ export const Route = createFileRoute("/_auth/dashboard/projects")({
 function ProjectsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { showError } = useError();
 
   // ----------------------------------------------
   // LOAD PROJECTS (V2)
   // ----------------------------------------------
-  const getProjectsQuery = useQuery({
-    queryKey: ["projects", "v2"],
-    queryFn: async () => {
-      const res = await api.project.projectControllerFindAllV2();
-      return res.data;
-    },
-  });
+  const getProjectsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["projects", "v2"],
+      queryFn: async () => {
+        const res = await api.project.projectControllerFindAllV2();
+        return res.data;
+      },
+      retry: 0,
+    }),
+    "GetProjects",
+    "Impossible de charger les projets"
+  );
 
   // ----------------------------------------------
   // MUTATIONS (V2)
@@ -45,6 +56,15 @@ function ProjectsPage() {
         api.project.projectControllerCreateV2(dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects", "v2"] });
+      toast.success("Projet créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateProject");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer le projet"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -53,6 +73,15 @@ function ProjectsPage() {
         api.project.projectControllerUpdateV2(payload.id, payload.dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects", "v2"] });
+      toast.success("Projet modifié avec succès");
+    },
+    onError: (error) => {
+      logError(error, "UpdateProject");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de modifier le projet"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -60,6 +89,15 @@ function ProjectsPage() {
     mutationFn: (id: string) => api.project.projectControllerRemoveV2(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects", "v2"] });
+      toast.success("Projet supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteProject");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer le projet"
+      );
+      showError(errorInfo);
     },
   });
 

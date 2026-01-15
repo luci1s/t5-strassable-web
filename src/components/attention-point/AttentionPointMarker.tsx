@@ -6,6 +6,8 @@ import {CircleAlert, Trash2} from "lucide-react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
 import {Button} from "@/components/ui/button";
+import { processAxiosError, logError } from "@/utils/error";
+import { useError } from "@/contexts/ErrorContext";
 
 export const getAttentionPointIcon = () => {
     return L.divIcon({
@@ -30,12 +32,17 @@ interface AttentionPointMarkerProps {
 
 export default function AttentionPointMarker({ attentionPoint, projectId } : AttentionPointMarkerProps) {
     const queryClient = useQueryClient();
+    const { showError } = useError();
 
     const deleteAttentionPointMutation = useMutation({
         mutationFn: (id: string) =>
             api.attentionPoint.attentionPointControllerRemoveV2(projectId, id),
         onSuccess: () =>
             queryClient.invalidateQueries({ queryKey: ["attentionPoints", projectId] }),
+        onError: (error) => {
+            logError(error, "DeleteAttentionPoint");
+            showError(processAxiosError(error, "Impossible de supprimer le point d'attention"));
+        },
     });
 
     function handleDelete() {
