@@ -158,6 +158,7 @@ export function PointsTable({
                   point={p}
                   isSelected={selectedPoint?.id === p.id}
                   onSelect={() => handleView(p)}
+                  onDeselect={() => setSelectedPoint(null)}
                   onEdit={() => handleEdit(p)}
                   onDelete={() => handleDelete(p)}
                   // update rapide "traité" possible depuis la ligne si tu veux

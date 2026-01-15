@@ -26,6 +26,12 @@ function hashStringToIndex(str: string, max: number): number {
     return Math.abs(hash) % max;
 }
 
+export function getAreaColorById(geometryId?: string): string {
+    if (!geometryId) return AREA_COLORS[0];
+    const index = hashStringToIndex(geometryId, AREA_COLORS.length);
+    return AREA_COLORS[index];
+}
+
 interface AreaPolylineProps {
     area: GeometryWithId;
     selectedAreaId: string | null;
@@ -33,10 +39,7 @@ interface AreaPolylineProps {
 }
 
 export default function AreaPolyline({ area, selectedAreaId, handleSelectArea }: AreaPolylineProps) {
-    const baseColor = useMemo(() => {
-        const index = hashStringToIndex(area.geometryId, AREA_COLORS.length);
-        return AREA_COLORS[index];
-    }, [area.geometryId]);
+    const baseColor = useMemo(() => getAreaColorById(area.geometryId), [area.geometryId]);
 
     const isSelected = selectedAreaId === area.geometryId;
     const color = isSelected ? "red" : baseColor;

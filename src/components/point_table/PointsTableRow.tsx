@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
@@ -20,6 +20,7 @@ type Props = {
   // sélection (synchro table <-> map)
   isSelected: boolean;
   onSelect: () => void;
+  onDeselect?: () => void;
 
   // actions
   onEdit: () => void;
@@ -33,24 +34,11 @@ export function PointsTableRow({
   point,
   isSelected,
   onSelect,
+  onDeselect,
   onEdit,
   onDelete,
   onToggleTreated,
 }: Props) {
-  const [open, setOpen] = useState(false);
-
-  // Si la ligne devient sélectionnée => on l’ouvre automatiquement
-  useEffect(() => {
-    setOpen(isSelected);
-  }, [isSelected]);
-
-  const localisation = useMemo(() => {
-    const lat = point.point?.latitude;
-    const lng = point.point?.longitude;
-    if (typeof lat !== "number" || typeof lng !== "number") return "—";
-    return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-  }, [point.point?.latitude, point.point?.longitude]);
-
   // 1) Récupère la liste des types (mise en cache par react-query)
   const { data: typesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
@@ -71,32 +59,37 @@ export function PointsTableRow({
     ? typesById[point.safetyEquipmentTypeId] ?? point.safetyEquipmentTypeId
     : "—";
 
+  // Gère le clic sur le chevron pour ouvrir/fermer
   const handleRowClick = () => {
-    onSelect();
-    setOpen((v) => !v);
+    if (isSelected) {
+      onDeselect?.();
+    } else {
+      onSelect();
+    }
   };
 
   const handleCellSelectOnly = () => {
-    onSelect();
-    setOpen(true);
+    if (!isSelected) {
+      onSelect();
+    }
   };
 
   return (
     <>
       {/* Row compacte */}
       <TableRow
-        data-state={open ? "selected" : undefined}
+        data-state={isSelected ? "selected" : undefined}
         className={clsx(
           "cursor-default",
-          isSelected && "bg-blue-50",
-          open && "border-b-0"
+          isSelected && "bg-red-100",
+          isSelected && "border-b-0"
         )}
       >
         <TableCell>
           <Checkbox
             checked={Boolean(point.isTreated)}
             onCheckedChange={(checked) => onToggleTreated?.(Boolean(checked))}
-            onClick={(e) => e.stopPropagation()} // évite d’ouvrir/fermer en cliquant la checkbox
+            onClick={(e) => e.stopPropagation()} // évite d'ouvrir/fermer en cliquant la checkbox
           />
         </TableCell>
 
@@ -108,15 +101,15 @@ export function PointsTableRow({
           <ChevronDown
             className={clsx(
               "inline h-4 w-4 transition-transform",
-              open && "rotate-180"
+              isSelected && "rotate-180"
             )}
           />
         </TableCell>
       </TableRow>
 
       {/* Row étendue */}
-      {open && (
-        <TableRow className={clsx(isSelected && "bg-blue-50")}>
+      {isSelected && (
+        <TableRow className="bg-red-100">
           <TableCell colSpan={4} className="bg-muted/40 p-4">
             <PointsExpandedContent
               projectId={point.projectId}

@@ -110,7 +110,8 @@ export function ParcoursTable({
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isSelected={selectedCourseId === p.id}
-                onSelect={onSelectCourse ? () => onSelectCourse(p.id === selectedCourseId ? "" : p.id) : undefined}
+                onSelect={onSelectCourse ? () => onSelectCourse(p.id) : undefined}
+                onDeselect={onSelectCourse ? () => onSelectCourse("") : undefined}
               />
             ))}
           </TableBody>

@@ -10,6 +10,7 @@ const COLOR_PALETTE = [
 ];
 
 const DEFAULT_COLOR = "#1767d0";
+const CREATION_COLOR = "#16A34A"; // Vert pendant la création
 
 interface EquipmentPolylineProps {
     positions: PolylineEquipment;
@@ -18,6 +19,7 @@ interface EquipmentPolylineProps {
     barLength?: number;
     isSelected?: boolean;
     onSelect?: () => void;
+    isCreating?: boolean;
 }
 
 export default function EquipmentPolyline({
@@ -27,6 +29,7 @@ export default function EquipmentPolyline({
                                               barLength = 3,
                                               isSelected = false,
                                               onSelect,
+                                              isCreating = false,
                                           }: EquipmentPolylineProps) {
     const mainPolylineRef = useRef<any>(null);
     const startBarRef = useRef<any>(null);
@@ -47,7 +50,8 @@ export default function EquipmentPolyline({
 
     const start = positions[0];
     const end = positions[positions.length - 1];
-    const color = isSelected ? "red" : typeColor;
+    // Vert pendant la création, rouge si sélectionné, sinon couleur du type
+    const color = isCreating ? CREATION_COLOR : (isSelected ? "red" : typeColor);
     const weight = isSelected ? 5 : 3;
 
     useEffect(() => {
