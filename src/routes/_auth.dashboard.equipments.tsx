@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { useState, useEffect } from "react";
 import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
@@ -76,26 +77,18 @@ function SafetyEquipmentTypePage() {
     useState<SafetyEquipmentType | null>(null);
 
   // Replace hardcoded data fetching with API call
-  const getEquipmentTypeQuery = useQuery({
-    queryKey: ["safetyEquipmentType"],
-    queryFn: async () => {
-      const response = await api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2();
-      return response.data;
-    },
-    retry: 0,
-  });
-
-  // Handle error display for equipment type query
-  useEffect(() => {
-    if (getEquipmentTypeQuery.isError && getEquipmentTypeQuery.error) {
-      logError(getEquipmentTypeQuery.error, "GetEquipmentType");
-      const errorInfo = processAxiosError(
-        getEquipmentTypeQuery.error,
-        "Impossible de charger les types d'équipements"
-      );
-      showError(errorInfo);
-    }
-  }, [getEquipmentTypeQuery.isError, getEquipmentTypeQuery.error, showError]);
+  const getEquipmentTypeQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentType"],
+      queryFn: async () => {
+        const response = await api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2();
+        return response.data;
+      },
+      retry: 0,
+    }),
+    "GetEquipmentType",
+    "Impossible de charger les types d'équipements"
+  );
 
   // ======================================
   // MUTATIONS - Equipment Types

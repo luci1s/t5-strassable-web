@@ -28,6 +28,7 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
       {children}
       {error && (
         <ErrorDisplay
+          contextMessage={error.contextMessage}
           message={error.message}
           status={error.status}
           onClose={clearError}
@@ -44,7 +45,10 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
 export function useError() {
   const context = useContext(ErrorContext);
   if (context === undefined) {
-    throw new Error("useError doit être utilisé dans un ErrorProvider");
+    throw new Error(
+      "useError doit être utilisé dans un ErrorProvider. " +
+      "Assurez-vous que ErrorProvider enveloppe le composant dans main.tsx ou App.tsx"
+    );
   }
   return context;
 }

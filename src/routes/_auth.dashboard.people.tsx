@@ -2,6 +2,7 @@ import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { authClient } from "@/lib/auth-client.ts";
 import { api } from "@/lib/api.ts";
 import { useError } from "@/contexts/ErrorContext";
@@ -38,19 +39,24 @@ function RouteComponent() {
   /**
    * USERS
    */
-  const getUsersQuery = useQuery({
-    queryKey: ["getUsers"],
-    queryFn: async () =>
-      await authClient.admin.listUsers({
-        query: {
-          sortBy: "name",
-          sortDirection: "desc",
-          filterField: "role",
-          filterValue: "user",
-          filterOperator: "eq",
-        },
-      }),
-  });
+  const getUsersQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getUsers"],
+      queryFn: async () =>
+        await authClient.admin.listUsers({
+          query: {
+            sortBy: "name",
+            sortDirection: "desc",
+            filterField: "role",
+            filterValue: "user",
+            filterOperator: "eq",
+          },
+        }),
+      retry: 0,
+    }),
+    "GetUsers",
+    "Impossible de charger les utilisateurs"
+  );
 
   const createUserMutation = useMutation({
     mutationFn: async ({ name, email }: { name: string; email: string }) =>
@@ -118,13 +124,18 @@ function RouteComponent() {
   /**
    * PROJECTS (pour sélectionner le contexte teams V2)
    */
-  const getProjectsQuery = useQuery({
-    queryKey: ["getProjectsV2"],
-    queryFn: async () => {
-      const res = await api.project.projectControllerFindAllV2();
-      return res.data as Project[];
-    },
-  });
+  const getProjectsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getProjectsV2"],
+      queryFn: async () => {
+        const res = await api.project.projectControllerFindAllV2();
+        return res.data as Project[];
+      },
+      retry: 0,
+    }),
+    "GetProjectsPeople",
+    "Impossible de charger les projets"
+  );
 
   /**
    * UI helpers
@@ -182,11 +193,11 @@ function RouteComponent() {
           <ListViewer
             title="Personnes"
             items={getUsersQuery.data?.data?.users || []}
-            getId={(p) => p.id}
-            getLabel={(p) => p.name}
+            getId={(p: any) => p.id}
+            getLabel={(p: any) => p.name}
             onAdd={() => openForm("createMember")}
-            onEdit={(p) => openForm("updateMember", p)}
-            onDelete={(p) => openForm("deleteMember", p)}
+            onEdit={(p: any) => openForm("updateMember", p)}
+            onDelete={(p: any) => openForm("deleteMember", p)}
           />
         </div>
       </div>

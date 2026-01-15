@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 import { useError } from "@/contexts/ErrorContext";
 import { processAxiosError, logError } from "@/utils/error";
@@ -54,18 +55,28 @@ export function PointsTable({
   const [sheetPointId, setSheetPointId] = useState<string | null>(null);
 
   /** Types d’équipements (pour le select) */
-  const { data: typesRes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-  });
+  const { data: typesRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
 
   /** Liste points */
-  const { data: listRes, isLoading } = useQuery({
-    queryKey: ["pointsToSecure", projectId],
-    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
-  });
+  const { data: listRes, isLoading } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["pointsToSecure", projectId],
+      queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetPointsToSecure",
+    "Impossible de charger les points à sécuriser"
+  );
 
   const rawPoints: PointToSecure[] = (listRes?.data ?? []) as PointToSecure[];
 

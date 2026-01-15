@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 import { useError } from "@/contexts/ErrorContext";
 import { processAxiosError, logError } from "@/utils/error";
@@ -38,10 +39,15 @@ export function ParcoursTable({
   const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
 
   // Utiliser React Query pour récupérer les parcours
-  const { data: geometriesResponse } = useQuery({
-    queryKey: ["geometries", projectId],
-    queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
-  });
+  const { data: geometriesResponse } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["geometries", projectId],
+      queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetGeometries",
+    "Impossible de charger les géométries"
+  );
 
   const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
   

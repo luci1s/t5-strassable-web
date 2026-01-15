@@ -28,6 +28,7 @@ import selectedVehicleIcon from "@/assets/images/selected_vehicle_icon.png";
 
 import SecurityPointMarker from "@/components/map/SecurityPointMarker.tsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import MapScreenshotEvent from "@/components/map/events/MapScreenshotEvent.tsx";
 import CoursePolyline, {
   getCrossIcon,
@@ -153,15 +154,20 @@ export default function Map({
   };
 
   /** GET 1 POINT (edit) */
-  const { data: editedPointData } = useQuery({
-    queryKey: ["editedPoint", editedPoint?.id],
-    queryFn: () =>
-      api.pointToSecure.pointToSecureControllerFindOneV2(
-        projectId,
-        editedPoint!.id
-      ),
-    enabled: editedPoint !== null,
-  });
+  const { data: editedPointData } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["editedPoint", editedPoint?.id],
+      queryFn: () =>
+        api.pointToSecure.pointToSecureControllerFindOneV2(
+          projectId,
+          editedPoint!.id
+        ),
+      enabled: editedPoint !== null,
+      retry: 0,
+    }),
+    "GetEditedPoint",
+    "Impossible de charger le point"
+  );
 
   /** MUTATION → CREATE GEOMETRY (V2) */
   const createGeometryMutation = useMutation({

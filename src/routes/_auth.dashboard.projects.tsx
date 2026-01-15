@@ -1,6 +1,8 @@
 // src/routes/projects.tsx
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
+import { useEffect } from "react";
 import { api } from "@/lib/api";
 import { useError } from "@/contexts/ErrorContext";
 import { processAxiosError, logError } from "@/utils/error";
@@ -33,13 +35,18 @@ function ProjectsPage() {
   // ----------------------------------------------
   // LOAD PROJECTS (V2)
   // ----------------------------------------------
-  const getProjectsQuery = useQuery({
-    queryKey: ["projects", "v2"],
-    queryFn: async () => {
-      const res = await api.project.projectControllerFindAllV2();
-      return res.data;
-    },
-  });
+  const getProjectsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["projects", "v2"],
+      queryFn: async () => {
+        const res = await api.project.projectControllerFindAllV2();
+        return res.data;
+      },
+      retry: 0,
+    }),
+    "GetProjects",
+    "Impossible de charger les projets"
+  );
 
   // ----------------------------------------------
   // MUTATIONS (V2)

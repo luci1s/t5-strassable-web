@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 
 import { useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 
 type Props = {
@@ -49,12 +50,17 @@ export function PointsEditSheet({
   safetyEquipmentTypes,
   onSave,
 }: Props) {
-  const { data: detailsRes } = useQuery({
-    queryKey: ["pointToSecure", projectId, pointId],
-    queryFn: () =>
-      api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId!),
-    enabled: open && !!pointId,
-  });
+  const { data: detailsRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["pointToSecure", projectId, pointId],
+      queryFn: () =>
+        api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId!),
+      enabled: open && !!pointId,
+      retry: 0,
+    }),
+    "GetPointToSecureDetails",
+    "Impossible de charger les détails du point"
+  );
 
   const details: GetPointToSecureResponse | undefined = detailsRes?.data;
 

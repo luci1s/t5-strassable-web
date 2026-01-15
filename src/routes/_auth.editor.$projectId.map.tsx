@@ -16,6 +16,7 @@ import type {
   UpdatePointToSecureDto,
 } from "@/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
@@ -144,11 +145,16 @@ function RouteComponent() {
   };
 
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
-  const { data: safetyTypesRes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () =>
-      api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-  });
+  const { data: safetyTypesRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () =>
+        api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'\u00e9quipements"
+  );
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
 
@@ -157,11 +163,16 @@ function RouteComponent() {
   );
 
   /** ---------- POINTS A SECURISER ---------- */
-  const { data: securityPointListData } = useQuery({
-    queryKey: ["pointsToSecure", projectId],
-    queryFn: () =>
-      api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
-  });
+  const { data: securityPointListData } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["pointsToSecure", projectId],
+      queryFn: () =>
+        api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetPointsToSecure",
+    "Impossible de charger les points \u00e0 sécuriser"
+  );
   const rawInterestPoints: InterestPoint[] = securityPointListData?.data ?? [];
   const interestPoints: InterestPoint[] =
     statusFilter === "all"
@@ -187,18 +198,28 @@ function RouteComponent() {
   });
 
   /** ---------- POINTS D'ATTENTION ---------- */
-  const { data: attentionPointListData } = useQuery({
-    queryKey: ["attentionPoints", projectId],
-    queryFn: () =>
-      api.attentionPoint.attentionPointControllerFindAllV2(projectId),
-  });
+  const { data: attentionPointListData } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["attentionPoints", projectId],
+      queryFn: () =>
+        api.attentionPoint.attentionPointControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetAttentionPoints",
+    "Impossible de charger les points d'attention"
+  );
   const attentionPoints: AttentionPoint[] = attentionPointListData?.data ?? [];
 
   /** ---------- GEOMETRIES ---------- */
-  const { data: geometriesResponse } = useQuery({
-    queryKey: ["geometries", projectId],
-    queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
-  });
+  const { data: geometriesResponse } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["geometries", projectId],
+      queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetGeometries",
+    "Impossible de charger les g\u00e9ométries"
+  );
 
   const geometries: GetGeometryResponse[] = (geometriesResponse?.data ??
     []) as GetGeometryResponse[];
@@ -228,11 +249,16 @@ function RouteComponent() {
     }));
 
   /** ---------- SAFETY EQUIPMENTS (API) => polylines ---------- */
-  const { data: safetyEquipmentsRes } = useQuery({
-    queryKey: ["safetyEquipments", projectId],
-    queryFn: () =>
-      api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
-  });
+  const { data: safetyEquipmentsRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipments", projectId],
+      queryFn: () =>
+        api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetSafetyEquipments",
+    "Impossible de charger les \u00e9quipements de sécurit\u00e9"
+  );
   const safetyEquipments = useMemo(
     () => (safetyEquipmentsRes?.data ?? []) as GetAllSafetyEquipmentsResponse[],
     [safetyEquipmentsRes?.data]
@@ -380,10 +406,14 @@ function RouteComponent() {
   const syncUrl = `/editor/${projectId}/app-connect`;
   const teamUrl = `/editor/${projectId}/teams`;
 
-  const { data: projectRes } = useQuery({
-    queryKey: ["project", projectId],
-    queryFn: () => api.project.projectControllerFindOneV2(projectId),
-  });
+  const { data: projectRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["project", projectId],
+      queryFn: () => api.project.projectControllerFindOneV2(projectId),
+    }),
+    "GetProject",
+    "Impossible de charger le projet"
+  );
 
   const projectName = projectRes?.data?.name;
   const projectStartTime = projectRes?.data?.startAtDate;

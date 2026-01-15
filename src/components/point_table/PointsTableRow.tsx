@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import { useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 
 import type {
@@ -52,11 +53,16 @@ export function PointsTableRow({
   }, [point.point?.latitude, point.point?.longitude]);
 
   // 1) Récupère la liste des types (mise en cache par react-query)
-  const { data: typesRes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-    staleTime: 60 * 60 * 1000, // 1h
-  });
+  const { data: typesRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      staleTime: 60 * 60 * 1000, // 1h
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
 
   // 2) Map id -> label
   const typesById = useMemo(() => {

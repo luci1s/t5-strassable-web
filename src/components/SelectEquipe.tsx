@@ -6,6 +6,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 
 import type { Team } from "@/api";
@@ -23,11 +24,16 @@ export function SelectEquipe({
   onChange,
   disabled = false,
 }: SelectEquipeProps) {
-  const { data: teamsData, isLoading, isError } = useQuery({
-    queryKey: ["teams", projectId],
-    enabled: Boolean(projectId),
-    queryFn: () => api.team.teamControllerFindAllV2(projectId),
-  });
+  const { data: teamsData, isLoading, isError } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["teams", projectId],
+      enabled: Boolean(projectId),
+      queryFn: () => api.team.teamControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetTeams",
+    "Impossible de charger les équipes"
+  );
 
   // Assurance que teams est toujours un tableau
   const teams = Array.isArray(teamsData?.data) ? (teamsData.data as Team[]) : [];

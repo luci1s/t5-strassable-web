@@ -1,5 +1,5 @@
 // EquipmentTable.tsx
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Select,
@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 import { useError } from "@/contexts/ErrorContext";
 import { processAxiosError, logError } from "@/utils/error";
@@ -120,30 +121,40 @@ export function EquipmentTable({
   const [batchActionType, setBatchActionType] = useState<"set" | "unset">("set");
 
   // 1) Types via API
-  const { data: typesRes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-  });
+  const typesQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
 
   const typeOptions = useMemo(() => {
-    const list = (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
+    const list = (typesQuery.data?.data ?? []) as GetSafetyEquipmentTypeResponse[];
     return buildTypeOptions(list);
-  }, [typesRes]);
+  }, [typesQuery.data]);
 
   // 2) Equipements via API
-  const { data: eqRes } = useQuery({
-    queryKey: ["safetyEquipments", projectId],
-    queryFn: () =>
-      api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
-  });
+  const eqQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipments", projectId],
+      queryFn: () =>
+        api.safetyEquipment.safetyEquipmentControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetSafetyEquipments",
+    "Impossible de charger les équipements"
+  );
 
   const data: UiEquipment[] = useMemo(() => {
-    const raw = (eqRes?.data ?? []) as GetAllSafetyEquipmentsResponse[];
+    const raw = (eqQuery.data?.data ?? []) as GetAllSafetyEquipmentsResponse[];
     const mapped = raw.map(mapEquipment);
 
     if (typeFilter === "all") return mapped;
     return mapped.filter((e) => e.safetyEquipmentTypeLengthId === typeFilter);
-  }, [eqRes, typeFilter]);
+  }, [eqQuery.data, typeFilter]);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) =>

@@ -2,6 +2,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import type {
   CreatePointToSecureDto,
   GetSafetyEquipmentTypeResponse,
@@ -46,10 +47,15 @@ export default function PointCreationForm({
   >(undefined);
 
   // Récupération des types d'équipements de sécurité
-  const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
-  });
+  const { data: safetyEquipmentTypesRes, isLoading: isLoadingTypes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
 
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyEquipmentTypesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];

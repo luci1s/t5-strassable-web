@@ -15,6 +15,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import {useQuery} from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import {authClient} from "@/lib/auth-client.ts";
 
 interface MemberMultiSelectProps {
@@ -25,19 +26,24 @@ interface MemberMultiSelectProps {
 export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
     const [open, setOpen] = useState(false);
 
-    const getUsersQuery = useQuery({
-        queryKey: ["getUsers"],
-        queryFn: async () =>
-            await authClient.admin.listUsers({
-                query: {
-                    sortBy: "name",
-                    sortDirection: "desc",
-                    filterField: "role",
-                    filterValue: "user",
-                    filterOperator: "eq",
-                },
-            }),
-    });
+    const getUsersQuery = useQueryWithErrorHandling(
+        useQuery({
+            queryKey: ["getUsers"],
+            queryFn: async () =>
+                await authClient.admin.listUsers({
+                    query: {
+                        sortBy: "name",
+                        sortDirection: "desc",
+                        filterField: "role",
+                        filterValue: "user",
+                        filterOperator: "eq",
+                    },
+                }),
+            retry: 0,
+        }),
+        "GetUsers",
+        "Impossible de charger les utilisateurs"
+    );
 
     const handleSelect = (memberId: string) => {
         const newValue = value.includes(memberId)

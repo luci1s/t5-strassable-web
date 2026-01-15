@@ -1,7 +1,8 @@
 import axios, { AxiosError } from "axios";
 
 export interface ErrorInfo {
-  message: string;
+  contextMessage: string; // Message par défaut (contexte)
+  message: string; // Message d'erreur de l'API
   status?: number;
   statusText?: string;
   originalError?: unknown;
@@ -17,7 +18,7 @@ export function processAxiosError(
   error: unknown,
   defaultMessage: string
 ): ErrorInfo {
-  let message = defaultMessage;
+  let apiMessage = defaultMessage;
   let status: number | undefined;
   let statusText: string | undefined;
 
@@ -32,38 +33,39 @@ export function processAxiosError(
     if (axiosError.response?.data) {
       const data = axiosError.response.data as any;
       if (data.message) {
-        message = data.message;
+        apiMessage = data.message;
       } else if (data.error) {
-        message = data.error;
+        apiMessage = data.error;
       }
     }
 
     // Gérer les erreurs spécifiques par statut
     if (status === 404) {
-      message = message || "Ressource non trouvée";
+      apiMessage = apiMessage || "Ressource non trouvée";
     } else if (status === 401) {
-      message = message || "Non authentifié. Veuillez vous reconnecter.";
+      apiMessage = apiMessage || "Non authentifié. Veuillez vous reconnecter.";
     } else if (status === 403) {
-      message = message || "Vous n'avez pas les permissions pour effectuer cette action";
+      apiMessage = apiMessage || "Vous n'avez pas les permissions pour effectuer cette action";
     } else if (status === 400) {
-      message = message || "Données invalides";
+      apiMessage = apiMessage || "Données invalides";
     } else if (status === 500) {
-      message = message || "Erreur serveur. Veuillez réessayer plus tard.";
-    } else if (!message || message === defaultMessage) {
+      apiMessage = apiMessage || "Erreur serveur. Veuillez réessayer plus tard.";
+    } else if (!apiMessage || apiMessage === defaultMessage) {
       // Si pas de message spécifique trouvé, utiliser le message du statut ou par défaut
       if (statusText) {
-        message = `Erreur: ${statusText}`;
+        apiMessage = `Erreur: ${statusText}`;
       }
     }
   } else if (error instanceof Error) {
     // Erreur JavaScript standard
-    message = error.message || defaultMessage;
+    apiMessage = error.message || defaultMessage;
   } else if (typeof error === "string") {
-    message = error;
+    apiMessage = error;
   }
 
   return {
-    message,
+    contextMessage: defaultMessage,
+    message: apiMessage,
     status,
     statusText,
     originalError: error,
@@ -71,10 +73,8 @@ export function processAxiosError(
 }
 
 /**
- * Log les erreurs pour le debugging en développement
+ * Log les erreurs pour le debugging
  */
 export function logError(error: unknown, context?: string) {
-  if (process.env.NODE_ENV === "development") {
-    console.error(`[Error${context ? ` - ${context}` : ""}]`, error);
-  }
+  console.error(`[Error${context ? ` - ${context}` : ""}]`, error);
 }
