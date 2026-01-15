@@ -33,7 +33,6 @@ describe('PointCreationForm', () => {
     const { container } = renderWithProviders(
       <PointCreationForm {...defaultProps} />
     );
-    );
     expect(container).toBeInTheDocument();
   });
 

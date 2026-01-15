@@ -111,10 +111,8 @@ describe('PointsTable', () => {
   });
 
   it('devrait gérer les points vides', () => {
-    const { container } = render(
-      <QueryClientProvider client={createQueryClient()}>
-        <PointsTable projectId="" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} statusFilter="all" onStatusFilterChange={vi.fn()} />
-      </QueryClientProvider>
+    const { container } = renderWithProviders(
+      <PointsTable projectId="" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} statusFilter="all" onStatusFilterChange={vi.fn()} />
     );
     expect(container).toBeInTheDocument();
   });
