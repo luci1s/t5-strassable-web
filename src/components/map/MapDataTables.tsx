@@ -22,8 +22,8 @@ export function MapDataTables({
   onSelectCourse,
   selectedAreaId,
   onSelectArea,
-  selectedPolylineIndex,
-  onSelectPolyline,
+  selectedEquipmentId,
+  onSelectEquipment,
   statusFilter,
   onStatusFilterChange,
 }: {
@@ -37,8 +37,8 @@ export function MapDataTables({
   onSelectCourse: (id: string) => void;
   selectedAreaId: string | null;
   onSelectArea: (id: string) => void;
-  selectedPolylineIndex: number | null;
-  onSelectPolyline: (index: number) => void;
+  selectedEquipmentId: string | null;
+  onSelectEquipment: (id: string) => void;
   statusFilter: "all" | "traite" | "non_traite";
   onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 }) {
@@ -56,8 +56,8 @@ export function MapDataTables({
           <TabsContent value="equipments">
             <EquipmentTable 
               projectId={projectId}
-              selectedPolylineIndex={selectedPolylineIndex}
-              onSelectPolyline={onSelectPolyline}
+              selectedEquipmentId={selectedEquipmentId}
+              onSelectEquipment={onSelectEquipment}
             />
           </TabsContent>
 

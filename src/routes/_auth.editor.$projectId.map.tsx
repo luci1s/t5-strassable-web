@@ -84,7 +84,7 @@ function RouteComponent() {
   // Sélection des éléments de la carte
   const [selectedCourseIdState, setSelectedCourseIdState] = useState<string | null>(null);
   const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(null);
-  const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<number | null>(null);
+  const [selectedEquipmentIdState, setSelectedEquipmentIdState] = useState<string | null>(null);
 
   // Wrappers pour convertir "" à null et -1 à null
   const handleSelectCourse = (id: string) => {
@@ -95,9 +95,9 @@ function RouteComponent() {
     setSelectedAreaIdState(id === "" ? null : id);
     if (id !== "") setActiveTab("zones");
   };
-  const handleSelectPolyline = (index: number) => {
-    setSelectedPolylineIndexState(index === -1 ? null : index);
-    if (index !== -1) setActiveTab("equipments");
+  const handleSelectEquipment = (id: string) => {
+    setSelectedEquipmentIdState(id === "" ? null : id);
+    if (id !== "") setActiveTab("equipments");
   };
 
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
@@ -192,6 +192,32 @@ function RouteComponent() {
       .sort((a: any, b: any) => a.rank - b.rank)
       .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple)
   );
+
+  // Mapping entre index de polyline et ID d'équipement (obstacles uniquement)
+  const polylineIndexToEquipmentId: Record<number, string> = {};
+  obstacleEquipments.forEach((eq, index) => {
+    polylineIndexToEquipmentId[index] = eq.id;
+  });
+
+  // Convertir l'ID d'équipement sélectionné en index de polyline
+  const selectedPolylineIndex = selectedEquipmentIdState 
+    ? Object.entries(polylineIndexToEquipmentId).find(([_, id]) => id === selectedEquipmentIdState)?.[0]
+    : null;
+  const selectedPolylineIndexNumber = selectedPolylineIndex !== null && selectedPolylineIndex !== undefined
+    ? parseInt(selectedPolylineIndex)
+    : null;
+
+  // Handler pour convertir l'index de polyline en ID d'équipement
+  const handleSelectPolyline = (index: number) => {
+    if (index === -1) {
+      handleSelectEquipment("");
+    } else {
+      const equipmentId = polylineIndexToEquipmentId[index];
+      if (equipmentId) {
+        handleSelectEquipment(equipmentId);
+      }
+    }
+  };
 
   useEffect(() => {
     setPolylines(polylinesFromApi);
@@ -431,8 +457,8 @@ function RouteComponent() {
                 onSelectCourse={handleSelectCourse}
                 selectedAreaId={selectedAreaIdState}
                 onSelectArea={handleSelectArea}
-                selectedPolylineIndex={selectedPolylineIndexState}
-                onSelectPolyline={handleSelectPolyline}
+                selectedEquipmentId={selectedEquipmentIdState}
+                onSelectEquipment={handleSelectEquipment}
                 statusFilter={statusFilter}
                 onStatusFilterChange={setStatusFilter}
               />
@@ -505,7 +531,7 @@ function RouteComponent() {
               onSelectCourse={handleSelectCourse}
               selectedAreaId={selectedAreaIdState}
               onSelectArea={handleSelectArea}
-              selectedPolylineIndex={selectedPolylineIndexState}
+              selectedPolylineIndex={selectedPolylineIndexNumber}
               onSelectPolyline={handleSelectPolyline}
             />
           </div>
