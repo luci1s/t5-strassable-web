@@ -87,9 +87,18 @@ function RouteComponent() {
   const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<number | null>(null);
 
   // Wrappers pour convertir "" à null et -1 à null
-  const handleSelectCourse = (id: string) => setSelectedCourseIdState(id === "" ? null : id);
-  const handleSelectArea = (id: string) => setSelectedAreaIdState(id === "" ? null : id);
-  const handleSelectPolyline = (index: number) => setSelectedPolylineIndexState(index === -1 ? null : index);
+  const handleSelectCourse = (id: string) => {
+    setSelectedCourseIdState(id === "" ? null : id);
+    if (id !== "") setActiveTab("parcours");
+  };
+  const handleSelectArea = (id: string) => {
+    setSelectedAreaIdState(id === "" ? null : id);
+    if (id !== "") setActiveTab("zones");
+  };
+  const handleSelectPolyline = (index: number) => {
+    setSelectedPolylineIndexState(index === -1 ? null : index);
+    if (index !== -1) setActiveTab("equipments");
+  };
 
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
