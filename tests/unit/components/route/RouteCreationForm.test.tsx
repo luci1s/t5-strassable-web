@@ -97,10 +97,6 @@ describe('RouteCreationForm', () => {
   });
 
   it('devrait avoir les champs required', () => {
-    render(<RouteCreationForm {...defaultProps} />, { wrapper });
-    expect(screen.getByText(/Création d'un parcours/i)).toBeInTheDocument();
-  });
-});  it('devrait avoir les champs required', () => {
     const { container } = render(<RouteCreationForm {...defaultProps} />, { wrapper });
 
     const requiredInputs = container.querySelectorAll('[required]');
