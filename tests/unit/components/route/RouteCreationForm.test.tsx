@@ -1,17 +1,25 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ErrorProvider } from '@/contexts/ErrorContext';
 import RouteCreationForm from '@/components/route/RouteCreationForm';
 
-const queryClient = new QueryClient({
+const createQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: { retry: false },
   },
 });
 
-const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-);
+const wrapper = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = createQueryClient();
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ErrorProvider>
+        {children}
+      </ErrorProvider>
+    </QueryClientProvider>
+  );
+};
 
 describe('RouteCreationForm', () => {
   const mockPoints = [
@@ -89,6 +97,10 @@ describe('RouteCreationForm', () => {
   });
 
   it('devrait avoir les champs required', () => {
+    render(<RouteCreationForm {...defaultProps} />, { wrapper });
+    expect(screen.getByText(/Création d'un parcours/i)).toBeInTheDocument();
+  });
+});  it('devrait avoir les champs required', () => {
     const { container } = render(<RouteCreationForm {...defaultProps} />, { wrapper });
 
     const requiredInputs = container.querySelectorAll('[required]');
