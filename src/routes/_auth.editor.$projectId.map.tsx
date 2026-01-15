@@ -101,7 +101,9 @@ function RouteComponent() {
 
   const [undoStack, setUndoStack] = useState<LatLngTuple[][]>([]);
   const [redoStack, setRedoStack] = useState<LatLngTuple[][]>([]);
-  const [statusFilter, setStatusFilter] = useState<"all" | "traite" | "non_traite">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "traite" | "non_traite"
+  >("all");
   const triggerScreenshot = useMapStore((state) => state.triggerScreenshot);
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
   const screenshotTrigger = useMapStore((state) => state.screenshotTrigger);
@@ -109,19 +111,29 @@ function RouteComponent() {
   const [waitingForScreenshot, setWaitingForScreenshot] = useState(false);
 
   // Sélection des éléments de la carte
-  const [selectedCourseIdState, setSelectedCourseIdState] = useState<string | null>(null);
-  const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(null);
-  const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<number | null>(null);
+  const [selectedCourseIdState, setSelectedCourseIdState] = useState<
+    string | null
+  >(null);
+  const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(
+    null
+  );
+  const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<
+    number | null
+  >(null);
 
   // Wrappers pour convertir "" à null et -1 à null
-  const handleSelectCourse = (id: string) => setSelectedCourseIdState(id === "" ? null : id);
-  const handleSelectArea = (id: string) => setSelectedAreaIdState(id === "" ? null : id);
-  const handleSelectPolyline = (index: number) => setSelectedPolylineIndexState(index === -1 ? null : index);
+  const handleSelectCourse = (id: string) =>
+    setSelectedCourseIdState(id === "" ? null : id);
+  const handleSelectArea = (id: string) =>
+    setSelectedAreaIdState(id === "" ? null : id);
+  const handleSelectPolyline = (index: number) =>
+    setSelectedPolylineIndexState(index === -1 ? null : index);
 
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
     queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+    queryFn: () =>
+      api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
@@ -483,8 +495,8 @@ function RouteComponent() {
 
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
-        <div className="flex h-full w-3/4 p-4 flex-col">
-          <div className="w-full h-3/4">
+        <div className="flex h-full w-3/4 p-1 flex-col">
+          <div className="w-full h-6/7 ">
             <Map
               drawingMode={drawingMode}
               searchPosition={searchPosition}
@@ -532,7 +544,7 @@ function RouteComponent() {
 
           {/* Timeline - Afficher uniquement si les dates du projet sont définies */}
           {projectStartTime && projectEndTime ? (
-            <div className="w-full h-1/4 mb-4">
+            <div className="w-full h-1/5 m-1">
               <Timeline
                 projectStart={projectStartTime}
                 projectEnd={projectEndTime}
@@ -543,7 +555,7 @@ function RouteComponent() {
               />
             </div>
           ) : (
-            <div className="w-full h-1/4 mb-4 flex items-center justify-center bg-gray-100 rounded-lg border-2 border-dashed border-gray-300">
+            <div className="w-full h-1/5 mb-4 flex items-center justify-center bg-gray-100 rounded-lg border-2 border-dashed border-gray-300">
               <p className="text-gray-500 text-sm">
                 Aucune date de projet définie. Veuillez configurer les dates du
                 projet.
