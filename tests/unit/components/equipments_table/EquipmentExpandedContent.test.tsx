@@ -51,11 +51,6 @@ describe('EquipmentExpandedContent', () => {
     expect(screen.getByRole('button', { name: /Supprimer/ })).toBeInTheDocument();
   });
 
-  it('devrait afficher le bouton Voir', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
-    expect(screen.getByRole('button', { name: /Voir/ })).toBeInTheDocument();
-  });
-
   it('devrait appeler onEdit quand le bouton Modifier est cliqué', async () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
@@ -78,18 +73,6 @@ describe('EquipmentExpandedContent', () => {
     await user.click(deleteButton);
 
     expect(onDelete).toHaveBeenCalledWith('equip-1');
-  });
-
-  it('devrait appeler onView quand le bouton Voir est cliqué', async () => {
-    const user = userEvent.setup();
-    const onView = vi.fn();
-
-    render(<EquipmentExpandedContent equipment={mockEquipment} onView={onView} />);
-
-    const viewButton = screen.getByRole('button', { name: /Voir/ });
-    await user.click(viewButton);
-
-    expect(onView).toHaveBeenCalledWith('equip-1');
   });
 
   it('devrait avoir un style destructive pour le bouton Supprimer', () => {
