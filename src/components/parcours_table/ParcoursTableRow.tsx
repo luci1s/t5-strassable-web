@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useMemo, useState} from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
 import {
   Collapsible,
@@ -10,8 +10,7 @@ import clsx from "clsx";
 
 import type { GetGeometryResponse } from "@/api";
 import { ParcoursExpandedContent } from "./ParcoursExpandedContent";
-
-const ALWAYS_BLUE = "#3b82f6";
+import {getCourseColorById} from "@/components/map/CoursePolyline.tsx";
 
 type Props = {
   parcours: GetGeometryResponse;
@@ -29,6 +28,8 @@ export function ParcoursTableRow({
   onSelect,
 }: Props) {
   const [open, setOpen] = useState(false);
+
+  const color = useMemo(() => getCourseColorById(parcours.id), [parcours.id]);
 
   // route peut être undefined dans le type -> garde-fou
   const startDate = parcours.route?.startAt
@@ -49,7 +50,7 @@ export function ParcoursTableRow({
           >
             <TableCell className="font-medium">
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: ALWAYS_BLUE }} />
+                <div className="w-4 h-4 rounded" style={{ backgroundColor: color }} />
                 {parcours.name}
               </div>
             </TableCell>

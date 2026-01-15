@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useMemo, useState} from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
 import {
   Collapsible,
@@ -10,8 +10,7 @@ import clsx from "clsx";
 
 import type { GetGeometryResponse } from "@/api";
 import { ZonesExpandedContent } from "./ZonesExpandedContent";
-
-const ZONE_COLOR = "#10b981";
+import {getCourseColorById} from "@/components/map/CoursePolyline.tsx";
 
 type Props = {
   zone: GetGeometryResponse;
@@ -30,6 +29,8 @@ export function ZonesTableRow({
 }: Props) {
   const [open, setOpen] = useState(false);
 
+  const color = useMemo(() => getCourseColorById(zone.id), [zone.id]);
+
   const createdDate = zone.createdAt ? new Date(zone.createdAt) : null;
 
   return (
@@ -46,7 +47,7 @@ export function ZonesTableRow({
           >
             <TableCell className="font-medium">
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: ZONE_COLOR }} />
+                <div className="w-4 h-4 rounded" style={{ backgroundColor: color }} />
                 {zone.name}
               </div>
             </TableCell>
