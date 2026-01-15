@@ -58,7 +58,7 @@ export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
     };
 
     if (getUsersQuery.isLoading) {
-        return <div>Loading...</div>;
+         return <PageLoader />;
     }
 
     return (
