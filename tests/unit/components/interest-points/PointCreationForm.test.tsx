@@ -2,8 +2,19 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import PointCreationForm from '@/components/interest-points/PointCreationForm';
+import { ErrorProvider } from '@/contexts/ErrorContext';
 
 const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <ErrorProvider>
+        {component}
+      </ErrorProvider>
+    </QueryClientProvider>
+  );
+};
 
 describe('PointCreationForm', () => {
   const defaultProps = {
@@ -19,10 +30,9 @@ describe('PointCreationForm', () => {
   });
 
   it('devrait rendre le composant avec QueryClient', () => {
-    const { container } = render(
-      <QueryClientProvider client={createQueryClient()}>
-        <PointCreationForm {...defaultProps} />
-      </QueryClientProvider>
+    const { container } = renderWithProviders(
+      <PointCreationForm {...defaultProps} />
+    );
     );
     expect(container).toBeInTheDocument();
   });

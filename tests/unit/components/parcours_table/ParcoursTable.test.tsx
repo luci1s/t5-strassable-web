@@ -1,9 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ErrorProvider } from '@/contexts/ErrorContext';
 import { ParcoursTable } from '@/components/parcours_table/ParcoursTable';
 
 const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <ErrorProvider>
+        {component}
+      </ErrorProvider>
+    </QueryClientProvider>
+  );
+};
 
 describe('ParcoursTable', () => {
   it('devrait être un composant React valide', () => {
@@ -11,10 +22,8 @@ describe('ParcoursTable', () => {
   });
 
   it('devrait rendre le composant avec QueryClient', () => {
-    const { container } = render(
-      <QueryClientProvider client={createQueryClient()}>
-        <ParcoursTable projectId="project-123" />
-      </QueryClientProvider>
+    const { container } = renderWithProviders(
+      <ParcoursTable projectId="project-123" />
     );
     expect(container).toBeInTheDocument();
   });

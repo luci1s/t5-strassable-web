@@ -2,8 +2,19 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PointsTable } from '@/components/point_table/PointsTable';
+import { ErrorProvider } from '@/contexts/ErrorContext';
 
 const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <ErrorProvider>
+        {component}
+      </ErrorProvider>
+    </QueryClientProvider>
+  );
+};
 
 describe('PointsTable', () => {
   it('devrait être un composant React valide', () => {
@@ -11,10 +22,8 @@ describe('PointsTable', () => {
   });
 
   it('devrait rendre le composant avec QueryClient', () => {
-    const { container } = render(
-      <QueryClientProvider client={createQueryClient()}>
-        <PointsTable projectId="project-123" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} />
-      </QueryClientProvider>
+    const { container } = renderWithProviders(
+      <PointsTable projectId="project-123" selectedPoint={null} setSelectedPoint={vi.fn()} onViewPosition={vi.fn()} />
     );
     expect(container).toBeInTheDocument();
   });
