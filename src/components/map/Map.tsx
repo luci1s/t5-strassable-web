@@ -35,7 +35,7 @@ import EquipmentPolyline from "@/components/map/EquipmentPolyline.tsx";
 import { api } from "@/lib/api.ts";
 import type {
   GetAllPointsToSecureResponse as PointToSecure,
-  CreateGeometryDto, GetAttentionPointsResponse,
+  CreateGeometryDto, GetAttentionPointsResponse, GetAllSafetyEquipmentsResponse,
 } from "@/api";
 import AttentionPointMarker, {getAttentionPointIcon} from "@/components/attention-point/AttentionPointMarker.tsx";
 
@@ -67,7 +67,7 @@ interface MapProps {
   editedPoint: PointToSecure | null;
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
-  polylines: PolylineEquipment[];
+  polylines: GetAllSafetyEquipmentsResponse[];
   attentionPoints: GetAttentionPointsResponse[];
   newAttentionPointPosition: LatLngTuple | null;
   setNewAttentionPointPosition: (attentionPoint: LatLngTuple | null) => void;
@@ -81,6 +81,7 @@ interface MapProps {
   onSelectArea: (id: string) => void;
   selectedPolylineIndex: number | null;
   onSelectPolyline: (index: number) => void;
+  safetyEquipmentTypesName: string[],
 }
 
 interface CreateGeometryPayload {
@@ -129,7 +130,8 @@ export default function Map({
   selectedAreaId,
   onSelectArea,
   selectedPolylineIndex,
-  onSelectPolyline
+  onSelectPolyline,
+  safetyEquipmentTypesName,
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -212,6 +214,28 @@ export default function Map({
       iconAnchor: [16, 24],
     });
   };
+
+  function safetyEquipmentsToPolylines(
+      safetyEquipments: GetAllSafetyEquipmentsResponse[]
+  ): LatLngTuple[][] {
+    return safetyEquipments
+    .map((equipment) => {
+      const points = equipment.safetyEquipmentPoints;
+      if (!points || points.length === 0) return null;
+
+      const coordinates: LatLngTuple[] = points
+      .filter(
+          (p) =>
+              p.point?.latitude !== undefined &&
+              p.point?.longitude !== undefined
+      )
+      .sort((a, b) => a.rank - b.rank)
+      .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
+
+      return coordinates.length > 0 ? coordinates : null;
+    })
+    .filter((polyline): polyline is LatLngTuple[] => polyline !== null);
+  }
 
   /** CLICK MAP */
   const handleMapClick = (pos: LatLngTuple) => {
@@ -328,7 +352,7 @@ export default function Map({
     : selectedAreaId
     ? areas.find(a => a.geometryId === selectedAreaId)?.points || null
     : selectedPolylineIndex !== null
-    ? polylines?.[selectedPolylineIndex] || null
+    ? safetyEquipmentsToPolylines(polylines)?.[selectedPolylineIndex] || null
     : null;
 
   const handleSelectCourse = (geometryId: string) => {
@@ -510,18 +534,20 @@ export default function Map({
       {/* Equipments polylines (API source) */}
       {polylines?.map((polyline, index) => (
         <EquipmentPolyline 
-          key={index} 
-          positions={polyline} 
+          key={index}
+          equipmentTypeName={polyline.safetyEquipmentTypeLength?.safetyEquipmentType.name}
+          positions={polyline.safetyEquipmentPoints?.map((point) => [point.point.latitude, point.point.longitude])}
           barLength={3}
           isSelected={selectedPolylineIndex === index}
           onSelect={() => handleSelectPolyline(index)}
+          safetyEquipmentTypesName={safetyEquipmentTypesName}
         />
       ))}
 
     {/* Preview current drawing */}
     {newPolyline.length > 0 &&
     (newPolyline.length > 1 ? (
-      <EquipmentPolyline positions={newPolyline} barLength={3} />
+      <EquipmentPolyline  positions={newPolyline} barLength={3}/>
     ) : (
       <Marker position={newPolyline[0]} icon={getCrossIcon("#1767d0")} />
     ))}

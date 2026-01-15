@@ -23,9 +23,6 @@ import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
-import type {
-  SafetyEquipment,
-} from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
@@ -50,7 +47,7 @@ function RouteComponent() {
     useState<LatLngTuple | null>(null);
 
   // affichage équipements => source API
-  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
+  const [polylines, setPolylines] = useState<GetAllSafetyEquipmentsResponse[]>([]);
   const [vehicles, setVehicles] = useState<LatLngTuple[]>([]);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
@@ -96,6 +93,8 @@ function RouteComponent() {
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
+
+  const safetyEquipmentTypesName = safetyEquipmentTypes.map((type) => type.name);
 
   /** ---------- POINTS A SECURISER ---------- */
   const { data: securityPointListData } = useQuery({
@@ -160,15 +159,10 @@ function RouteComponent() {
       vehicleEquipment.safetyEquipmentPoints.map((point) => [point.point.latitude, point.point.longitude] as LatLngTuple)
   );
 
-  const polylinesFromApi: LatLngTuple[][] = obstacleEquipments.map((se: any) =>
-    (se.safetyEquipmentPoints ?? [])
-      .slice()
-      .sort((a: any, b: any) => a.rank - b.rank)
-      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple)
-  );
+  const sortedObstacleEquipments = obstacleEquipments.slice().sort((a: any, b: any) => a.rank - b.rank);
 
   useEffect(() => {
-    setPolylines(polylinesFromApi);
+    setPolylines(sortedObstacleEquipments);
     setVehicles(vehicleEquipmentsPoints);
   }, [safetyEquipmentsRes?.data]);
 
@@ -255,41 +249,9 @@ function RouteComponent() {
     setSelectedSafetyEquipmentTypeModel(type?.model ?? null);
   }
 
-  function safetyEquipmentsToPolylines(
-    safetyEquipments: SafetyEquipment[]
-  ): LatLngTuple[][] {
-    return safetyEquipments
-      .map((equipment) => {
-        const points = equipment.safetyEquipmentPoints;
-        if (!points || points.length === 0) return null;
-
-        const coordinates: LatLngTuple[] = points
-          .filter(
-            (p) =>
-              p.point?.latitude !== undefined &&
-              p.point?.longitude !== undefined
-          )
-          .sort((a, b) => a.rank - b.rank)
-          .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
-
-        return coordinates.length > 0 ? coordinates : null;
-      })
-      .filter((polyline): polyline is LatLngTuple[] => polyline !== null);
-  }
-
   const handleActiveSafetyEquipmentsChange = useCallback(
-    (activeSafetyEquipments: SafetyEquipment[]) => {
-      const activeSafetyObstacles = activeSafetyEquipments.filter(
-        (activeSafetyEquipment) =>
-          activeSafetyEquipment.safetyEquipmentTypeLength?.safetyEquipmentType
-            ?.model === "OBSTACLE"
-      );
-
-      const safetyObstaclesPositions = safetyEquipmentsToPolylines(
-        activeSafetyObstacles
-      );
-
-      setPolylines(safetyObstaclesPositions);
+    (activeSafetyEquipments: GetAllSafetyEquipmentsResponse[]) => {
+      setPolylines(activeSafetyEquipments);
     },
     []
   );
@@ -470,6 +432,7 @@ function RouteComponent() {
               onSelectArea={handleSelectArea}
               selectedPolylineIndex={selectedPolylineIndexState}
               onSelectPolyline={handleSelectPolyline}
+              safetyEquipmentTypesName={safetyEquipmentTypesName}
             />
           </div>
 
