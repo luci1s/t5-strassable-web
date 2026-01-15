@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
+import { authClient } from "@/lib/auth-client.ts";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog.tsx";
 import { useEffect, useState } from "react";
-import type { Team, CreateTeamDto, UpdateTeamDto } from "@/api";
+import type { Team, CreateTeamDto, UpdateTeamDto, User } from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
 
 import { ArrowLeft } from "lucide-react";
@@ -43,6 +44,38 @@ function RouteComponent() {
   useEffect(() => {
     setSelectedProjectId(projectId);
   }, [projectId]);
+
+  /**
+   * USERS (via authClient.admin pour avoir la liste globale)
+   */
+  const getUsersQuery = useQuery({
+    queryKey: ["getUsers"],
+    queryFn: async () =>
+      await authClient.admin.listUsers({
+        query: {
+          sortBy: "name",
+          sortDirection: "desc",
+          filterField: "role",
+          filterValue: "user",
+          filterOperator: "eq",
+        },
+      }),
+  });
+
+  /**
+   * GET TEAM WITH MEMBERS (récupère la team avec sa liste de users)
+   */
+  const getTeamDetailQuery = useQuery({
+    queryKey: ["getTeamDetail", selectedProjectId, selectedTeam?.id],
+    enabled: !!selectedProjectId && !!selectedTeam?.id,
+    queryFn: async () => {
+      const res = await api.team.teamControllerFindOneV2(
+        selectedProjectId!,
+        selectedTeam!.id
+      );
+      return res.data;
+    },
+  });
 
   /**
    * TEAMS (V2 = sous /projects/{projectId})
@@ -115,7 +148,7 @@ function RouteComponent() {
   /**
    * Team form submit handler :
    * - createTeam => CreateTeamDto (name + members[])
-   * - updateTeam => UpdateTeamDto (name uniquement)
+   * - updateTeam => UpdateTeamDto (name + addMembers[] + removeMembers[])
    */
   const handleTeamFormSubmit = (data: { name: string; memberIds: string[] }) => {
     if (!selectedProjectId) return;
@@ -123,15 +156,22 @@ function RouteComponent() {
     if (mode === "createTeam") {
       const dto: CreateTeamDto = {
         name: data.name,
-        members: [],
+        members: data.memberIds,
       };
       createTeamMutation.mutate(dto, { onSuccess: handleFormCancel });
     } else if (mode === "updateTeam" && selectedTeam) {
+      // Déterminer les membres à ajouter et à supprimer
+      const currentMembers = getTeamDetailQuery.data?.users?.map((u) => u.id) || [];
+      const newMembers = data.memberIds;
+
+      const addMembers = newMembers.filter((id) => !currentMembers.includes(id));
+      const removeMembers = currentMembers.filter((id) => !newMembers.includes(id));
+
       const dto: UpdateTeamDto = {
         name: data.name,
-        addMembers: [],
-        removeMembers: [],
-      } as UpdateTeamDto;
+        addMembers,
+        removeMembers,
+      };
 
       updateTeamMutation.mutate(
         { id: selectedTeam.id, data: dto },
@@ -198,7 +238,14 @@ function RouteComponent() {
           </DialogHeader>
 
           {(mode === "createTeam" || mode === "updateTeam") && (
-            <TeamForm team={selectedTeam} onSubmit={handleTeamFormSubmit} />
+            <TeamForm
+              team={selectedTeam}
+              teamDetail={getTeamDetailQuery.data}
+              availableUsers={
+                (getUsersQuery.data?.data?.users as User[]) || []
+              }
+              onSubmit={handleTeamFormSubmit}
+            />
           )}
 
           {mode === "deleteTeam" && (

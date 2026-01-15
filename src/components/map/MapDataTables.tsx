@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 
 import { EquipmentTable } from "@/components/equipments_table/EquipmentTable";
 import { ParcoursTable } from "@/components/parcours_table/ParcoursTable";
+import { ZonesTable } from "@/components/zones_table/ZonesTable";
 import { PointsTable } from "@/components/point_table/PointsTable";
 
 import type { LatLngTuple } from "leaflet";
@@ -21,8 +22,8 @@ export function MapDataTables({
   onSelectCourse,
   selectedAreaId,
   onSelectArea,
-  selectedPolylineIndex,
-  onSelectPolyline,
+  selectedEquipmentId,
+  onSelectEquipment,
   statusFilter,
   onStatusFilterChange,
 }: {
@@ -36,8 +37,8 @@ export function MapDataTables({
   onSelectCourse: (id: string) => void;
   selectedAreaId: string | null;
   onSelectArea: (id: string) => void;
-  selectedPolylineIndex: number | null;
-  onSelectPolyline: (index: number) => void;
+  selectedEquipmentId: string | null;
+  onSelectEquipment: (id: string) => void;
   statusFilter: "all" | "traite" | "non_traite";
   onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 }) {
@@ -55,8 +56,8 @@ export function MapDataTables({
           <TabsContent value="equipments">
             <EquipmentTable 
               projectId={projectId}
-              selectedPolylineIndex={selectedPolylineIndex}
-              onSelectPolyline={onSelectPolyline}
+              selectedEquipmentId={selectedEquipmentId}
+              onSelectEquipment={onSelectEquipment}
             />
           </TabsContent>
 
@@ -69,7 +70,11 @@ export function MapDataTables({
           </TabsContent>
 
           <TabsContent value="zones">
-            <Card className="p-4">Zones table</Card>
+            <ZonesTable 
+              projectId={projectId}
+              selectedAreaId={selectedAreaId}
+              onSelectArea={onSelectArea}
+            />
           </TabsContent>
 
           <TabsContent value="points">

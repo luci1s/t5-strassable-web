@@ -43,6 +43,7 @@ interface MapProps {
   searchPosition: LatLngTuple | null;
   securityPointPosition: LatLngTuple | null;
   drawingMode: string | null;
+  setDrawingMode: (mode: string | null) => void;
   newCourse: Course;
   setNewCourse: (course: Course) => void;
   courses: GeometryWithId[];
@@ -68,19 +69,20 @@ interface MapProps {
   setEditedPoint: (point: PointToSecure | null) => void;
   projectId: string;
   polylines: PolylineEquipment[];
+  equipmentIdToPolyline: { [key: string]: PolylineEquipment };
+  equipmentIdToVehiclePosition: { [key: string]: LatLngTuple };
   attentionPoints: GetAttentionPointsResponse[];
   newAttentionPointPosition: LatLngTuple | null;
   setNewAttentionPointPosition: (attentionPoint: LatLngTuple | null) => void;
   onSelectSecurityPoint?: (p: PointToSecure | null) => void;
-  vehicles: LatLngTuple[];
   newVehicle: LatLngTuple | null;
   setNewVehicle: (point: LatLngTuple) => void;
   selectedCourseId: string | null;
   onSelectCourse: (id: string) => void;
   selectedAreaId: string | null;
   onSelectArea: (id: string) => void;
-  selectedPolylineIndex: number | null;
-  onSelectPolyline: (index: number) => void;
+  selectedEquipmentId: string | null;
+  onSelectEquipment: (id: string) => void;
 }
 
 interface CreateGeometryPayload {
@@ -92,6 +94,7 @@ export default function Map({
   searchPosition,
   securityPointPosition,
   drawingMode,
+  setDrawingMode,
   newCourse,
   setNewCourse,
   newArea,
@@ -117,19 +120,20 @@ export default function Map({
   courses,
   areas,
   polylines,
+  equipmentIdToPolyline,
+  equipmentIdToVehiclePosition,
   onSelectSecurityPoint,
   attentionPoints,
   newAttentionPointPosition,
   setNewAttentionPointPosition,
-  vehicles,
   newVehicle,
   setNewVehicle,
   selectedCourseId,
   onSelectCourse,
   selectedAreaId,
   onSelectArea,
-  selectedPolylineIndex,
-  onSelectPolyline
+  selectedEquipmentId,
+  onSelectEquipment
 }: MapProps) {
   const queryClient = useQueryClient();
   const [warning, setWarning] = useState<string | null>(null);
@@ -327,8 +331,10 @@ export default function Map({
     ? courses.find(c => c.geometryId === selectedCourseId)?.points || null
     : selectedAreaId
     ? areas.find(a => a.geometryId === selectedAreaId)?.points || null
-    : selectedPolylineIndex !== null
-    ? polylines?.[selectedPolylineIndex] || null
+    : selectedEquipmentId !== null && equipmentIdToPolyline[selectedEquipmentId]
+    ? equipmentIdToPolyline[selectedEquipmentId]
+    : selectedEquipmentId !== null && equipmentIdToVehiclePosition[selectedEquipmentId]
+    ? [equipmentIdToVehiclePosition[selectedEquipmentId]]
     : null;
 
   const handleSelectCourse = (geometryId: string) => {
@@ -337,7 +343,7 @@ export default function Map({
     } else {
       onSelectCourse(geometryId);
       onSelectArea("");
-      onSelectPolyline(-1);
+      onSelectEquipment("");
     }
   };
 
@@ -347,15 +353,15 @@ export default function Map({
     } else {
       onSelectArea(geometryId);
       onSelectCourse("");
-      onSelectPolyline(-1);
+      onSelectEquipment("");
     }
   };
 
-  const handleSelectPolyline = (index: number) => {
-    if (selectedPolylineIndex === index) {
-      onSelectPolyline(-1);
+  const handleSelectEquipment = (equipmentId: string) => {
+    if (selectedEquipmentId === equipmentId) {
+      onSelectEquipment("");
     } else {
-      onSelectPolyline(index);
+      onSelectEquipment(equipmentId);
       onSelectCourse("");
       onSelectArea("");
     }
@@ -508,13 +514,13 @@ export default function Map({
       {newCourse.length > 0 && <CoursePolyline coursePoints={newCourse} />}
 
       {/* Equipments polylines (API source) */}
-      {polylines?.map((polyline, index) => (
-        <EquipmentPolyline 
-          key={index} 
-          positions={polyline} 
+      {Object.entries(equipmentIdToPolyline).map(([equipmentId, positions]) => (
+        <EquipmentPolyline
+          key={equipmentId}
+          positions={positions}
           barLength={3}
-          isSelected={selectedPolylineIndex === index}
-          onSelect={() => handleSelectPolyline(index)}
+          isSelected={selectedEquipmentId === equipmentId}
+          onSelect={() => handleSelectEquipment(equipmentId)}
         />
       ))}
 
@@ -534,6 +540,7 @@ export default function Map({
           selectedPoint={selectedPoint}
           handleSelectPoint={handleSelectPoint}
           drawingMode={drawingMode}
+          setDrawingMode={setDrawingMode}
           editedPoint={editedPoint}
           setEditedPoint={setEditedPoint}
         />
@@ -554,9 +561,20 @@ export default function Map({
     )}
 
     {/* Equipments point (API source) */}
-    {vehicles?.map((vehicle, index) => (
-        <Marker key={index} position={vehicle} icon={getVehicleIcon("#1767d0")} />
-    ))}
+    {Object.entries(equipmentIdToVehiclePosition).map(([equipmentId, position]) => {
+      const isSelected = selectedEquipmentId === equipmentId;
+      const color = isSelected ? "red" : "#1767d0";
+      return (
+        <Marker
+          key={equipmentId}
+          position={position}
+          icon={getVehicleIcon(color)}
+          eventHandlers={{
+            click: () => handleSelectEquipment(equipmentId)
+          }}
+        />
+      );
+    })}
     {newVehicle && <Marker position={newVehicle} icon={getVehicleIcon("#1767d0")} />}
     </MapContainer>
   );

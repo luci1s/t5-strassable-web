@@ -13,8 +13,9 @@ import type {
   GetGeometryResponse,
   GetAllSafetyEquipmentsResponse,
   GetSafetyEquipmentTypeResponse,
+  UpdatePointToSecureDto,
 } from "@/api";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
@@ -54,6 +55,7 @@ function safetyEquipmentsToPolylines(
 
 function RouteComponent() {
   const { projectId } = Route.useParams();
+  const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<
     "equipments" | "parcours" | "zones" | "points"
@@ -117,17 +119,29 @@ function RouteComponent() {
   const [selectedAreaIdState, setSelectedAreaIdState] = useState<string | null>(
     null
   );
-  const [selectedPolylineIndexState, setSelectedPolylineIndexState] = useState<
-    number | null
+  const [selectedEquipmentIdState, setSelectedEquipmentIdState] = useState<
+    string | null
   >(null);
 
-  // Wrappers pour convertir "" à null et -1 à null
-  const handleSelectCourse = (id: string) =>
+  // Wrappers pour convertir "" à null
+  const handleSelectCourse = (id: string) => {
     setSelectedCourseIdState(id === "" ? null : id);
-  const handleSelectArea = (id: string) =>
+    if (id !== "") {
+      setActiveTab("parcours");
+    }
+  };
+  const handleSelectArea = (id: string) => {
     setSelectedAreaIdState(id === "" ? null : id);
-  const handleSelectPolyline = (index: number) =>
-    setSelectedPolylineIndexState(index === -1 ? null : index);
+    if (id !== "") {
+      setActiveTab("zones");
+    }
+  };
+  const handleSelectEquipment = (id: string) => {
+    setSelectedEquipmentIdState(id === "" ? null : id);
+    if (id !== "") {
+      setActiveTab("equipments");
+    }
+  };
 
   /** ---------- SAFETY EQUIPMENT TYPES (API) ---------- */
   const { data: safetyTypesRes } = useQuery({
@@ -151,6 +165,22 @@ function RouteComponent() {
       : statusFilter === "traite"
         ? rawInterestPoints.filter((p) => p.isTreated)
         : rawInterestPoints.filter((p) => !p.isTreated);
+
+  const updateMutation = useMutation({
+    mutationFn: async ({
+      id,
+      dto,
+    }: {
+      id: string;
+      dto: UpdatePointToSecureDto;
+    }) => api.pointToSecure.pointToSecureControllerUpdateV2(projectId, id, dto),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["pointsToSecure", projectId],
+      });
+      setEditedPoint(null);
+    },
+  });
 
   /** ---------- POINTS D'ATTENTION ---------- */
   const { data: attentionPointListData } = useQuery({
@@ -204,7 +234,7 @@ function RouteComponent() {
     [safetyEquipmentsRes?.data]
   );
 
-  const obstacleEquipments = useMemo(
+    const obstacleEquipments = useMemo(
     () =>
       safetyEquipments.filter(
         (safetyEquipment) =>
@@ -235,23 +265,50 @@ function RouteComponent() {
     [vehicleEquipments]
   );
 
-  const polylinesFromApi: LatLngTuple[][] = obstacleEquipments.map((se: any) =>
-    (se.safetyEquipmentPoints ?? [])
-      .slice()
-      .sort((a: any, b: any) => a.rank - b.rank)
-      .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple)
-  );
 
-  /*   useEffect(() => {
-    setPolylines(polylinesFromApi);
-    setVehicles(vehicleEquipmentsPoints);
-  }, [safetyEquipmentsRes?.data]); */
+   const equipmentIdToPolyline: { [key: string]: LatLngTuple[] } = {};
+   safetyEquipments.forEach((se: any) => {
+     const coordinates = (se.safetyEquipmentPoints ?? [])
+       .slice()
+       .sort((a: any, b: any) => a.rank - b.rank)
+       .map((p: any) => [p.point.latitude, p.point.longitude] as LatLngTuple);
+     if (coordinates.length > 0) {
+       equipmentIdToPolyline[se.id] = coordinates;
+     }
+   });
+
+   // Map equipment ID to vehicle position (for VEHICLE equipments)
+   const equipmentIdToVehiclePosition: { [key: string]: LatLngTuple } = {};
+   vehicleEquipments.forEach((se: any) => {
+     const point = se.safetyEquipmentPoints?.[0]?.point;
+     if (point) {
+       equipmentIdToVehiclePosition[se.id] = [point.latitude, point.longitude];
+     }
+   });
+
+   const polylinesFromApi: LatLngTuple[][] = Object.values(
+     equipmentIdToPolyline
+   );
+
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
   };
 
-  const handleValidate = () => {
+  const handleValidate = async () => {
+    if (drawingMode == "editPoint") {
+      if (!editedPoint) return;
+      await updateMutation.mutateAsync({
+        id: editedPoint.id,
+        dto: {
+          point: {
+            latitude: editedPoint.point.latitude,
+            longitude: editedPoint.point.longitude,
+          },
+        },
+      });
+    }
+
     setRedoStack([]);
     setUndoStack([]);
     setNewCourse([]);
@@ -266,6 +323,7 @@ function RouteComponent() {
     setNewCourse([]);
     setNewArea([]);
     setNewPolyline([]);
+    setEditedPoint(null);
     setDrawingMode(null);
   };
 
@@ -464,8 +522,8 @@ function RouteComponent() {
                 onSelectCourse={handleSelectCourse}
                 selectedAreaId={selectedAreaIdState}
                 onSelectArea={handleSelectArea}
-                selectedPolylineIndex={selectedPolylineIndexState}
-                onSelectPolyline={handleSelectPolyline}
+                selectedEquipmentId={selectedEquipmentIdState}
+                onSelectEquipment={handleSelectEquipment}
                 statusFilter={statusFilter}
                 onStatusFilterChange={setStatusFilter}
               />
@@ -483,12 +541,19 @@ function RouteComponent() {
               <FileDown /> Planning
             </Button>
 
-            <Button className="w-full">
-              <Link to={teamUrl}>Équipe</Link>
+            <Button
+              className="w-full bg-green-600 hover:bg-green-500"
+              onClick={() => navigate({ to: teamUrl })}
+            >
+              Équipe
             </Button>
 
-            <Button variant={"outline"} className="w-full">
-              <Link to={syncUrl}>Synchroniser avec le Mobile</Link>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => navigate({ to: syncUrl })}
+            >
+              Synchroniser avec le Mobile
             </Button>
           </div>
         </div>
@@ -499,6 +564,7 @@ function RouteComponent() {
           <div className="w-full h-6/7 ">
             <Map
               drawingMode={drawingMode}
+              setDrawingMode={setDrawingMode}
               searchPosition={searchPosition}
               securityPointPosition={securityPointPosition}
               newCourse={newCourse}
@@ -525,9 +591,10 @@ function RouteComponent() {
               setEditedPoint={setEditedPoint}
               projectId={projectId}
               polylines={polylines}
+              equipmentIdToPolyline={equipmentIdToPolyline}
+              equipmentIdToVehiclePosition={equipmentIdToVehiclePosition}
               courses={courses}
               areas={areas}
-              vehicles={vehicles}
               newVehicle={newVehicle}
               setNewVehicle={setNewVehicle}
               attentionPoints={attentionPoints}
@@ -537,8 +604,8 @@ function RouteComponent() {
               onSelectCourse={handleSelectCourse}
               selectedAreaId={selectedAreaIdState}
               onSelectArea={handleSelectArea}
-              selectedPolylineIndex={selectedPolylineIndexState}
-              onSelectPolyline={handleSelectPolyline}
+              selectedEquipmentId={selectedEquipmentIdState}
+              onSelectEquipment={handleSelectEquipment}
             />
           </div>
 

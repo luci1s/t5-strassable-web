@@ -20,12 +20,12 @@ describe('DrawingMessage', () => {
 
   it('devrait afficher le mode Création point', () => {
     render(<DrawingMessage warning={null} drawingMode="createPoint" />);
-    expect(screen.getByText('Mode Création point')).toBeInTheDocument();
+    expect(screen.getByText('Mode Point (création)')).toBeInTheDocument();
   });
 
   it('devrait afficher le mode Édition point', () => {
     render(<DrawingMessage warning={null} drawingMode="editPoint" />);
-    expect(screen.getByText('Mode Édition point')).toBeInTheDocument();
+    expect(screen.getByText('Mode Point (édition)')).toBeInTheDocument();
   });
 
   it('devrait afficher le mode tel quel si non reconnu', () => {

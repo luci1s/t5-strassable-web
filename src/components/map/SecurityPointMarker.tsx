@@ -1,9 +1,10 @@
-import { Marker } from "react-leaflet";
+import {Marker, Popup} from "react-leaflet";
 import L, { type Marker as LeafletMarker } from "leaflet";
-import type { GetAllPointsToSecureResponse as SecurityPoint } from "@/api";
+import type {GetAllPointsToSecureResponse as SecurityPoint} from "@/api";
 import { renderToString } from "react-dom/server";
 import { useMemo, useRef } from "react";
 import { Move } from "lucide-react";
+import { Button } from "@/components/ui/button.tsx"
 
 interface InterestPointMarkerProps {
   point: SecurityPoint;
@@ -12,6 +13,7 @@ interface InterestPointMarkerProps {
   selectedPoint: SecurityPoint | null;
   handleSelectPoint: (point: SecurityPoint) => void;
   drawingMode: string | null;
+  setDrawingMode: (mode: string | null) => void;
 }
 
 export default function SecurityPointMarker({
@@ -21,6 +23,7 @@ export default function SecurityPointMarker({
   drawingMode,
   editedPoint,
   setEditedPoint,
+  setDrawingMode
 }: InterestPointMarkerProps) {
   const markerRef = useRef<LeafletMarker>(null);
   const isEditable = drawingMode === "editPoint" && point.id === editedPoint?.id;
@@ -67,6 +70,11 @@ export default function SecurityPointMarker({
       Math.abs(a.lat - b.lat) < tolerance && Math.abs(a.lng - b.lng) < tolerance
     );
   };
+
+  const handleEdit = () => {
+    setDrawingMode("editPoint");
+    setEditedPoint(point);
+  }
 
   const getPointIcon = () => {
     const isSelected = arePointsEqual(point, selectedPoint);
@@ -117,6 +125,21 @@ export default function SecurityPointMarker({
       }
       icon={getPointIcon()}
       eventHandlers={eventHandlers}
-    />
+    >
+      { !editedPoint &&
+        <Popup>
+          <div className="flex flex-col gap-3 max-w-xs">
+            <Button
+                onClick={handleEdit}
+                size="sm"
+                className="hover:cursor-pointer"
+            >
+              Déplacer
+            </Button>
+          </div>
+        </Popup>
+      }
+    </Marker>
+
   );
 }
