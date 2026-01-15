@@ -1,6 +1,5 @@
 import {
   createFileRoute,
-  Link,
   useNavigate,
 } from "@tanstack/react-router";
 import SearchBar from "@/components/SearchBar";
@@ -23,9 +22,6 @@ import { api } from "@/lib/api.ts";
 
 import ModeSelector from "@/components/ModeSelector.tsx";
 import EquipmentSelector from "@/components/EquipmentSelector.tsx";
-import type {
-  SafetyEquipment,
-} from "@/types/temp.ts";
 import EquipmentCreationForm from "@/components/equipment/EquipmentCreationForm.tsx";
 import AttentionPointCreationForm from "@/components/attention-point/AttentionPointCreationForm.tsx";
 import { MapDataTables } from "@/components/map/MapDataTables";
@@ -51,8 +47,7 @@ function RouteComponent() {
     useState<LatLngTuple | null>(null);
 
   // affichage équipements => source API
-  const [polylines, setPolylines] = useState<LatLngTuple[][]>([]);
-  const [vehicles, setVehicles] = useState<LatLngTuple[]>([]);
+  const [polylines, setPolylines] = useState<GetAllSafetyEquipmentsResponse[]>([]);
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
@@ -113,6 +108,8 @@ function RouteComponent() {
   });
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (safetyTypesRes?.data ?? []) as any[];
+
+  const safetyEquipmentTypesName = safetyEquipmentTypes.map((type) => type.name);
 
   /** ---------- POINTS A SECURISER ---------- */
   const { data: securityPointListData } = useQuery({
@@ -189,6 +186,8 @@ function RouteComponent() {
   const obstacleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'OBSTACLE');
   const vehicleEquipments = safetyEquipments.filter((safetyEquipment) => safetyEquipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'VEHICLE');
 
+  const sortedObstacleEquipments = obstacleEquipments.slice().sort((a: any, b: any) => a.rank - b.rank);
+
   // Map equipment ID to polyline coordinates - include ALL equipment with coordinates
   const equipmentIdToPolyline: { [key: string]: LatLngTuple[] } = {};
   safetyEquipments.forEach((se: any) => {
@@ -210,7 +209,9 @@ function RouteComponent() {
     }
   });
 
-  const polylinesFromApi: LatLngTuple[][] = Object.values(equipmentIdToPolyline);
+  useEffect(() => {
+    setPolylines(sortedObstacleEquipments);
+  }, [safetyEquipmentsRes?.data]);
 
   const deleteGeometry = () => {
     // à recompléter si on permet de modifier les parcours ou les zones par la suite
@@ -228,8 +229,6 @@ function RouteComponent() {
     setNewArea([]);
     setNewPolyline([]);
     setDrawingMode(null);
-
-
   };
 
   const handleCancel = () => {
@@ -303,41 +302,9 @@ function RouteComponent() {
     setSelectedSafetyEquipmentTypeModel(type?.model ?? null);
   }
 
-  function safetyEquipmentsToPolylines(
-    safetyEquipments: SafetyEquipment[]
-  ): LatLngTuple[][] {
-    return safetyEquipments
-      .map((equipment) => {
-        const points = equipment.safetyEquipmentPoints;
-        if (!points || points.length === 0) return null;
-
-        const coordinates: LatLngTuple[] = points
-          .filter(
-            (p) =>
-              p.point?.latitude !== undefined &&
-              p.point?.longitude !== undefined
-          )
-          .sort((a, b) => a.rank - b.rank)
-          .map((p) => [p.point!.latitude, p.point!.longitude] as LatLngTuple);
-
-        return coordinates.length > 0 ? coordinates : null;
-      })
-      .filter((polyline): polyline is LatLngTuple[] => polyline !== null);
-  }
-
   const handleActiveSafetyEquipmentsChange = useCallback(
-    (activeSafetyEquipments: SafetyEquipment[]) => {
-      const activeSafetyObstacles = activeSafetyEquipments.filter(
-        (activeSafetyEquipment) =>
-          activeSafetyEquipment.safetyEquipmentTypeLength?.safetyEquipmentType
-            ?.model === "OBSTACLE"
-      );
-
-      const safetyObstaclesPositions = safetyEquipmentsToPolylines(
-        activeSafetyObstacles
-      );
-
-      setPolylines(safetyObstaclesPositions);
+    (activeSafetyEquipments: GetAllSafetyEquipmentsResponse[]) => {
+      setPolylines(activeSafetyEquipments);
     },
     []
   );
@@ -464,15 +431,15 @@ function RouteComponent() {
               <FileDown /> Planning
             </Button>
 
-            <Button 
+            <Button
               className="w-full bg-green-600 hover:bg-green-500"
               onClick={() => navigate({ to: teamUrl })}
             >
               Équipe
             </Button>
 
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="w-full"
               onClick={() => navigate({ to: syncUrl })}
             >
@@ -527,6 +494,7 @@ function RouteComponent() {
               onSelectCourse={handleSelectCourse}
               selectedAreaId={selectedAreaIdState}
               onSelectArea={handleSelectArea}
+              safetyEquipmentTypesName={safetyEquipmentTypesName}
               selectedEquipmentId={selectedEquipmentIdState}
               onSelectEquipment={handleSelectEquipment}
             />

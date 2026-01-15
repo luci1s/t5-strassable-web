@@ -3,7 +3,31 @@ import type {Course} from "@/types/geometry.ts";
 import L from "leaflet";
 import {renderToString} from "react-dom/server";
 import {X} from "lucide-react";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useMemo } from "react";
+
+// Palette de 10 couleurs vives (sans rouge, réservé à la sélection)
+const COURSE_COLORS = [
+    "#f39e05", // Bleu vif
+    "#16A34A", // Vert
+    "#9333EA", // Violet
+    "#EA580C", // Orange
+    "#0891B2", // Cyan
+    "#c209dc", // Magenta
+    "#65A30D", // Lime
+    "#0284C7", // Bleu ciel
+    "#ed3aba", // Indigo
+    "#000000", // Ambre
+];
+
+// Hash simple pour convertir un ID en index stable
+function hashStringToIndex(str: string, max: number): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash = hash & hash; // Convertit en entier 32 bits
+    }
+    return Math.abs(hash) % max;
+}
 
 interface CourseProps {
     coursePoints: Course;
@@ -21,33 +45,41 @@ export function getCrossIcon(color: string) {
     });
 }
 
-export default function CoursePolyline({ coursePoints, isSelected = false, onSelect } : CourseProps) {
-    const color = isSelected ? "red" : "black";
+export default function CoursePolyline({ coursePoints, isSelected = false, onSelect, geometryId } : CourseProps) {
     const polylineRef = useRef<any>(null);
-    
+
+    // Couleur déterministe basée sur l'ID
+    const baseColor = useMemo(() => {
+        if (!geometryId) return COURSE_COLORS[0];
+        const index = hashStringToIndex(geometryId, COURSE_COLORS.length);
+        return COURSE_COLORS[index];
+    }, [geometryId]);
+
+    const color = isSelected ? "red" : baseColor;
+
     useEffect(() => {
         if (polylineRef.current && onSelect) {
             const layer = polylineRef.current;
             layer.on('click', onSelect);
-            
+
             return () => {
                 layer.off('click', onSelect);
             };
         }
     }, [onSelect]);
-    
+
     return (
         <>
             <Marker position={coursePoints[0]} icon={getCrossIcon("blue")} />
             <Marker position={coursePoints[coursePoints.length - 1]} icon={getCrossIcon("red")} />
-            <Polyline 
+            <Polyline
                 ref={polylineRef}
-                positions={coursePoints} 
-                pathOptions={{ 
-                    color, 
+                positions={coursePoints}
+                pathOptions={{
+                    color,
                     weight: isSelected ? 4 : 2,
                     bubblingMouseEvents: false
-                }} 
+                }}
             />
         </>
     )
