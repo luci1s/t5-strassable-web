@@ -1,4 +1,9 @@
 import { useState } from "react"
+
+interface User {
+    id: string;
+    name: string;
+}
 import { Check, ChevronsUpDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -76,7 +81,7 @@ export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
                     <CommandInput placeholder="Rechercher un membre..." />
                     <CommandEmpty>Aucun membre trouvé.</CommandEmpty>
                     <CommandGroup>
-                        {getUsersQuery.data?.data?.users.map((membre) => (
+                        {getUsersQuery.data?.data?.users.map((membre: User) => (
                             <CommandItem
                                 key={membre.id}
                                 onSelect={() => handleSelect(membre.id)}
