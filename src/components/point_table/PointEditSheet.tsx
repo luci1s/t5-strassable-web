@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type {
   GetPointToSecureResponse,
   GetSafetyEquipmentTypeResponse,
@@ -77,11 +77,6 @@ export function PointsEditSheet({
     setSafetyEquipmentTypeId(details.safetyEquipmentTypeId ?? undefined);
   }, [details]);
 
-  const localisation = useMemo(() => {
-    if (!details) return "";
-    return `${details.point.latitude}, ${details.point.longitude}`;
-  }, [details]);
-
   const photos = details?.photos ?? [];
 
   if (!pointId) return null;
@@ -94,14 +89,6 @@ export function PointsEditSheet({
         </SheetHeader>
 
         <div className="grid gap-6 px-4 py-4 flex-1 overflow-y-auto">
-          {/* Localisation readonly */}
-          <div className="grid gap-2">
-            <Label>Localisation</Label>
-            <div className="text-sm text-muted-foreground">
-              {localisation || "—"}
-            </div>
-          </div>
-
           {/* Traité */}
           <div className="flex items-center gap-2">
             <Checkbox

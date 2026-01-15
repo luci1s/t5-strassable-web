@@ -265,6 +265,14 @@ export default function Map({
     });
   };
 
+  /** Désélectionne tous les éléments de la carte */
+  const clearSelection = () => {
+    onSelectCourse("");
+    onSelectArea("");
+    onSelectEquipment("");
+    onSelectSecurityPoint?.(null);
+  };
+
   /** CLICK MAP */
   const handleMapClick = (pos: LatLngTuple) => {
     if (!drawingMode) return;
@@ -273,6 +281,9 @@ export default function Map({
       showWarning("Hors zone");
       return;
     }
+
+    // Désélectionner tous les éléments lorsque l'utilisateur commence à dessiner
+    clearSelection();
 
     if (drawingMode === "course") addPointToGeometry(newCourse, setNewCourse, pos);
     if (drawingMode === "area") addPointToGeometry(newArea, setNewArea, pos);
