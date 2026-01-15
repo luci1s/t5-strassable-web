@@ -1,4 +1,4 @@
-import {useMemo, useState} from "react";
+import {useMemo} from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
 import {
   Collapsible,
@@ -18,6 +18,7 @@ type Props = {
   onDelete?: (id: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
+  onDeselect?: () => void;
 };
 
 export function ParcoursTableRow({
@@ -26,9 +27,8 @@ export function ParcoursTableRow({
   onDelete,
   isSelected = false,
   onSelect,
+  onDeselect,
 }: Props) {
-  const [open, setOpen] = useState(false);
-
   const color = useMemo(() => getCourseColorById(parcours.id), [parcours.id]);
 
   // route peut être undefined dans le type -> garde-fou
@@ -36,8 +36,17 @@ export function ParcoursTableRow({
     ? new Date(parcours.route.startAt)
     : null;
 
+  // Gère l'ouverture/fermeture du collapsible lié à la sélection
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      onSelect?.();
+    } else {
+      onDeselect?.();
+    }
+  };
+
   return (
-    <Collapsible open={open} onOpenChange={setOpen} asChild>
+    <Collapsible open={isSelected} onOpenChange={handleOpenChange} asChild>
       <>
         <CollapsibleTrigger asChild>
           <TableRow
@@ -45,8 +54,7 @@ export function ParcoursTableRow({
               "cursor-pointer transition-colors hover:bg-muted",
               isSelected && "bg-red-100"
             )}
-            data-state={open && "selected"}
-            onClick={onSelect}
+            data-state={isSelected && "selected"}
           >
             <TableCell className="font-medium">
               <div className="flex items-center gap-2">
@@ -63,7 +71,7 @@ export function ParcoursTableRow({
               <ChevronDown
                 className={clsx(
                   "inline h-4 w-4 transition-transform",
-                  open && "rotate-180"
+                  isSelected && "rotate-180"
                 )}
               />
             </TableCell>

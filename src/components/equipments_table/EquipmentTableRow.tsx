@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { TableRow, TableCell } from "@/components/ui/table";
 import {
   Collapsible,
@@ -33,6 +32,7 @@ type Props = {
   onDelete?: (id: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
+  onDeselect?: () => void;
   isChecked?: boolean;
   onCheck?: () => void;
 };
@@ -53,23 +53,29 @@ export function EquipmentTableRow({
   onDelete,
   isSelected = false,
   onSelect,
+  onDeselect,
   isChecked = false,
   onCheck,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  // Gère l'ouverture/fermeture du collapsible lié à la sélection
+  const handleOpenChange = (open: boolean) => {
+    if (open) {
+      onSelect?.();
+    } else {
+      onDeselect?.();
+    }
+  };
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} asChild>
+    <Collapsible open={isSelected} onOpenChange={handleOpenChange} asChild>
       <>
         <CollapsibleTrigger asChild>
           <TableRow
-            onClick={onSelect}
             className={clsx(
               "cursor-pointer transition-colors",
-              open && "bg-muted/20 hover:bg-muted/30",
               isSelected && "bg-red-100"
             )}
-            data-state={open && "selected"}
+            data-state={isSelected && "selected"}
           >
             <TableCell className="w-12" onClick={(e) => e.stopPropagation()}>
               <Checkbox
@@ -78,17 +84,17 @@ export function EquipmentTableRow({
               />
             </TableCell>
 
-            <TableCell onClick={onSelect}>
+            <TableCell>
               {equipment.label} (x{equipment.count})
             </TableCell>
 
-            <TableCell onClick={onSelect}>{fmt(equipment.setAt)}</TableCell>
+            <TableCell>{fmt(equipment.setAt)}</TableCell>
 
-            <TableCell className="text-right" onClick={onSelect}>
+            <TableCell className="text-right">
               <ChevronDown
                 className={clsx(
                   "inline h-4 w-4 transition-transform",
-                  open && "rotate-180"
+                  isSelected && "rotate-180"
                 )}
               />
             </TableCell>

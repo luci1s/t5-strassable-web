@@ -357,7 +357,8 @@ export function EquipmentTable({
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isSelected={selectedEquipmentId === e.id}
-                onSelect={onSelectEquipment ? () => onSelectEquipment(selectedEquipmentId === e.id ? "" : e.id) : undefined}
+                onSelect={onSelectEquipment ? () => onSelectEquipment(e.id) : undefined}
+                onDeselect={onSelectEquipment ? () => onSelectEquipment("") : undefined}
                 isChecked={selectedEquipmentIds.has(e.id)}
                 onCheck={() => handleSelectEquipment(e.id)}
               />

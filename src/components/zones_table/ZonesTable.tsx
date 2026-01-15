@@ -110,7 +110,8 @@ export function ZonesTable({
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isSelected={selectedAreaId === z.id}
-                onSelect={onSelectArea ? () => onSelectArea(z.id === selectedAreaId ? "" : z.id) : undefined}
+                onSelect={onSelectArea ? () => onSelectArea(z.id) : undefined}
+                onDeselect={onSelectArea ? () => onSelectArea("") : undefined}
               />
             ))}
           </TableBody>
