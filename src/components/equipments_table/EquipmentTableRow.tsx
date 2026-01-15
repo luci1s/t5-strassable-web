@@ -7,6 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import { EquipmentExpandedContent } from "./EquipmentExpandedContent";
@@ -34,6 +35,8 @@ type Props = {
   onDelete?: (id: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
+  isChecked?: boolean;
+  onCheck?: () => void;
 };
 
 function fmt(d: Date) {
@@ -52,6 +55,8 @@ export function EquipmentTableRow({
   onDelete,
   isSelected = false,
   onSelect,
+  isChecked = false,
+  onCheck,
 }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -66,16 +71,22 @@ export function EquipmentTableRow({
               isSelected && "bg-red-100"
             )}
             data-state={open && "selected"}
-            onClick={onSelect}
           >
-            <TableCell>
+            <TableCell className="w-12" onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                checked={isChecked}
+                onCheckedChange={onCheck}
+              />
+            </TableCell>
+
+            <TableCell onClick={onSelect}>
               {equipment.label} (x{equipment.count})
             </TableCell>
 
             {/* ✅ Affiche la date de pose (SET) au lieu de createdAt */}
-            <TableCell>{fmt(equipment.setAt)}</TableCell>
+            <TableCell onClick={onSelect}>{fmt(equipment.setAt)}</TableCell>
 
-            <TableCell className="text-right">
+            <TableCell className="text-right" onClick={onSelect}>
               <ChevronDown
                 className={clsx(
                   "inline h-4 w-4 transition-transform",
@@ -88,7 +99,7 @@ export function EquipmentTableRow({
 
         <CollapsibleContent asChild>
           <TableRow>
-            <TableCell colSpan={3} className="bg-muted/40 p-4">
+            <TableCell colSpan={4} className="bg-muted/40 p-4">
               <EquipmentExpandedContent
                 equipment={equipment}
                 onEdit={onEdit}
