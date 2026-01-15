@@ -246,13 +246,14 @@ function RouteComponent() {
                 <strong>{selectedUser?.name}</strong> ?
               </p>
               <DialogFooter>
-                <Button variant="outline" onClick={handleFormCancel}>
+                <Button variant="outline" className='cursor-pointer' onClick={handleFormCancel}>
                   Annuler
                 </Button>
                 <Button
                   variant="destructive"
                   type="button"
                   onClick={handleUserFormDelete}
+                  className='cursor-pointer'
                 >
                   Confirmer
                 </Button>
