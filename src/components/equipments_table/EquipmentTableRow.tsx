@@ -32,7 +32,6 @@ type Props = {
   equipment: UiEquipment;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
-  onView?: (id: string) => void;
   isSelected?: boolean;
   onSelect?: () => void;
 };
@@ -51,7 +50,6 @@ export function EquipmentTableRow({
   equipment,
   onEdit,
   onDelete,
-  onView,
   isSelected = false,
   onSelect,
 }: Props) {
@@ -95,7 +93,6 @@ export function EquipmentTableRow({
                 equipment={equipment}
                 onEdit={onEdit}
                 onDelete={onDelete}
-                onView={onView}
               />
             </TableCell>
           </TableRow>

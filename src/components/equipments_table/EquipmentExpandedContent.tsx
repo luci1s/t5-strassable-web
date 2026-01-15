@@ -6,7 +6,6 @@ import { Edit, Trash2 } from "lucide-react";
 type UiEquipment = {
   id: string;
 
-  // ✅ vraies dates métier (issues des actions SET / UNSET)
   setAt: Date;
   unsetAt: Date;
 
@@ -19,7 +18,6 @@ type Props = {
   equipment: UiEquipment;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
-  onView?: (id: string) => void;
 };
 
 function fmt(d: Date) {
@@ -36,7 +34,6 @@ export function EquipmentExpandedContent({
   equipment,
   onEdit,
   onDelete,
-  onView,
 }: Props) {
   return (
     <div className="w-full max-w-sm sm:max-w-md mx-auto shadow-lg">
@@ -56,14 +53,6 @@ export function EquipmentExpandedContent({
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
-          <Button
-            variant="outline"
-            onClick={() => onView?.(equipment.id)}
-            className="flex items-center gap-2"
-          >
-            Voir
-          </Button>
-
           <Button
             variant="outline"
             onClick={() => onEdit?.(equipment.id)}
