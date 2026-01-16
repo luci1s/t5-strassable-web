@@ -8,7 +8,7 @@ ENV VITE_HTTP_API_URL=$VITE_HTTP_API_URL
 
 COPY package*.json ./
 
-RUN npm ci
+RUN npm i
 
 COPY . .
 
