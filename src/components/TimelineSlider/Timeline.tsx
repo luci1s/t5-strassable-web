@@ -65,6 +65,7 @@ export function Timeline({
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastUpdateRef = useRef<number>(Date.now());
   const onChangeRef = useRef(onActiveSafetyEquipmentsChange);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   // Mettre à jour la ref quand la callback change
   useEffect(() => {
@@ -174,14 +175,20 @@ export function Timeline({
   };
 
   const handleDateTimeChange = (newDate: Date | undefined) => {
-    if (newDate) {
-      const clampedTime = Math.max(
-        startDate.getTime(),
-        Math.min(newDate.getTime(), endDate.getTime())
-      );
-      setCurrentTime(new Date(clampedTime));
-      setDatePickerOpen(false);
+    if (!newDate) return;
+
+    if (newDate.getTime() < startDate.getTime()) {
+      setDateError(`La date ne peut pas être avant le début du projet`);
+      return;
     }
+
+    if (newDate.getTime() > endDate.getTime()) {
+      setDateError(`La date ne peut pas dépasser la fin du projet`);
+      return;
+    }
+
+    setDateError(null); // tout est ok
+    setCurrentTime(newDate);
   };
 
   const togglePlay = () => {
@@ -270,6 +277,9 @@ export function Timeline({
                 placeholder="Choisir une date"
                 showSeconds={false}
               />
+              {dateError && (
+                <p className="text-red-600 text-xs mt-1">{dateError}</p>
+              )}
             </PopoverContent>
           </Popover>
         </div>
