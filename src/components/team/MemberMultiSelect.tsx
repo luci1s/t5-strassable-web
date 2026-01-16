@@ -1,4 +1,9 @@
 import { useState } from "react"
+
+interface User {
+    id: string;
+    name: string;
+}
 import { Check, ChevronsUpDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -15,7 +20,9 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import {useQuery} from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import {authClient} from "@/lib/auth-client.ts";
+import { PageLoader } from "../PageLoader";
 
 interface MemberMultiSelectProps {
     value: string[];
@@ -25,19 +32,24 @@ interface MemberMultiSelectProps {
 export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
     const [open, setOpen] = useState(false);
 
-    const getUsersQuery = useQuery({
-        queryKey: ["getUsers"],
-        queryFn: async () =>
-            await authClient.admin.listUsers({
-                query: {
-                    sortBy: "name",
-                    sortDirection: "desc",
-                    filterField: "role",
-                    filterValue: "user",
-                    filterOperator: "eq",
-                },
-            }),
-    });
+    const getUsersQuery = useQueryWithErrorHandling(
+        useQuery({
+            queryKey: ["getUsers"],
+            queryFn: async () =>
+                await authClient.admin.listUsers({
+                    query: {
+                        sortBy: "name",
+                        sortDirection: "desc",
+                        filterField: "role",
+                        filterValue: "user",
+                        filterOperator: "eq",
+                    },
+                }),
+            retry: 0,
+        }),
+        "GetUsers",
+        "Impossible de charger les utilisateurs"
+    );
 
     const handleSelect = (memberId: string) => {
         const newValue = value.includes(memberId)
@@ -47,7 +59,7 @@ export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
     };
 
     if (getUsersQuery.isLoading) {
-        return <div>Loading...</div>;
+         return <PageLoader />;
     }
 
     return (
@@ -70,7 +82,7 @@ export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
                     <CommandInput placeholder="Rechercher un membre..." />
                     <CommandEmpty>Aucun membre trouvé.</CommandEmpty>
                     <CommandGroup>
-                        {getUsersQuery.data?.data?.users.map((membre) => (
+                        {getUsersQuery.data?.data?.users.map((membre: User) => (
                             <CommandItem
                                 key={membre.id}
                                 onSelect={() => handleSelect(membre.id)}

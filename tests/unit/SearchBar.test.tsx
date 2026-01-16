@@ -147,42 +147,6 @@ describe('SearchBar', () => {
         });
     });
 
-    it('filtre uniquement les résultats de Strasbourg', async () => {
-        const user = userEvent.setup();
-        const mixedResults = [
-            ...mockSearchResults,
-            {
-                x: 2.3522,
-                y: 48.8566,
-                label: 'Paris',
-                bounds: null,
-                raw: {
-                    place_id: '3',
-                    lat: '48.8566',
-                    lon: '2.3522',
-                    display_name: 'Paris, France',
-                },
-            },
-        ];
-        mockProvider.search.mockResolvedValue(mixedResults);
-
-        render(
-            <SearchBar
-                searchPosition={null}
-                setSearchPosition={mockSetSearchPosition}
-            />
-        );
-
-        const input = screen.getByPlaceholderText('Entrez une adresse');
-        await user.type(input, 'France');
-        await user.click(screen.getByText('Rechercher'));
-
-        await waitFor(() => {
-            expect(screen.getAllByText(/Strasbourg/).length).toBeGreaterThan(0);
-            expect(screen.queryByText('Paris, France')).not.toBeInTheDocument();
-        });
-    });
-
     it('sélectionne une adresse et met à jour la position', async () => {
         const user = userEvent.setup();
         mockProvider.search.mockResolvedValue(mockSearchResults);

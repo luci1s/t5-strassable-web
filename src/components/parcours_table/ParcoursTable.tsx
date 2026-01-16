@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -14,42 +14,50 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import type { GetGeometryResponse } from "@/api";
 
 import { ParcoursTableRow } from "./ParcoursTableRow";
 import { ParcoursEditSheet } from "./ParcoursEditSheet";
 
-export function ParcoursTable({ projectId }: { projectId: string }) {
-  const [data, setData] = useState<GetGeometryResponse[]>([]);
-
+export function ParcoursTable({ 
+  projectId,
+  selectedCourseId,
+  onSelectCourse
+}: { 
+  projectId: string;
+  selectedCourseId?: string | null;
+  onSelectCourse?: (id: string) => void;
+}) {
+  const queryClient = useQueryClient();  const { showError } = useError();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
 
-  async function fetchParcours() {
-    try {
-      const res = await api.geometry.geometryControllerFindAllV2(projectId);
-      const geometries = res.data ?? [];
+  // Utiliser React Query pour récupérer les parcours
+  const { data: geometriesResponse } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["geometries", projectId],
+      queryFn: () => api.geometry.geometryControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetGeometries",
+    "Impossible de charger les géométries"
+  );
 
-      const routes = geometries
-        .filter((g) => g.type === "ROUTE" && !!g.route)
-        .sort((a, b) => {
-          const da = new Date(a.route!.startAt).getTime();
-          const db = new Date(b.route!.startAt).getTime();
-          return db - da;
-        });
-
-      setData(routes);
-    } catch (e) {
-      console.error("Erreur chargement parcours:", e);
-      setData([]);
-    }
-  }
-
-  useEffect(() => {
-    fetchParcours();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId]);
+  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
+  
+  const data = geometries
+    .filter((g) => g.type === "ROUTE" && !!g.route)
+    .sort((a, b) => {
+      const da = new Date(a.route!.startAt).getTime();
+      const db = new Date(b.route!.startAt).getTime();
+      return db - da;
+    });
 
   function handleEdit(id: string) {
     const p = data.find((x) => x.id === id);
@@ -58,21 +66,36 @@ export function ParcoursTable({ projectId }: { projectId: string }) {
     setSheetOpen(true);
   }
 
+  // Mutation pour supprimer un parcours avec invalidation des queries
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) =>
+      api.geometry.geometryControllerRemoveV2(projectId, id),
+    onSuccess: async () => {
+      // Invalider la query des géométries pour mettre à jour la carte
+      await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+      toast.success("Parcours supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteRoute");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer le parcours"
+      );
+      showError(errorInfo);
+    },
+  });
+
   async function handleSave(updated: GetGeometryResponse) {
-    setData((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    // Invalider les queries après mise à jour
+    await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
   }
 
   function handleView(id: string) {
     alert(`Voir le parcours sur la carte: ${id}`);
   }
 
-  async function handleDelete(id: string) {
-    try {
-      await api.geometry.geometryControllerRemoveV2(projectId, id);
-      setData((prev) => prev.filter((p) => p.id !== id));
-    } catch (e) {
-      console.error("Erreur suppression parcours:", e);
-    }
+  function handleDelete(id: string) {
+    deleteMutation.mutate(id);
   }
 
   return (
@@ -103,7 +126,9 @@ export function ParcoursTable({ projectId }: { projectId: string }) {
                 parcours={p}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
-                onViewMap={handleView}
+                isSelected={selectedCourseId === p.id}
+                onSelect={onSelectCourse ? () => onSelectCourse(p.id) : undefined}
+                onDeselect={onSelectCourse ? () => onSelectCourse("") : undefined}
               />
             ))}
           </TableBody>

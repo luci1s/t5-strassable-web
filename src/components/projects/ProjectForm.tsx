@@ -89,10 +89,10 @@ export function ProjectForm({ mode, project, onCancel, onSubmit }: ProjectFormPr
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button className='cursor-pointer' type="button" variant="outline" onClick={onCancel}>
           Annuler
         </Button>
-        <Button type="submit" disabled={!endAt || !startAt || name.length < 3}>
+        <Button className='cursor-pointer' type="submit" disabled={!endAt || !startAt || name.length < 3}>
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </div>

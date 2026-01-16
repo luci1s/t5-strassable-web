@@ -2,8 +2,12 @@ import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { authClient } from "@/lib/auth-client.ts";
 import { api } from "@/lib/api.ts";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +19,7 @@ import { useState } from "react";
 import UserForm, {type UserFormData} from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
 import type { Project } from "@/api";
+import { PageLoader } from "@/components/PageLoader";
 
 export const Route = createFileRoute("/_auth/dashboard/people")({
   component: RouteComponent,
@@ -30,44 +35,101 @@ function RouteComponent() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const queryClient = useQueryClient();
+  const { showError } = useError();
 
   /**
    * USERS
    */
-  const getUsersQuery = useQuery({
-    queryKey: ["getUsers"],
-    queryFn: async () =>
-      await authClient.admin.listUsers({
-        query: {
-          sortBy: "name",
-          sortDirection: "desc",
-          filterField: "role",
-          filterValue: "user",
-          filterOperator: "eq",
-        },
-      }),
-  });
+  const getUsersQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getUsers"],
+      queryFn: async () =>
+        await authClient.admin.listUsers({
+          query: {
+            sortBy: "name",
+            sortDirection: "desc",
+            filterField: "role",
+            filterValue: "user",
+            filterOperator: "eq",
+          },
+        }),
+      retry: 0,
+    }),
+    "GetUsers",
+    "Impossible de charger les utilisateurs"
+  );
 
   const createUserMutation = useMutation({
-    mutationFn: async ({ name, email }: { name: string; email: string }) =>
-      await authClient.admin.createUser({
+    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) => {
+      const result = await authClient.admin.createUser({
         name,
         email,
         password: "",
-      }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+        data: {
+          phone,
+        }
+      });
+      if (result.error) {
+        throw result.error;
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getUsers"] });
+      toast.success("Utilisateur créé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "CreateUser");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de créer l'utilisateur"
+      );
+      showError({
+        contextMessage: "",
+        message: errorInfo.message !== "Impossible de créer l'utilisateur"
+          ? `Impossible de créer l'utilisateur: ${errorInfo.message}`
+          : errorInfo.message,
+        status: errorInfo.status,
+        originalError: errorInfo.originalError,
+      });
+    },
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ name, email }: { name: string; email: string }) =>
-      await authClient.admin.updateUser({
+    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) => {
+      const result = await authClient.admin.updateUser({
         userId: selectedUser!.id,
         data: {
           name,
           email,
+          phone: phone || null,
         },
-      }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+      });
+      if (result.error) {
+        throw result.error;
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getUsers"] });
+      toast.success("Utilisateur modifié avec succès");
+    },
+    onError: (error) => {
+      console.log("UpdateUser error:", error);
+      logError(error, "UpdateUser");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de modifier l'utilisateur"
+      );
+      showError({
+        contextMessage: "",
+        message: errorInfo.message !== "Impossible de modifier l'utilisateur"
+          ? `Impossible de modifier l'utilisateur: ${errorInfo.message}`
+          : errorInfo.message,
+        status: errorInfo.status,
+        originalError: errorInfo.originalError,
+      });
+    },
   });
 
   const deleteUserMutation = useMutation({
@@ -75,19 +137,42 @@ function RouteComponent() {
       await authClient.admin.removeUser({
         userId: selectedUser!.id,
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["getUsers"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getUsers"] });
+      toast.success("Utilisateur supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeleteUser");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer l'utilisateur"
+      );
+      showError({
+        contextMessage: "",
+        message: errorInfo.message !== "Impossible de supprimer l'utilisateur"
+          ? `Impossible de supprimer l'utilisateur: ${errorInfo.message}`
+          : errorInfo.message,
+        status: errorInfo.status,
+        originalError: errorInfo.originalError,
+      });
+    },
   });
 
   /**
    * PROJECTS (pour sélectionner le contexte teams V2)
    */
-  const getProjectsQuery = useQuery({
-    queryKey: ["getProjectsV2"],
-    queryFn: async () => {
-      const res = await api.project.projectControllerFindAllV2();
-      return res.data as Project[];
-    },
-  });
+  const getProjectsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getProjectsV2"],
+      queryFn: async () => {
+        const res = await api.project.projectControllerFindAllV2();
+        return res.data as Project[];
+      },
+      retry: 0,
+    }),
+    "GetProjectsPeople",
+    "Impossible de charger les projets"
+  );
 
   /**
    * UI helpers
@@ -114,7 +199,7 @@ function RouteComponent() {
       createUserMutation.mutate(data, { onSuccess: handleFormCancel });
     } else if (mode === "updateMember" && selectedUser) {
       updateUserMutation.mutate(
-        { name: data.name, email: data.email },
+        data,
         { onSuccess: handleFormCancel }
       );
     }
@@ -131,7 +216,7 @@ function RouteComponent() {
     getUsersQuery.isLoading ||
     getProjectsQuery.isLoading
   ) {
-    return <div>Loading...</div>;
+    return  <PageLoader />;
   }
 
   if (getUsersQuery.isError) {
@@ -145,11 +230,11 @@ function RouteComponent() {
           <ListViewer
             title="Personnes"
             items={getUsersQuery.data?.data?.users || []}
-            getId={(p) => p.id}
-            getLabel={(p) => p.name}
+            getId={(p: any) => p.id}
+            getLabel={(p: any) => p.name}
             onAdd={() => openForm("createMember")}
-            onEdit={(p) => openForm("updateMember", p)}
-            onDelete={(p) => openForm("deleteMember", p)}
+            onEdit={(p: any) => openForm("updateMember", p)}
+            onDelete={(p: any) => openForm("deleteMember", p)}
           />
         </div>
       </div>
@@ -179,7 +264,7 @@ function RouteComponent() {
                   : {
                       name: selectedUser?.name || "",
                       email: selectedUser?.email || "",
-                      phone: "",
+                      phone: (selectedUser as any)?.phone as string || "",
                     }
               }
               onSubmit={handleUserFormSubmit}
@@ -194,13 +279,14 @@ function RouteComponent() {
                 <strong>{selectedUser?.name}</strong> ?
               </p>
               <DialogFooter>
-                <Button variant="outline" onClick={handleFormCancel}>
+                <Button variant="outline" className='cursor-pointer' onClick={handleFormCancel}>
                   Annuler
                 </Button>
                 <Button
                   variant="destructive"
                   type="button"
                   onClick={handleUserFormDelete}
+                  className='cursor-pointer'
                 >
                   Confirmer
                 </Button>

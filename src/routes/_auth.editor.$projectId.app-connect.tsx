@@ -4,6 +4,8 @@ import QRCode from "react-qr-code";
 import { Button } from "@/components/ui/button";
 import {useMutation} from "@tanstack/react-query";
 import {api} from "@/lib/api.ts";
+import { processAxiosError, logError } from "@/utils/error";
+import { useError } from "@/contexts/ErrorContext";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/app-connect")({
   component: AppConnectPage,
@@ -12,6 +14,7 @@ export const Route = createFileRoute("/_auth/editor/$projectId/app-connect")({
 function AppConnectPage() {
   const { projectId } = Route.useParams();
   const [qrData, setQrData] = useState<string | null>(null);
+  const { showError } = useError();
 
   const setupTransferMutation = useMutation({
     mutationFn: async (type: 'APP_TO_SOFTWARE' | 'SOFTWARE_TO_APP' | 'SOFTWARE_TO_APP_PLANNING') => {
@@ -38,6 +41,10 @@ function AppConnectPage() {
 
         setQrData(JSON.stringify(qrInfo));
       }
+    },
+    onError: (error) => {
+      logError(error, "SetupTransfer");
+      showError(processAxiosError(error, "Impossible de générer le code de transfert"));
     },
   });
 
@@ -76,7 +83,7 @@ function AppConnectPage() {
             type="button"
             className="
                   bg-blue-600 text-white font-medium px-6 py-3
-                  rounded-xl shadow hover:bg-blue-700 transition
+                  rounded-xl shadow hover:bg-blue-700 transition hover:cursor-pointer
                 "
           >
             Envoyer
@@ -86,7 +93,7 @@ function AppConnectPage() {
             type="button"
             className="
                   bg-green-600 text-white font-medium px-6 py-3
-                  rounded-xl shadow hover:bg-green-700 transition
+                  rounded-xl shadow hover:bg-green-700 transition hover:cursor-pointer
                 "
           >
             Recevoir
@@ -96,7 +103,7 @@ function AppConnectPage() {
               type="button"
               className="
                   bg-red-600 text-white font-medium px-6 py-3
-                  rounded-xl shadow hover:bg-red-700 transition
+                  rounded-xl shadow hover:bg-red-700 transition hover:cursor-pointer
                 "
           >
             Envoyer le planning

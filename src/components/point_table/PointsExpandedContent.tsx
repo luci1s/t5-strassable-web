@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Edit, MessageSquare, Trash2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 
 import type {
@@ -25,11 +26,16 @@ export function PointsExpandedContent({
   onEdit,
   onDelete,
 }: Props) {
-  const { data: detailsRes } = useQuery({
-    queryKey: ["pointToSecure", projectId, pointId],
-    queryFn: () =>
-      api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId),
-  });
+  const { data: detailsRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["pointToSecure", projectId, pointId],
+      queryFn: () =>
+        api.pointToSecure.pointToSecureControllerFindOneV2(projectId, pointId),
+      retry: 0,
+    }),
+    "GetPointToSecureDetails",
+    "Impossible de charger les détails du point"
+  );
 
   const details: GetPointToSecureResponse | undefined = detailsRes?.data;
 
@@ -86,12 +92,12 @@ export function PointsExpandedContent({
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
-        <Button variant="outline" onClick={onEdit} className="flex items-center gap-2">
+        <Button variant="outline" onClick={onEdit} className="flex items-center gap-2 hover:cursor-pointer">
           <Edit className="w-6 h-4" />
           Modifier
         </Button>
 
-        <Button variant="destructive" onClick={onDelete} className="flex items-center gap-2">
+        <Button variant="destructive" onClick={onDelete} className="flex items-center gap-2 hover:cursor-pointer">
           <Trash2 className="w-6 h-4" />
           Supprimer
         </Button>

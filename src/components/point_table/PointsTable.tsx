@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -15,7 +15,11 @@ import {
 } from "@/components/ui/select";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
+import { useError } from "@/contexts/ErrorContext";
+import { processAxiosError, logError } from "@/utils/error";
+import { toast } from "sonner";
 
 import type { LatLngTuple } from "leaflet";
 import type {
@@ -32,6 +36,8 @@ type Props = {
   selectedPoint: PointToSecure | null;
   setSelectedPoint: (p: PointToSecure | null) => void;
   onViewPosition: (pos: LatLngTuple) => void;
+  statusFilter: "all" | "traite" | "non_traite";
+  onStatusFilterChange: (filter: "all" | "traite" | "non_traite") => void;
 };
 
 export function PointsTable({
@@ -39,29 +45,38 @@ export function PointsTable({
   selectedPoint,
   setSelectedPoint,
   onViewPosition,
+  statusFilter,
+  onStatusFilterChange,
 }: Props) {
   const queryClient = useQueryClient();
-
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "traite" | "non_traite"
-  >("all");
+  const { showError } = useError();
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetPointId, setSheetPointId] = useState<string | null>(null);
 
   /** Types d’équipements (pour le select) */
-  const { data: typesRes } = useQuery({
-    queryKey: ["safetyEquipmentTypes"],
-    queryFn: () => api.app.appControllerFindAllSafetyEquipmentTypes(), // si ton nom diffère, adapte
-  });
+  const { data: typesRes } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["safetyEquipmentTypes"],
+      queryFn: () => api.safetyEquipmentType.safetyEquipmentTypeControllerFindAllV2(),
+      retry: 0,
+    }),
+    "GetSafetyEquipmentTypes",
+    "Impossible de charger les types d'équipements"
+  );
   const safetyEquipmentTypes: GetSafetyEquipmentTypeResponse[] =
     (typesRes?.data ?? []) as GetSafetyEquipmentTypeResponse[];
 
   /** Liste points */
-  const { data: listRes, isLoading } = useQuery({
-    queryKey: ["pointsToSecure", projectId],
-    queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
-  });
+  const { data: listRes, isLoading } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["pointsToSecure", projectId],
+      queryFn: () => api.pointToSecure.pointToSecureControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetPointsToSecure",
+    "Impossible de charger les points à sécuriser"
+  );
 
   const rawPoints: PointToSecure[] = (listRes?.data ?? []) as PointToSecure[];
 
@@ -81,6 +96,15 @@ export function PointsTable({
       if (selectedPoint && sheetPointId === selectedPoint.id) {
         setSelectedPoint(null);
       }
+      toast.success("Point supprimé avec succès");
+    },
+    onError: (error) => {
+      logError(error, "DeletePoint");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de supprimer le point"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -93,6 +117,15 @@ export function PointsTable({
       if (sheetPointId) {
         await queryClient.invalidateQueries({ queryKey: ["pointToSecure", projectId, sheetPointId] });
       }
+      toast.success("Point modifié avec succès");
+    },
+    onError: (error) => {
+      logError(error, "UpdatePoint");
+      const errorInfo = processAxiosError(
+        error,
+        "Impossible de modifier le point"
+      );
+      showError(errorInfo);
     },
   });
 
@@ -120,7 +153,7 @@ export function PointsTable({
           <Select
             value={statusFilter}
             onValueChange={(v) =>
-              setStatusFilter(v as "all" | "traite" | "non_traite")
+              onStatusFilterChange(v as "all" | "traite" | "non_traite")
             }
           >
             <SelectTrigger className="w-44">
@@ -139,7 +172,6 @@ export function PointsTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-12" />
-              <TableHead>Localisation</TableHead>
               <TableHead>Type équipement</TableHead>
               <TableHead className="w-12" />
             </TableRow>
@@ -159,6 +191,7 @@ export function PointsTable({
                   point={p}
                   isSelected={selectedPoint?.id === p.id}
                   onSelect={() => handleView(p)}
+                  onDeselect={() => setSelectedPoint(null)}
                   onEdit={() => handleEdit(p)}
                   onDelete={() => handleDelete(p)}
                   // update rapide "traité" possible depuis la ligne si tu veux

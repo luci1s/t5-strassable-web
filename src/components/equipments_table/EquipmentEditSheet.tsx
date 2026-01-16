@@ -1,3 +1,4 @@
+// EquipmentEditSheet.tsx
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,20 +17,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateAndTimePicker } from "../DateAndTimePicker";
+import { Input } from "@/components/ui/input";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
+import { useError } from "@/contexts/ErrorContext";
+import { logError, processAxiosError } from "@/utils/error";
 import { api } from "@/lib/api";
 
 import type { UpdateSafetyEquipmentDto, Team } from "@/api";
-
-type UiEquipment = {
-  id: string;
-  safetyEquipmentTypeLengthId: string;
-  createdAt: Date;
-  updatedAt: Date;
-  points: Array<{ latitude: number; longitude: number; rank: number }>;
-  count: number;
-};
+import type { UiEquipment } from "./EquipmentTable";
 
 type TypeOption = { id: string; label: string };
 
@@ -46,6 +43,8 @@ type Props = {
 
 type FormState = {
   safetyEquipmentTypeLengthId: string;
+  items: number;
+
   setAt: Date;
   unsetAt: Date;
 
@@ -61,18 +60,35 @@ export function EquipmentEditSheet({
   typeOptions,
   onSaved,
 }: Props) {
+  const { showError } = useError();
   const [form, setForm] = useState<FormState | null>(null);
 
   /** ---------- TEAMS ---------- */
-  const teamsQuery = useQuery({
-    queryKey: ["teams", projectId],
-    queryFn: async () => {
-      const res = await api.team.teamControllerFindAllV2(projectId);
-      return res.data as Team[];
-    },
-  });
-
-  const teams: Team[] = teamsQuery.data ?? [];
+  const teamsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["teams", projectId],
+      queryFn: async () => {
+        const res = await api.team.teamControllerFindAllV2(projectId);
+        return res.data as Team[];
+      },
+      // Force le refetch quand le modal s'ouvre pour s'assurer d'avoir les données à jour
+      refetchOnMount: true,
+      // Actualise les données quand la fenêtre reprend le focus
+      refetchOnWindowFocus: true,
+      retry: 0,
+    }),
+    "GetTeams",
+    "Impossible de charger les équipes"
+  );
+  // Sécurité : s'assurer que teams est toujours un tableau
+  const teams: Team[] = Array.isArray(teamsQuery.data) ? teamsQuery.data : [];
+  
+  // Refetch des équipes quand le modal s'ouvre
+  useEffect(() => {
+    if (open && projectId) {
+      teamsQuery.refetch();
+    }
+  }, [open, projectId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!equipment) {
@@ -80,14 +96,17 @@ export function EquipmentEditSheet({
       return;
     }
 
+    const initialItems = Math.max(1, Math.round(equipment.count ?? 1));
+
     setForm({
       safetyEquipmentTypeLengthId: equipment.safetyEquipmentTypeLengthId,
-      setAt: equipment.createdAt,
-      unsetAt: equipment.updatedAt,
+      items: initialItems,
 
-      // pas dispo dans UiEquipment -> init à null
-      setTeamId: null,
-      unsetTeamId: null,
+      setAt: equipment.setAt,
+      unsetAt: equipment.unsetAt,
+
+      setTeamId: equipment.setTeamId ?? null,
+      unsetTeamId: equipment.unsetTeamId ?? null,
     });
   }, [equipment]);
 
@@ -96,9 +115,10 @@ export function EquipmentEditSheet({
       if (!equipment || !form) return;
 
       const dto: UpdateSafetyEquipmentDto = {
-        safetyEquipmentTypeLengthId: form.safetyEquipmentTypeLengthId,
+        items: form.items,
         setAt: form.setAt.toISOString(),
         unsetAt: form.unsetAt.toISOString(),
+
         points: equipment.points.map((p) => ({
           latitude: p.latitude,
           longitude: p.longitude,
@@ -119,6 +139,10 @@ export function EquipmentEditSheet({
       onSaved();
       onOpenChange(false);
     },
+    onError: (error) => {
+      logError(error, "UpdateEquipment");
+      showError(processAxiosError(error, "Impossible de modifier l'équipement"));
+    },
   });
 
   if (!equipment || !form) return null;
@@ -134,25 +158,12 @@ export function EquipmentEditSheet({
           {/* TYPE */}
           <div className="grid gap-3">
             <Label>Type</Label>
-            <Select
-              value={form.safetyEquipmentTypeLengthId}
-              onValueChange={(value) =>
-                setForm((prev) =>
-                  prev ? { ...prev, safetyEquipmentTypeLengthId: value } : prev
-                )
+            <div className="px-3 py-2 border rounded bg-muted text-muted-foreground">
+              {
+                typeOptions.find((opt) => opt.id === form.safetyEquipmentTypeLengthId)
+                  ?.label || "Type inconnu"
               }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Type d'équipement" />
-              </SelectTrigger>
-              <SelectContent>
-                {typeOptions.map((opt) => (
-                  <SelectItem key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            </div>
           </div>
 
           {/* TEAM SET */}
@@ -168,11 +179,17 @@ export function EquipmentEditSheet({
                 <SelectValue placeholder="Sélectionner une équipe" />
               </SelectTrigger>
               <SelectContent>
-                {teams.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
+                {Array.isArray(teams) && teams.length > 0 ? (
+                  teams.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="no-teams" disabled>
+                    {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
                   </SelectItem>
-                ))}
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -192,11 +209,17 @@ export function EquipmentEditSheet({
                 <SelectValue placeholder="Sélectionner une équipe" />
               </SelectTrigger>
               <SelectContent>
-                {teams.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
+                {Array.isArray(teams) && teams.length > 0 ? (
+                  teams.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="no-teams" disabled>
+                    {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
                   </SelectItem>
-                ))}
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -204,7 +227,19 @@ export function EquipmentEditSheet({
           {/* COUNT */}
           <div className="grid gap-3">
             <Label>Nombre d&apos;équipements</Label>
-            <div className="text-sm">{equipment.count} unités</div>
+            <Input
+              type="number"
+              min={1}
+              value={form.items}
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                const next = Number.isNaN(value) ? 1 : Math.max(1, value);
+                setForm((prev) => (prev ? { ...prev, items: next } : prev));
+              }}
+            />
+            <div className="text-xs text-muted-foreground">
+              Ajustez au besoin le nombre d&apos;unités.
+            </div>
           </div>
 
           {/* SET */}
@@ -242,6 +277,7 @@ export function EquipmentEditSheet({
 
         <SheetFooter>
           <Button
+            className='hover:cursor-pointer'
             disabled={updateMutation.isPending}
             onClick={() => updateMutation.mutate()}
           >

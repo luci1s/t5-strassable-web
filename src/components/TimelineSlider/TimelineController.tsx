@@ -1,34 +1,50 @@
 // TimelineController.tsx - Composant principal de la Timeline
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { mockSafetyEquipmentTypes } from "./timelineData";
 import {
-  type Equipment,
-  type TimelineStep,
-  mockEquipments,
-} from "./timelineData";
-import { generateTimelineSteps, formatDateTime } from "./timelineUtils";
+  generateTimelineSteps,
+  getActiveSafetyEquipments,
+  formatDateTime,
+} from "./timelineUtils";
 import { TimelineBar } from "./TimelineBar";
+import type {
+  SafetyEquipment,
+  SafetyEquipmentType,
+  Action,
+} from "@/types/temp.ts";
+import type { TimelineStep } from "@/types/timeline.ts";
 
 interface TimelineControllerProps {
-  equipments?: Equipment[]; // Optionnel, utilise mockEquipments par défaut
-  onActiveEquipmentsChange?: (activeEquipments: Equipment[]) => void; // Callback pour la carte
+  actions: Action[];
+  safetyEquipments: SafetyEquipment[];
+  safetyEquipmentTypes?: SafetyEquipmentType[];
+  onActiveSafetyEquipmentsChange?: (
+    activeEquipments: SafetyEquipment[]
+  ) => void;
 }
 
 export function TimelineController({
-  equipments = mockEquipments,
-  onActiveEquipmentsChange,
+  actions,
+  safetyEquipments,
+  safetyEquipmentTypes = mockSafetyEquipmentTypes, // TODO Besoin de l'API
+  onActiveSafetyEquipmentsChange,
 }: TimelineControllerProps) {
   // État principal
   const [timelineSteps, setTimelineSteps] = useState<TimelineStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-  // Générer les steps au chargement et quand les équipements changent
+  // Générer les steps au chargement et quand les données changent
   useEffect(() => {
-    const steps = generateTimelineSteps(equipments);
+    const steps = generateTimelineSteps(
+      actions,
+      safetyEquipments,
+      safetyEquipmentTypes
+    );
     setTimelineSteps(steps);
     setCurrentStepIndex(0); // Reset au début
-  }, [equipments]);
+  }, [actions, safetyEquipments, safetyEquipmentTypes]);
 
   // Logique du mode Play automatique
   useEffect(() => {
@@ -56,19 +72,24 @@ export function TimelineController({
   useEffect(() => {
     if (timelineSteps.length > 0 && timelineSteps[currentStepIndex]) {
       const currentDatetime = timelineSteps[currentStepIndex].datetime;
-      const currentTime = new Date(currentDatetime).getTime();
 
-      const activeEquipments = equipments.filter((eq) => {
-        const miseEnPlaceTime = new Date(eq.mise_en_place).getTime();
-        const retraitTime = new Date(eq.retrait).getTime();
-        return currentTime >= miseEnPlaceTime && currentTime <= retraitTime;
-      });
+      const activeEquipments = getActiveSafetyEquipments(
+        currentDatetime,
+        actions,
+        safetyEquipments
+      );
 
-      if (onActiveEquipmentsChange) {
-        onActiveEquipmentsChange(activeEquipments);
+      if (onActiveSafetyEquipmentsChange) {
+        onActiveSafetyEquipmentsChange(activeEquipments);
       }
     }
-  }, [currentStepIndex, timelineSteps, equipments, onActiveEquipmentsChange]);
+  }, [
+    currentStepIndex,
+    timelineSteps,
+    actions,
+    safetyEquipments,
+    onActiveSafetyEquipmentsChange,
+  ]);
 
   // Handlers
   const handlePrev = () => {

@@ -35,14 +35,12 @@ type Props = {
   parcours: GetGeometryResponse;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
-  onViewMap?: (id: string) => void;
 };
 
 export function ParcoursExpandedContent({
   parcours,
   onEdit,
   onDelete,
-  onViewMap,
 }: Props) {
   const distanceKm = calculateDistanceKm(parcours.geometryPoints);
 
@@ -71,7 +69,7 @@ export function ParcoursExpandedContent({
         <Button
           variant="outline"
           onClick={() => onEdit?.(parcours.id)}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 hover:cursor-pointer"
         >
           <Edit className="w-4 h-4" />
           Modifier
@@ -80,18 +78,10 @@ export function ParcoursExpandedContent({
         <Button
           variant="destructive"
           onClick={() => onDelete?.(parcours.id)}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 hover:cursor-pointer"
         >
           <Trash2 className="w-4 h-4" />
           Supprimer
-        </Button>
-
-        <Button
-          onClick={() => onViewMap?.(parcours.id)}
-          className="flex items-center gap-2"
-        >
-          <MapPinIcon className="w-4 h-4" />
-          Voir
         </Button>
       </div>
     </div>

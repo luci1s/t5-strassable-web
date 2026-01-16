@@ -2,7 +2,9 @@ import ListViewer from "@/components/ListViewer";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api.ts";
+import { authClient } from "@/lib/auth-client.ts";
 import {
   Dialog,
   DialogContent,
@@ -11,10 +13,11 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog.tsx";
 import { useEffect, useState } from "react";
-import type { Team, CreateTeamDto, UpdateTeamDto } from "@/api";
+import type { Team, CreateTeamDto, UpdateTeamDto, User } from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
 
 import { ArrowLeft } from "lucide-react";
+import { PageLoader } from "@/components/PageLoader";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/teams")({
   component: RouteComponent,
@@ -45,16 +48,63 @@ function RouteComponent() {
   }, [projectId]);
 
   /**
+   * USERS (via authClient.admin pour avoir la liste globale)
+   */
+  const getUsersQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getUsers"],
+      queryFn: async () =>
+        await authClient.admin.listUsers({
+          query: {
+            sortBy: "name",
+            sortDirection: "desc",
+            filterField: "role",
+            filterValue: "user",
+            filterOperator: "eq",
+          },
+        }),
+      retry: 0,
+    }),
+    "GetUsers",
+    "Impossible de charger les utilisateurs"
+  );
+
+  /**
+   * GET TEAM WITH MEMBERS (récupère la team avec sa liste de users)
+   */
+  const getTeamDetailQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getTeamDetail", selectedProjectId, selectedTeam?.id],
+      enabled: !!selectedProjectId && !!selectedTeam?.id,
+      queryFn: async () => {
+        const res = await api.team.teamControllerFindOneV2(
+          selectedProjectId!,
+          selectedTeam!.id
+        );
+        return res.data;
+      },
+      retry: 0,
+    }),
+    "GetTeamDetail",
+    "Impossible de charger les d\u00e9tails de l'\u00e9quipe"
+  );
+
+  /**
    * TEAMS (V2 = sous /projects/{projectId})
    */
-  const getTeamsQuery = useQuery({
-    queryKey: ["getTeamsV2", selectedProjectId],
-    enabled: !!selectedProjectId,
-    queryFn: async () => {
-      const res = await api.team.teamControllerFindAllV2(selectedProjectId!);
-      return res.data;
-    },
-  });
+  const getTeamsQuery = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["getTeamsV2", selectedProjectId],
+      enabled: !!selectedProjectId,
+      queryFn: async () => {
+        const res = await api.team.teamControllerFindAllV2(selectedProjectId!);
+        return res.data;
+      },
+      retry: 0,
+    }),
+    "GetTeams",
+    "Impossible de charger les \u00e9quipes"
+  );
 
   const createTeamMutation = useMutation({
     mutationFn: async (dto: CreateTeamDto) =>
@@ -115,7 +165,7 @@ function RouteComponent() {
   /**
    * Team form submit handler :
    * - createTeam => CreateTeamDto (name + members[])
-   * - updateTeam => UpdateTeamDto (name uniquement)
+   * - updateTeam => UpdateTeamDto (name + addMembers[] + removeMembers[])
    */
   const handleTeamFormSubmit = (data: { name: string; memberIds: string[] }) => {
     if (!selectedProjectId) return;
@@ -123,15 +173,22 @@ function RouteComponent() {
     if (mode === "createTeam") {
       const dto: CreateTeamDto = {
         name: data.name,
-        members: [],
+        members: data.memberIds,
       };
       createTeamMutation.mutate(dto, { onSuccess: handleFormCancel });
     } else if (mode === "updateTeam" && selectedTeam) {
+      // Déterminer les membres à ajouter et à supprimer
+      const currentMembers = getTeamDetailQuery.data?.users?.map((u: any) => u.id) || [];
+      const newMembers = data.memberIds;
+
+      const addMembers = newMembers.filter((id: any) => !currentMembers.includes(id));
+      const removeMembers = currentMembers.filter((id: any) => !newMembers.includes(id));
+
       const dto: UpdateTeamDto = {
         name: data.name,
-        addMembers: [],
-        removeMembers: [],
-      } as UpdateTeamDto;
+        addMembers,
+        removeMembers,
+      };
 
       updateTeamMutation.mutate(
         { id: selectedTeam.id, data: dto },
@@ -149,7 +206,7 @@ function RouteComponent() {
    * Loading / error states
    */
   if (getTeamsQuery.isLoading) {
-    return <div>Loading...</div>;
+     return <PageLoader />;
   }
 
   if (getTeamsQuery.isError) {
@@ -162,7 +219,7 @@ function RouteComponent() {
     <div className="w-full h-full p-4">
       <div>
         <Link to={mapUrl}>
-          <Button variant="outline" className="m-4">
+          <Button variant="outline" className="m-4 cursor-pointer">
             <ArrowLeft className="w-4 h-4" />
             Retour
           </Button>
@@ -173,11 +230,11 @@ function RouteComponent() {
             title="Equipes"
             showAvatar={false}
             items={getTeamsQuery.data || []}
-            getId={(t) => t.id}
-            getLabel={(t) => t.name}
+            getId={(t: any) => t.id}
+            getLabel={(t: any) => t.name}
             onAdd={() => openForm("createTeam")}
-            onEdit={(t) => openForm("updateTeam", t)}
-            onDelete={(t) => openForm("deleteTeam", t)}
+            onEdit={(t: any) => openForm("updateTeam", t)}
+            onDelete={(t: any) => openForm("deleteTeam", t)}
           />
         </div>
       </div>
@@ -198,7 +255,14 @@ function RouteComponent() {
           </DialogHeader>
 
           {(mode === "createTeam" || mode === "updateTeam") && (
-            <TeamForm team={selectedTeam} onSubmit={handleTeamFormSubmit} />
+            <TeamForm
+              team={selectedTeam}
+              teamDetail={getTeamDetailQuery.data}
+              availableUsers={
+                (getUsersQuery.data?.data?.users as User[]) || []
+              }
+              onSubmit={handleTeamFormSubmit}
+            />
           )}
 
           {mode === "deleteTeam" && (
@@ -208,10 +272,11 @@ function RouteComponent() {
                 <strong>{selectedTeam?.name}</strong> ?
               </p>
               <DialogFooter>
-                <Button variant="outline" onClick={handleFormCancel}>
+                <Button className='cursor-pointer' variant="outline" onClick={handleFormCancel}>
                   Annuler
                 </Button>
                 <Button
+                  className='cursor-pointer'
                   variant="destructive"
                   type="button"
                   onClick={handleTeamDelete}

@@ -7,6 +7,7 @@ import { ArrowLeft, FileText } from "lucide-react";
 import { generatePlanningPdf } from "@/lib/planningPdfGenerator";
 import type { Planning } from "@/types/planning";
 import { useQuery } from "@tanstack/react-query";
+import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import { api } from "@/lib/api";
 import { useMapStore } from "@/stores/mapStore";
 
@@ -28,20 +29,30 @@ function PlanningPage() {
   const mapScreenshot = useMapStore((state) => state.mapScreenshot);
 
   // ✅ Récupérer les équipes depuis l'API (V2 + scope projet)
-  const { data: teamsData } = useQuery({
-    queryKey: ["teams", projectId],
-    queryFn: () => api.team.teamControllerFindAllV2(projectId),
-  });
+  const { data: teamsData } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["teams", projectId],
+      queryFn: () => api.team.teamControllerFindAllV2(projectId),
+      retry: 0,
+    }),
+    "GetTeams",
+    "Impossible de charger les \u00e9quipes"
+  );
 
   const teams = (teamsData?.data ?? []) as Team[];
 
   // ✅ Récupérer le planning de l'équipe sélectionnée (V2)
-  const { data: planningData } = useQuery({
-    queryKey: ["teamPlanning", projectId, selectedEquipeId],
-    enabled: Boolean(projectId && selectedEquipeId),
-    queryFn: () =>
-      api.team.teamControllerFindOnePlanningV2(projectId, selectedEquipeId),
-  });
+  const { data: planningData } = useQueryWithErrorHandling(
+    useQuery({
+      queryKey: ["teamPlanning", projectId, selectedEquipeId],
+      enabled: Boolean(projectId && selectedEquipeId),
+      queryFn: () =>
+        api.team.teamControllerFindOnePlanningV2(projectId, selectedEquipeId),
+      retry: 0,
+    }),
+    "GetTeamPlanning",
+    "Impossible de charger le planning"
+  );
 
   const planningItems = (planningData?.data ?? []) as ActionsAndSafetyEquipmentTypeLength[];
 
@@ -146,7 +157,7 @@ function PlanningPage() {
         {/* Bouton retour */}
         <Button
           variant="outline"
-          className="mb-6"
+          className="mb-6 cursor-pointer"
           onClick={() => navigate({ to: mapUrl })}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -178,7 +189,7 @@ function PlanningPage() {
                 <Button
                   onClick={handleGeneratePlanning}
                   disabled={!selectedEquipeId}
-                  className="w-full"
+                  className="w-full cursor-pointer"
                   size="lg"
                 >
                   <FileText className="mr-2 h-5 w-5" />
