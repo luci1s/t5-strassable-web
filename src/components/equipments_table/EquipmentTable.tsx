@@ -40,13 +40,12 @@ export type UiEquipment = {
   id: string;
   safetyEquipmentTypeLengthId: string;
   label: string;
+  name: string;
   count: number;
 
-  // ✅ vraies dates métier
   setAt: Date;
   unsetAt: Date;
 
-  // ✅ teams métier
   setTeamId: string | null;
   unsetTeamId: string | null;
 
@@ -88,6 +87,7 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
     id: e.id,
     safetyEquipmentTypeLengthId: e.safetyEquipmentTypeLengthId,
     label,
+    name: e.name,
     count: e.safetyEquipmentTypeLengthCount,
 
     setAt: new Date(setAtIso),

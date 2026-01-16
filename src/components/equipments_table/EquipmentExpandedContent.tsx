@@ -5,6 +5,7 @@ import { Edit, Trash2 } from "lucide-react";
 
 type UiEquipment = {
   id: string;
+  name: string;
 
   setAt: Date;
   unsetAt: Date;

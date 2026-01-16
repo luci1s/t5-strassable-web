@@ -14,6 +14,7 @@ import { EquipmentExpandedContent } from "./EquipmentExpandedContent";
 type UiEquipment = {
   id: string;
   label: string;
+  name: string;
   count: number;
 
   setAt: Date;
