@@ -78,7 +78,7 @@ export default function UserForm({
       </CardContent>
 
       <CardFooter>
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full cursor-pointer">
           {mode === "create" ? "Créer" : "Enregistrer"}
         </Button>
       </CardFooter>
