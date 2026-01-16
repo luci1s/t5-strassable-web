@@ -22,6 +22,7 @@ import {
 import {useQuery} from "@tanstack/react-query";
 import { useQueryWithErrorHandling } from "@/hooks/useQueryWithErrorHandling";
 import {authClient} from "@/lib/auth-client.ts";
+import { PageLoader } from "../PageLoader";
 
 interface MemberMultiSelectProps {
     value: string[];
@@ -58,7 +59,7 @@ export function MemberMultiSelect({ value, onChange }: MemberMultiSelectProps) {
     };
 
     if (getUsersQuery.isLoading) {
-        return <div>Loading...</div>;
+         return <PageLoader />;
     }
 
     return (

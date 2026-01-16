@@ -16,6 +16,7 @@ import { authClient } from "@/lib/auth-client.ts";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api.ts";
 import { z } from "zod";
+import { PageLoader } from "@/components/PageLoader";
 
 const fallback = "/dashboard/projects" as const;
 
@@ -87,7 +88,7 @@ function RouteComponent() {
   };
 
   if (isAnyAdminQuery.isLoading) {
-    return <div>Loading...</div>;
+    return <PageLoader />;
   }
 
   return (

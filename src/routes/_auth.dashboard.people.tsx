@@ -19,6 +19,7 @@ import { useState } from "react";
 import UserForm, {type UserFormData} from "@/components/user/UserForm.tsx";
 import type { User } from "better-auth";
 import type { Project } from "@/api";
+import { PageLoader } from "@/components/PageLoader";
 
 export const Route = createFileRoute("/_auth/dashboard/people")({
   component: RouteComponent,
@@ -215,7 +216,7 @@ function RouteComponent() {
     getUsersQuery.isLoading ||
     getProjectsQuery.isLoading
   ) {
-    return <div>Loading...</div>;
+    return  <PageLoader />;
   }
 
   if (getUsersQuery.isError) {

@@ -17,6 +17,7 @@ import type { Team, CreateTeamDto, UpdateTeamDto, User } from "@/api";
 import TeamForm from "@/components/team/TeamForm.tsx";
 
 import { ArrowLeft } from "lucide-react";
+import { PageLoader } from "@/components/PageLoader";
 
 export const Route = createFileRoute("/_auth/editor/$projectId/teams")({
   component: RouteComponent,
@@ -205,7 +206,7 @@ function RouteComponent() {
    * Loading / error states
    */
   if (getTeamsQuery.isLoading) {
-    return <div>Loading...</div>;
+     return <PageLoader />;
   }
 
   if (getTeamsQuery.isError) {

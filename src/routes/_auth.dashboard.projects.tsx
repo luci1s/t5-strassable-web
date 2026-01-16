@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 import type { Project, CreateProjectDto, UpdateProjectDto } from "@/api";
+import { PageLoader } from "@/components/PageLoader";
 
 export const Route = createFileRoute("/_auth/dashboard/projects")({
   component: ProjectsPage,
@@ -151,7 +152,7 @@ function ProjectsPage() {
   };
 
   if (getProjectsQuery.isLoading) {
-    return <div>Loading...</div>;
+     return <PageLoader />;
   }
 
   return (
