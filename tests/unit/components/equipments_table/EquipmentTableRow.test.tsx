@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { EquipmentTableRow } from '@/components/equipments_table/EquipmentTableRow';
 
 type UiEquipment = {
@@ -32,9 +33,24 @@ const mockEquipment: UiEquipment = {
   ],
 };
 
+const createQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: { retry: false },
+  },
+});
+
+const renderWithQueryClient = (component: React.ReactElement) => {
+  const queryClient = createQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      {component}
+    </QueryClientProvider>
+  );
+};
+
 describe('EquipmentTableRow', () => {
   it('devrait afficher le libellé et le nombre d\'équipements', () => {
-    render(
+    renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -46,7 +62,7 @@ describe('EquipmentTableRow', () => {
   });
 
   it('devrait afficher la date de pose au format français', () => {
-    render(
+    renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -59,7 +75,7 @@ describe('EquipmentTableRow', () => {
   });
 
   it('devrait afficher le chevron pour expansion', () => {
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -75,7 +91,7 @@ describe('EquipmentTableRow', () => {
   it('devrait être cliquable pour ouvrir/fermer le contenu', async () => {
     const user = userEvent.setup();
 
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -91,7 +107,7 @@ describe('EquipmentTableRow', () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
 
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} onEdit={onEdit} isSelected={false} projectId="proj-1" />
@@ -116,7 +132,7 @@ describe('EquipmentTableRow', () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
 
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} onDelete={onDelete} isSelected={false} projectId="proj-1" />
@@ -139,7 +155,7 @@ describe('EquipmentTableRow', () => {
   it('devrait afficher le contenu dépliable', async () => {
     const user = userEvent.setup();
 
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -158,7 +174,7 @@ describe('EquipmentTableRow', () => {
   });
 
   it('devrait gérer l\'absence de callbacks', () => {
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -172,7 +188,7 @@ describe('EquipmentTableRow', () => {
   it('devrait afficher plusieurs équipements correctement', () => {
     const equipment2 = { ...mockEquipment, id: 'equip-2', label: 'Clôture', name: 'Fence Equipment', count: 5 };
 
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
@@ -189,7 +205,7 @@ describe('EquipmentTableRow', () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
 
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} onSelect={onSelect} projectId="proj-1" />
@@ -205,7 +221,7 @@ describe('EquipmentTableRow', () => {
   });
 
   it('devrait afficher le background rouge quand isSelected est true', () => {
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={true} projectId="proj-1" />
@@ -218,7 +234,7 @@ describe('EquipmentTableRow', () => {
   });
 
   it('devrait afficher le background normal quand isSelected est false', () => {
-    const { container } = render(
+    const { container } = renderWithQueryClient(
       <table>
         <tbody>
           <EquipmentTableRow equipment={mockEquipment} isSelected={false} projectId="proj-1" />
