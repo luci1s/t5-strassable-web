@@ -450,7 +450,7 @@ function RouteComponent() {
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           {/* ------- MODALE ------- */}
           <h1 className="text-2xl font-bold truncate">
-            Project : {projectName}
+            Projet : {projectName}
           </h1>
 
           <Separator className="m-1" />
