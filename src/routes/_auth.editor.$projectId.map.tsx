@@ -600,7 +600,7 @@ function RouteComponent() {
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
         <div className="flex h-full w-3/4 p-1 flex-col">
-          <div className="w-full h-6/7 ">
+          <div className="w-full h-4/5">
             <Map
               drawingMode={drawingMode}
               setDrawingMode={setDrawingMode}
