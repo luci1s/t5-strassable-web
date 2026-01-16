@@ -262,7 +262,7 @@ function SafetyEquipmentTypePage() {
       <ListViewer
         items={(getEquipmentTypeQuery.data as SafetyEquipmentType[]) || []}
         getId={(e) => e.id}
-        getLabel={(e) => `${e.name} (${e.model})`}
+        getLabel={(e) => `${e.name} (${e.model == 'OBSTACLE' ? 'Obstacle' : 'Véhicule'})`}
         title="Types d'équipements de sécurité"
         filters={["All"]}
         onAdd={openCreateForm}
