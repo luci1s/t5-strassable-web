@@ -29,6 +29,7 @@ type UiEquipment = {
 
 type Props = {
   equipment: UiEquipment;
+  projectId: string;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   isSelected?: boolean;
@@ -50,6 +51,7 @@ function fmt(d: Date) {
 
 export function EquipmentTableRow({
   equipment,
+  projectId,
   onEdit,
   onDelete,
   isSelected = false,
@@ -86,10 +88,12 @@ export function EquipmentTableRow({
             </TableCell>
 
             <TableCell>
+              {equipment.name}
+            </TableCell>
+            
+            <TableCell>
               {equipment.label} (x{equipment.count})
             </TableCell>
-
-            <TableCell>{fmt(equipment.setAt)}</TableCell>
 
             <TableCell className="text-right">
               <ChevronDown
@@ -106,6 +110,7 @@ export function EquipmentTableRow({
           <TableRow>
             <TableCell colSpan={4} className="bg-muted/40 p-4">
               <EquipmentExpandedContent
+                projectId={projectId}
                 equipment={equipment}
                 onEdit={onEdit}
                 onDelete={onDelete}

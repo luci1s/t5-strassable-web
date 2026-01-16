@@ -75,7 +75,7 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
       rank: p.rank ?? 0,
     }));
 
-  // ✅ source of truth : actions[]
+
   const setAction = (e.actions ?? []).find((a) => a.type === "SET");
   const unsetAction = (e.actions ?? []).find((a) => a.type === "UNSET");
 
@@ -371,8 +371,8 @@ export function EquipmentTable({
                   onCheckedChange={handleSelectAll}
                 />
               </TableHead>
+              <TableHead>Nom</TableHead>
               <TableHead>Type d&apos;équipement</TableHead>
-              <TableHead>Date</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
@@ -381,6 +381,7 @@ export function EquipmentTable({
               <EquipmentTableRow
                 key={e.id}
                 equipment={e}
+                projectId={projectId}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isSelected={selectedEquipmentId === e.id}
