@@ -60,15 +60,20 @@ function RouteComponent() {
   );
 
   const createUserMutation = useMutation({
-    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) =>
-      await authClient.admin.createUser({
+    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) => {
+      const result = await authClient.admin.createUser({
         name,
         email,
         password: "",
         data: {
           phone,
         }
-      }),
+      });
+      if (result.error) {
+        throw result.error;
+      }
+      return result;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["getUsers"] });
       toast.success("Utilisateur créé avec succès");
@@ -79,31 +84,51 @@ function RouteComponent() {
         error,
         "Impossible de créer l'utilisateur"
       );
-      showError(errorInfo);
+      showError({
+        contextMessage: "",
+        message: errorInfo.message !== "Impossible de créer l'utilisateur"
+          ? `Impossible de créer l'utilisateur: ${errorInfo.message}`
+          : errorInfo.message,
+        status: errorInfo.status,
+        originalError: errorInfo.originalError,
+      });
     },
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) =>
-      await authClient.admin.updateUser({
+    mutationFn: async ({ name, email, phone }: { name: string; email: string; phone?: string }) => {
+      const result = await authClient.admin.updateUser({
         userId: selectedUser!.id,
         data: {
           name,
           email,
           phone: phone || null,
         },
-      }),
+      });
+      if (result.error) {
+        throw result.error;
+      }
+      return result;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["getUsers"] });
       toast.success("Utilisateur modifié avec succès");
     },
     onError: (error) => {
+      console.log("UpdateUser error:", error);
       logError(error, "UpdateUser");
       const errorInfo = processAxiosError(
         error,
         "Impossible de modifier l'utilisateur"
       );
-      showError(errorInfo);
+      showError({
+        contextMessage: "",
+        message: errorInfo.message !== "Impossible de modifier l'utilisateur"
+          ? `Impossible de modifier l'utilisateur: ${errorInfo.message}`
+          : errorInfo.message,
+        status: errorInfo.status,
+        originalError: errorInfo.originalError,
+      });
     },
   });
 
@@ -122,7 +147,14 @@ function RouteComponent() {
         error,
         "Impossible de supprimer l'utilisateur"
       );
-      showError(errorInfo);
+      showError({
+        contextMessage: "",
+        message: errorInfo.message !== "Impossible de supprimer l'utilisateur"
+          ? `Impossible de supprimer l'utilisateur: ${errorInfo.message}`
+          : errorInfo.message,
+        status: errorInfo.status,
+        originalError: errorInfo.originalError,
+      });
     },
   });
 
@@ -247,13 +279,14 @@ function RouteComponent() {
                 <strong>{selectedUser?.name}</strong> ?
               </p>
               <DialogFooter>
-                <Button variant="outline" onClick={handleFormCancel}>
+                <Button variant="outline" className='cursor-pointer' onClick={handleFormCancel}>
                   Annuler
                 </Button>
                 <Button
                   variant="destructive"
                   type="button"
                   onClick={handleUserFormDelete}
+                  className='cursor-pointer'
                 >
                   Confirmer
                 </Button>
