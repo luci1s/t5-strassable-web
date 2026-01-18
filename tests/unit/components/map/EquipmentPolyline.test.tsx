@@ -151,24 +151,6 @@ describe('EquipmentPolyline', () => {
     });
   });
 
-  describe('Style de l\'équipement', () => {
-    it('devrait utiliser la couleur bleue (#1767d0)', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // Polylines should have color: #1767d0 in pathOptions
-      // Verified through Polyline component props
-      expect(true).toBe(true);
-    });
-
-    it('devrait utiliser une épaisseur de 3', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // Polylines should have weight: 3 in pathOptions
-      // Verified through Polyline component props
-      expect(true).toBe(true);
-    });
-  });
-
   describe('Calcul des barres perpendiculaires', () => {
     it('devrait calculer la barre de début correctement', () => {
       const { container } = renderWithProviders(
@@ -188,22 +170,6 @@ describe('EquipmentPolyline', () => {
       const polylines = container.querySelectorAll('[data-testid="polyline"]');
       // End bar is the third polyline
       expect(polylines.length).toBe(3);
-    });
-
-    it('devrait utiliser le vecteur start → positions[1] pour la barre de début', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // Calculation is done in the component
-      // Verified through rendering without errors
-      expect(true).toBe(true);
-    });
-
-    it('devrait utiliser le vecteur positions[length-2] → end pour la barre de fin', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // Calculation is done in the component
-      // Verified through rendering without errors
-      expect(true).toBe(true);
     });
   });
 
@@ -234,30 +200,6 @@ describe('EquipmentPolyline', () => {
 
       const polylines = container.querySelectorAll('[data-testid="polyline"]');
       expect(polylines.length).toBe(3);
-    });
-  });
-
-  describe('Positions des équipements', () => {
-    it('devrait utiliser toutes les positions pour la ligne principale', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // Main polyline should use all positions
-      // Verified through Polyline component props
-      expect(true).toBe(true);
-    });
-
-    it('devrait calculer les barres au premier point', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // Start bar should be calculated at first point
-      expect(true).toBe(true);
-    });
-
-    it('devrait calculer les barres au dernier point', () => {
-      renderWithProviders(<EquipmentPolyline positions={mockEquipment} />);
-
-      // End bar should be calculated at last point
-      expect(true).toBe(true);
     });
   });
 

@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
 describe('EquipmentEditSheet', () => {
-  it('devrait être un composant valide', () => {
-    // Ce composant utilise des hooks et des dépendances externes complexes
-    // Il est déjà testé via les tests d'intégration MSW
-    expect(true).toBe(true);
-  });
-
   it('devrait supporter les props correctes', () => {
     const mockProps = {
       open: true,

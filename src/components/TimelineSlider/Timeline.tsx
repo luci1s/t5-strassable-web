@@ -51,7 +51,7 @@ export function Timeline({
   equipments,
   onActiveSafetyEquipmentsChange,
   isPlaying,
-  setIsPlaying
+  setIsPlaying,
 }: TimelineProps) {
   const startDate = new Date(projectStart);
   const endDate = new Date(projectEnd);
@@ -65,6 +65,7 @@ export function Timeline({
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastUpdateRef = useRef<number>(Date.now());
   const onChangeRef = useRef(onActiveSafetyEquipmentsChange);
+  const [dateError, setDateError] = useState<string | null>(null);
 
   // Mettre à jour la ref quand la callback change
   useEffect(() => {
@@ -174,14 +175,20 @@ export function Timeline({
   };
 
   const handleDateTimeChange = (newDate: Date | undefined) => {
-    if (newDate) {
-      const clampedTime = Math.max(
-        startDate.getTime(),
-        Math.min(newDate.getTime(), endDate.getTime())
-      );
-      setCurrentTime(new Date(clampedTime));
-      setDatePickerOpen(false);
+    if (!newDate) return;
+
+    if (newDate.getTime() < startDate.getTime()) {
+      setDateError(`La date ne peut pas être avant le début du projet`);
+      return;
     }
+
+    if (newDate.getTime() > endDate.getTime()) {
+      setDateError(`La date ne peut pas dépasser la fin du projet`);
+      return;
+    }
+
+    setDateError(null); // tout est ok
+    setCurrentTime(newDate);
   };
 
   const togglePlay = () => {
@@ -196,166 +203,47 @@ export function Timeline({
   };
 
   return (
-    <div className="w-full h-full bg-white rounded-lg shadow-lg border border-slate-200 p-6 flex flex-col justify-center gap-4">
-      {/* Titre et statut */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-slate-800">
-            Timeline du Projet
-          </h3>
-          <span
-            className={`text-xs px-2 py-1 rounded-full ${
-              isTimelineActive
-                ? "bg-green-100 text-green-700"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {isTimelineActive ? "Active" : "Inactive"}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Label className="text-sm font-medium text-slate-700 hidden sm:block">
-            Date précise:
-          </Label>
-
-          <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-9 px-3 font-medium"
-                disabled={!isTimelineActive}
-              >
-                <Calendar className="h-4 w-4 mr-2" />
-                {format(currentTime, "dd/MM/yyyy HH:mm", { locale: fr })}
-              </Button>
-            </PopoverTrigger>
-
-            <PopoverContent className="w-auto p-4" align="end">
-              <DateAndTimePicker
-                value={currentTime}
-                onChange={handleDateTimeChange}
-                dateLabel="Date"
-                timeLabel="Heure"
-                placeholder="Choisir une date"
-                showSeconds={false}
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
-      </div>
-
-      {/* Slider en haut */}
-      <div className={`relative ${!isTimelineActive ? "opacity-50" : ""}`}>
-        {/* Slider Track */}
-        <div className="relative h-2 bg-slate-200 rounded-full">
-          {/* Progress Bar */}
-          <div
-            className="absolute h-full bg-blue-600 rounded-full transition-all duration-100"
-            style={{ width: `${Math.min(progress, 100)}%` }}
-            aria-hidden="true"
-          ></div>
-
-          {/* Slider Input */}
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="0.1"
-            value={progress}
-            onChange={handleSliderChange}
-            className="absolute w-full h-2 opacity-0 cursor-pointer z-20"
-            aria-label="Curseur de temps"
-            disabled={!isTimelineActive}
-          />
-
-          {/* Custom Thumb */}
-          <TooltipProvider delayDuration={0}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div
-                  className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white border-3 border-blue-600 rounded-full shadow-md cursor-pointer transition-transform hover:scale-110"
-                  style={{ left: `calc(${Math.min(progress, 100)}% - 10px)` }}
-                />
-              </TooltipTrigger>
-
-              <TooltipContent
-                side="top"
-                align="center"
-                className="bg-slate-800 text-white text-xs font-medium px-3 py-1.5 shadow-lg"
-              >
-                {format(currentTime, "dd/MM HH:mm", { locale: fr })}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-
-        {/* Start and End Labels */}
-        <div className="flex justify-between mt-2 text-xs text-slate-600">
-          <div className="flex flex-col">
-            <span className="font-medium text-slate-500">Début</span>
-            <span className="font-semibold">
-              {format(startDate, "dd/MM/yyyy HH:mm", { locale: fr })}
-            </span>
-          </div>
-          <div className="flex flex-col text-right">
-            <span className="font-medium text-slate-500">Fin</span>
-            <span className="font-semibold">
-              {format(endDate, "dd/MM/yyyy HH:mm", { locale: fr })}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="relative flex items-center gap-4">
-        {/* Gauche */}
-        <div className="flex items-center gap-3">
+    <div className="w-full h-full p-4 overflow-hidden">
+      <div className="flex h-full gap-4">
+        {/* ================= Gauche ================= */}
+        <div className="flex flex-col justify-between shrink-0 w-[200px] sm:w-[240px]">
+          {/* Power */}
           <Button
             onClick={() => setIsTimelineActive(!isTimelineActive)}
             variant={isTimelineActive ? "default" : "outline"}
-            size="lg"
-            className={`h-11 px-4 transition-colors ${
+            className={`h-10 sm:h-11 justify-start ${
               isTimelineActive
                 ? "bg-green-600 hover:bg-green-700"
                 : "hover:bg-slate-100"
             }`}
           >
-            <Power
-              className={`h-5 w-5 mr-2 ${isTimelineActive ? "text-white" : ""}`}
-            />
+            <Power className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
             <span className="font-medium">
               {isTimelineActive ? "Désactiver" : "Activer"}
             </span>
           </Button>
-        </div>
 
-        {/* Centre — FORCÉ AU CENTRE */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-3">
-          <Button
-            onClick={togglePlay}
-            size="lg"
-            className="h-11 w-11"
-            disabled={!isTimelineActive}
-          >
-            {isPlaying ? (
-              <Pause className="h-5 w-5" />
-            ) : (
-              <Play className="h-5 w-5 ml-0.5" />
-            )}
-          </Button>
-
+          {/* Play + Speed */}
           <div className="flex items-center gap-2">
-            <Label
-              htmlFor="speed-select"
-              className="text-sm font-medium text-slate-700"
-            >
-              Vitesse:
-            </Label>
-            <Select
-              value={speed}
-              onValueChange={(value) => setSpeed(value as TimelineSpeed)}
+            <Button
+              onClick={togglePlay}
+              size="icon"
+              className="h-9 w-9 sm:h-11 sm:w-11"
               disabled={!isTimelineActive}
             >
-              <SelectTrigger id="speed-select" className="w-[110px] h-11">
+              {isPlaying ? (
+                <Pause className="h-4 w-4 sm:h-5 sm:w-5" />
+              ) : (
+                <Play className="h-4 w-4 sm:h-5 sm:w-5 ml-0.5" />
+              )}
+            </Button>
+
+            <Select
+              value={speed}
+              onValueChange={(v) => setSpeed(v as TimelineSpeed)}
+              disabled={!isTimelineActive}
+            >
+              <SelectTrigger className="h-9 sm:h-11 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -365,6 +253,94 @@ export function Timeline({
                 <SelectItem value="3h">3 h/s</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          {/* Date picker */}
+          <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-9 sm:h-10 justify-start text-xs sm:text-sm"
+                disabled={!isTimelineActive}
+              >
+                <Calendar className="h-4 w-4 mr-2" />
+                {format(currentTime, "dd/MM/yyyy HH:mm", { locale: fr })}
+              </Button>
+            </PopoverTrigger>
+
+            <PopoverContent className="w-auto p-4" align="start">
+              <DateAndTimePicker
+                value={currentTime}
+                onChange={handleDateTimeChange}
+                dateLabel="Date"
+                timeLabel="Heure"
+                placeholder="Choisir une date"
+                showSeconds={false}
+              />
+              {dateError && (
+                <p className="text-red-600 text-xs mt-1">{dateError}</p>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        {/* ================= Droite  ================= */}
+        <div
+          className={`flex flex-col justify-center flex-1 ${
+            !isTimelineActive ? "opacity-50" : ""
+          }`}
+        >
+          {/* Slider */}
+          <div className="relative">
+            <div className="relative h-2 bg-slate-200 rounded-full">
+              <div
+                className="absolute h-full bg-blue-600 rounded-full transition-all duration-100"
+                style={{ width: `${Math.min(progress, 100)}%` }}
+              />
+
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="0.1"
+                value={progress}
+                onChange={handleSliderChange}
+                disabled={!isTimelineActive}
+                className="absolute w-full h-2 opacity-0 cursor-pointer z-20"
+              />
+
+              <TooltipProvider delayDuration={0}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      className="absolute top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 bg-white border-2 border-blue-600 rounded-full shadow-md cursor-pointer"
+                      style={{
+                        left: `calc(${Math.min(progress, 100)}% - 10px)`,
+                      }}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="text-xs">
+                    {format(currentTime, "dd/MM HH:mm", { locale: fr })}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+
+            {/* Labels */}
+            <div className="hidden lg:flex justify-between mt-2 text-xs text-slate-600">
+              <div>
+                <span className="block text-slate-500">Début</span>
+                <span className="font-semibold">
+                  {format(startDate, "dd/MM HH:mm", { locale: fr })}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="block text-slate-500">Fin</span>
+                <span className="font-semibold">
+                  {format(endDate, "dd/MM HH:mm", { locale: fr })}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

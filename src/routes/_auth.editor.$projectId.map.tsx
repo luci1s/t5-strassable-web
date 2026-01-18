@@ -52,9 +52,18 @@ function RouteComponent() {
     useState<LatLngTuple | null>(null);
 
   // affichage équipements type obstacles
-  const [equipments, setEquipments] = useState<GetAllSafetyEquipmentsResponse[]>([]);
-  const polylines = equipments.filter((equipment) => equipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'OBSTACLE');
-  const vehicles = equipments.filter((equipment) => equipment.safetyEquipmentTypeLength.safetyEquipmentType.model == 'VEHICLE');
+  const [equipments, setEquipments] = useState<
+    GetAllSafetyEquipmentsResponse[]
+  >([]);
+  const polylines = equipments.filter(
+    (equipment) =>
+      equipment.safetyEquipmentTypeLength.safetyEquipmentType.model ==
+      "OBSTACLE"
+  );
+  const vehicles = equipments.filter(
+    (equipment) =>
+      equipment.safetyEquipmentTypeLength.safetyEquipmentType.model == "VEHICLE"
+  );
 
   const [newCourse, setNewCourse] = useState<LatLngTuple[]>([]);
   const [newArea, setNewArea] = useState<LatLngTuple[]>([]);
@@ -450,7 +459,7 @@ function RouteComponent() {
         <div className="flex h-full w-1/4 flex-col gap-2 overflow-y-auto p-4">
           {/* ------- MODALE ------- */}
           <h1 className="text-2xl font-bold truncate">
-            Project : {projectName}
+            Projet : {projectName}
           </h1>
 
           <Separator className="m-1" />
@@ -575,7 +584,7 @@ function RouteComponent() {
               className="w-full bg-green-600 hover:bg-green-500 hover:cursor-pointer"
               onClick={() => navigate({ to: teamUrl })}
             >
-              Équipe
+              Équipes
             </Button>
 
             <Button
@@ -591,7 +600,7 @@ function RouteComponent() {
         {/* Map side */}
         <Separator orientation="vertical" className="bg-black" />
         <div className="flex h-full w-3/4 p-1 flex-col">
-          <div className="w-full h-6/7 ">
+          <div className="w-full h-4/5">
             <Map
               drawingMode={drawingMode}
               setDrawingMode={setDrawingMode}

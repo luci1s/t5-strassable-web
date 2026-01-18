@@ -235,11 +235,11 @@ export const mockPlanningData = [
 // MSW Handlers
 export const handlers = [
   // Projects
-  http.get(`${API_BASE_URL}/api/projects`, () => {
+  http.get(`${API_BASE_URL}v2/projects`, () => {
     return HttpResponse.json(mockProjects);
   }),
 
-  http.get(`${API_BASE_URL}/api/projects/:id`, ({ params }) => {
+  http.get(`${API_BASE_URL}v2/projects/:id`, ({ params }) => {
     const project = mockProjects.find(p => p.id === params.id);
     if (!project) {
       return HttpResponse.json({ message: 'Project not found' }, { status: 404 });
@@ -247,7 +247,7 @@ export const handlers = [
     return HttpResponse.json(project);
   }),
 
-  http.post(`${API_BASE_URL}/api/projects`, async ({ request }) => {
+  http.post(`${API_BASE_URL}v2/projects`, async ({ request }) => {
     const body = await request.json() as Record<string, any>;
     const newProject = {
       id: `project-${Date.now()}`,
@@ -258,7 +258,7 @@ export const handlers = [
     return HttpResponse.json(newProject, { status: 201 });
   }),
 
-  http.patch(`${API_BASE_URL}/api/projects/:id`, async ({ params, request }) => {
+  http.patch(`${API_BASE_URL}v2/projects/:id`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const project = mockProjects.find(p => p.id === params.id);
     if (!project) {
@@ -272,7 +272,7 @@ export const handlers = [
     return HttpResponse.json(updatedProject);
   }),
 
-  http.delete(`${API_BASE_URL}/api/projects/:id`, ({ params }) => {
+  http.delete(`${API_BASE_URL}v2/projects/:id`, ({ params }) => {
     const project = mockProjects.find(p => p.id === params.id);
     if (!project) {
       return HttpResponse.json({ message: 'Project not found' }, { status: 404 });
@@ -281,12 +281,12 @@ export const handlers = [
   }),
 
   // Points to Secure
-  http.get(`${API_BASE_URL}/api/projects/:projectId/points-to-secure`, ({ params }) => {
+  http.get(`${API_BASE_URL}v2/projects/:projectId/points-to-secure`, ({ params }) => {
     const points = mockPointsToSecure.filter(p => p.projectId === params.projectId);
     return HttpResponse.json(points);
   }),
 
-  http.post(`${API_BASE_URL}/api/projects/:projectId/points-to-secure`, async ({ params, request }) => {
+  http.post(`${API_BASE_URL}v2/projects/:projectId/points-to-secure`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const newPoint = {
       id: `point-${Date.now()}`,
@@ -298,7 +298,7 @@ export const handlers = [
     return HttpResponse.json(newPoint, { status: 201 });
   }),
 
-  http.patch(`${API_BASE_URL}/api/projects/:projectId/points-to-secure/:id`, async ({ params, request }) => {
+  http.patch(`${API_BASE_URL}v2/projects/:projectId/points-to-secure/:id`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const point = mockPointsToSecure.find(p => p.id === params.id && p.projectId === params.projectId);
     if (!point) {
@@ -312,7 +312,7 @@ export const handlers = [
     return HttpResponse.json(updatedPoint);
   }),
 
-  http.delete(`${API_BASE_URL}/api/projects/:projectId/points-to-secure/:id`, ({ params }) => {
+  http.delete(`${API_BASE_URL}v2/projects/:projectId/points-to-secure/:id`, ({ params }) => {
     const point = mockPointsToSecure.find(p => p.id === params.id && p.projectId === params.projectId);
     if (!point) {
       return HttpResponse.json({ message: 'Point not found' }, { status: 404 });
@@ -321,7 +321,7 @@ export const handlers = [
   }),
 
   // Safety Equipment Types
-  http.get(`${API_BASE_URL}/api/safety-equipment-types`, () => {
+  http.get(`${API_BASE_URL}v2/safety-equipment-types`, () => {
     return HttpResponse.json(mockSafetyEquipmentTypes);
   }),
 
@@ -330,12 +330,12 @@ export const handlers = [
   }),
 
   // Geometries (Courses/Areas)
-  http.get(`${API_BASE_URL}/api/projects/:projectId/geometries`, ({ params }) => {
+  http.get(`${API_BASE_URL}v2/projects/:projectId/geometries`, ({ params }) => {
     const geometries = mockGeometries.filter(g => g.projectId === params.projectId);
     return HttpResponse.json(geometries);
   }),
 
-  http.post(`${API_BASE_URL}/api/projects/:projectId/geometries`, async ({ params, request }) => {
+  http.post(`${API_BASE_URL}v2/projects/:projectId/geometries`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const newGeometry = {
       id: `geometry-${Date.now()}`,
@@ -347,7 +347,7 @@ export const handlers = [
     return HttpResponse.json(newGeometry, { status: 201 });
   }),
 
-  http.patch(`${API_BASE_URL}/api/projects/:projectId/geometries/:id`, async ({ params, request }) => {
+  http.patch(`${API_BASE_URL}v2/projects/:projectId/geometries/:id`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const geometry = mockGeometries.find(g => g.id === params.id && g.projectId === params.projectId);
     if (!geometry) {
@@ -361,7 +361,7 @@ export const handlers = [
     return HttpResponse.json(updatedGeometry);
   }),
 
-  http.delete(`${API_BASE_URL}/api/projects/:projectId/geometries/:id`, ({ params }) => {
+  http.delete(`${API_BASE_URL}v2/projects/:projectId/geometries/:id`, ({ params }) => {
     const geometry = mockGeometries.find(g => g.id === params.id && g.projectId === params.projectId);
     if (!geometry) {
       return HttpResponse.json({ message: 'Geometry not found' }, { status: 404 });
@@ -370,12 +370,12 @@ export const handlers = [
   }),
 
   // Safety Equipments
-  http.get(`${API_BASE_URL}/api/projects/:projectId/safety-equipments`, ({ params }) => {
+  http.get(`${API_BASE_URL}v2/projects/:projectId/safety-equipments`, ({ params }) => {
     const equipments = mockSafetyEquipments.filter(e => e.projectId === params.projectId);
     return HttpResponse.json(equipments);
   }),
 
-  http.post(`${API_BASE_URL}/api/projects/:projectId/safety-equipments`, async ({ params, request }) => {
+  http.post(`${API_BASE_URL}v2/projects/:projectId/safety-equipments`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const newEquipment = {
       id: `equipment-${Date.now()}`,
@@ -388,11 +388,11 @@ export const handlers = [
   }),
 
   // Teams
-  http.get(`${API_BASE_URL}/api/teams`, () => {
+  http.get(`${API_BASE_URL}v2/teams`, () => {
     return HttpResponse.json(mockTeams);
   }),
 
-  http.post(`${API_BASE_URL}/api/teams`, async ({ request }) => {
+  http.post(`${API_BASE_URL}v2/teams`, async ({ request }) => {
     const body = await request.json() as Record<string, any>;
     const newTeam = {
       id: `team-${Date.now()}`,
@@ -404,24 +404,24 @@ export const handlers = [
   }),
 
   // Users
-  http.get(`${API_BASE_URL}/api/users`, () => {
+  http.get(`${API_BASE_URL}v2/users`, () => {
     return HttpResponse.json([mockUser]);
   }),
 
-  http.get(`${API_BASE_URL}/api/users/me`, () => {
+  http.get(`${API_BASE_URL}v2/users/me`, () => {
     return HttpResponse.json(mockUser);
   }),
 
   // Error simulation handlers (can be used in specific tests)
-  http.get(`${API_BASE_URL}/api/error/500`, () => {
+  http.get(`${API_BASE_URL}v2/error/500`, () => {
     return HttpResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }),
 
-  http.get(`${API_BASE_URL}/api/error/404`, () => {
+  http.get(`${API_BASE_URL}v2/error/404`, () => {
     return HttpResponse.json({ message: 'Not Found' }, { status: 404 });
   }),
 
-  http.get(`${API_BASE_URL}/api/error/timeout`, () => {
+  http.get(`${API_BASE_URL}v2/error/timeout`, () => {
     return new Promise(() => {
       // Never resolves - simulates timeout
     });
@@ -430,11 +430,11 @@ export const handlers = [
   // ==================== V2 API ENDPOINTS ====================
 
   // Projects V2
-  http.get(`${API_BASE_URL}/api/v2/projects`, () => {
+  http.get(`${API_BASE_URL}/v2/projects`, () => {
     return HttpResponse.json(mockProjects);
   }),
 
-  http.get(`${API_BASE_URL}/api/v2/projects/:id`, ({ params }) => {
+  http.get(`${API_BASE_URL}/v2/projects/:id`, ({ params }) => {
     const project = mockProjects.find(p => p.id === params.id);
     if (!project) {
       return HttpResponse.json({ message: 'Project not found' }, { status: 404 });
@@ -442,7 +442,7 @@ export const handlers = [
     return HttpResponse.json(project);
   }),
 
-  http.post(`${API_BASE_URL}/api/v2/projects`, async ({ request }) => {
+  http.post(`${API_BASE_URL}/v2/projects`, async ({ request }) => {
     const body = await request.json() as Record<string, any>;
     const newProject = {
       id: `project-${Date.now()}`,
@@ -453,7 +453,7 @@ export const handlers = [
     return HttpResponse.json(newProject, { status: 201 });
   }),
 
-  http.patch(`${API_BASE_URL}/api/v2/projects/:id`, async ({ params, request }) => {
+  http.patch(`${API_BASE_URL}/v2/projects/:id`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const project = mockProjects.find(p => p.id === params.id);
     if (!project) {
@@ -467,7 +467,7 @@ export const handlers = [
     return HttpResponse.json(updatedProject);
   }),
 
-  http.delete(`${API_BASE_URL}/api/v2/projects/:id`, ({ params }) => {
+  http.delete(`${API_BASE_URL}/v2/projects/:id`, ({ params }) => {
     const project = mockProjects.find(p => p.id === params.id);
     if (!project) {
       return HttpResponse.json({ message: 'Project not found' }, { status: 404 });
@@ -489,12 +489,12 @@ export const handlers = [
     return HttpResponse.json(point);
   }),
 
-  http.get(`${API_BASE_URL}/api/v2/projects/:projectId/points-to-secure`, ({ params }) => {
+  http.get(`${API_BASE_URL}/v2/projects/:projectId/points-to-secure`, ({ params }) => {
     const points = mockPointsToSecure.filter(p => p.projectId === params.projectId);
     return HttpResponse.json(points);
   }),
 
-  http.post(`${API_BASE_URL}/api/v2/projects/:projectId/points-to-secure`, async ({ params, request }) => {
+  http.post(`${API_BASE_URL}/v2/projects/:projectId/points-to-secure`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const newPoint = {
       id: `point-${Date.now()}`,
@@ -512,12 +512,12 @@ export const handlers = [
     return HttpResponse.json(geometries);
   }),
 
-  http.get(`${API_BASE_URL}/api/v2/projects/:projectId/geometries`, ({ params }) => {
+  http.get(`${API_BASE_URL}/v2/projects/:projectId/geometries`, ({ params }) => {
     const geometries = mockGeometries.filter(g => g.projectId === params.projectId);
     return HttpResponse.json(geometries);
   }),
 
-  http.post(`${API_BASE_URL}/api/v2/projects/:projectId/geometries`, async ({ params, request }) => {
+  http.post(`${API_BASE_URL}/v2/projects/:projectId/geometries`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const newGeometry = {
       id: `geometry-${Date.now()}`,
@@ -530,12 +530,12 @@ export const handlers = [
   }),
 
   // Safety Equipments V2
-  http.get(`${API_BASE_URL}/api/v2/projects/:projectId/safety-equipments`, ({ params }) => {
+  http.get(`${API_BASE_URL}/v2/projects/:projectId/safety-equipments`, ({ params }) => {
     const equipments = mockSafetyEquipments.filter(e => e.projectId === params.projectId);
     return HttpResponse.json(equipments);
   }),
 
-  http.post(`${API_BASE_URL}/api/v2/projects/:projectId/safety-equipments`, async ({ params, request }) => {
+  http.post(`${API_BASE_URL}/v2/projects/:projectId/safety-equipments`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const newEquipment = {
       id: `equipment-${Date.now()}`,
@@ -548,7 +548,7 @@ export const handlers = [
   }),
 
   // Safety Equipment Types V2
-  http.get(`${API_BASE_URL}/api/v2/safety-equipment-types`, () => {
+  http.get(`${API_BASE_URL}/v2/safety-equipment-types`, () => {
     return HttpResponse.json(mockSafetyEquipmentTypes);
   }),
 
@@ -557,11 +557,11 @@ export const handlers = [
     return HttpResponse.json(mockTeams);
   }),
 
-  http.get(`${API_BASE_URL}/api/v2/projects/:projectId/teams`, () => {
+  http.get(`${API_BASE_URL}/v2/projects/:projectId/teams`, () => {
     return HttpResponse.json(mockTeams);
   }),
 
-  http.post(`${API_BASE_URL}/api/v2/projects/:projectId/teams`, async ({ request }) => {
+  http.post(`${API_BASE_URL}/v2/projects/:projectId/teams`, async ({ request }) => {
     const body = await request.json() as Record<string, any>;
     const newTeam = {
       id: `team-${Date.now()}`,
@@ -572,7 +572,7 @@ export const handlers = [
     return HttpResponse.json(newTeam, { status: 201 });
   }),
 
-  http.patch(`${API_BASE_URL}/api/v2/projects/:projectId/teams/:id`, async ({ params, request }) => {
+  http.patch(`${API_BASE_URL}/v2/projects/:projectId/teams/:id`, async ({ params, request }) => {
     const body = await request.json() as Record<string, any>;
     const team = mockTeams.find(t => t.id === params.id);
     if (!team) {
@@ -586,7 +586,7 @@ export const handlers = [
     return HttpResponse.json(updatedTeam);
   }),
 
-  http.delete(`${API_BASE_URL}/api/v2/projects/:projectId/teams/:id`, ({ params }) => {
+  http.delete(`${API_BASE_URL}/v2/projects/:projectId/teams/:id`, ({ params }) => {
     const team = mockTeams.find(t => t.id === params.id);
     if (!team) {
       return HttpResponse.json({ message: 'Team not found' }, { status: 404 });
@@ -595,7 +595,7 @@ export const handlers = [
   }),
 
   // Team Planning V2
-  http.get(`${API_BASE_URL}/api/v2/projects/:projectId/teams/:teamId/planning`, () => {
+  http.get(`${API_BASE_URL}/v2/projects/:projectId/teams/:teamId/planning`, () => {
     return HttpResponse.json(mockPlanningData);
   }),
 ];

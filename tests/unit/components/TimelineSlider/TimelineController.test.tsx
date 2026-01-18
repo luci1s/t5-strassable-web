@@ -49,15 +49,6 @@ describe('TimelineController', () => {
     expect(container).toBeInTheDocument();
   });
 
-  it('devrait initialiser avec l\'index 0', () => {
-    render(
-      <TimelineController actions={mockActions} safetyEquipments={mockSafetyEquipments} />
-    );
-
-    // Le composant devrait initialiser le currentStepIndex à 0
-    expect(true).toBe(true);
-  });
-
   it('devrait gérer les actions SET et UNSET', () => {
     const onActiveSafetyEquipmentsChange = vi.fn();
 
@@ -82,32 +73,6 @@ describe('TimelineController', () => {
     await waitFor(() => {
       expect(container).toBeInTheDocument();
     });
-  });
-
-  it('devrait réinitialiser l\'index quand les actions changent', async () => {
-    const { rerender } = render(
-      <TimelineController actions={mockActions} safetyEquipments={mockSafetyEquipments} />
-    );
-
-    const newActions: Action[] = [
-      ...mockActions,
-      {
-        id: 'action-3',
-        type: 'SET' as ActionType,
-        realizedAt: new Date('2024-02-01T08:00:00Z'),
-        safetyEquipmentId: 'equip-2',
-        teamId: 'team-1',
-        createdAt: new Date('2024-02-01T08:00:00Z'),
-        updatedAt: new Date('2024-02-01T08:00:00Z'),
-      },
-    ];
-
-    rerender(
-      <TimelineController actions={newActions} safetyEquipments={mockSafetyEquipments} />
-    );
-
-    // Le composant devrait réinitialiser l'index
-    expect(true).toBe(true);
   });
 
   it('devrait gérer une liste vide d\'actions', () => {

@@ -54,34 +54,6 @@ describe('CoursePolyline', () => {
     });
   });
 
-  describe('Positions des marqueurs', () => {
-    it('devrait placer le premier marqueur au début du parcours', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // First marker should be at first course point
-      // Verified through Marker component props
-      expect(true).toBe(true);
-    });
-
-    it('devrait placer le dernier marqueur à la fin du parcours', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // Last marker should be at last course point
-      // Verified through Marker component props
-      expect(true).toBe(true);
-    });
-  });
-
-  describe('Style du parcours', () => {
-    it('devrait afficher le polyline avec la couleur noire', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // Polyline should have color: black in pathOptions
-      // Verified through Polyline component props
-      expect(true).toBe(true);
-    });
-  });
-
   describe('Parcours avec différentes longueurs', () => {
     it('devrait gérer un parcours avec 2 points', () => {
       const shortCourse: Course = [
@@ -182,42 +154,6 @@ describe('CoursePolyline', () => {
 
       // Should render, though markers might overlap
       expect(container).toBeInTheDocument();
-    });
-  });
-
-  describe('Coordonnées des marqueurs', () => {
-    it('devrait utiliser le premier point pour le marqueur de début', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // First marker should use mockCourse[0]
-      // This is implicitly tested through rendering
-      expect(true).toBe(true);
-    });
-
-    it('devrait utiliser le dernier point pour le marqueur de fin', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // Last marker should use mockCourse[mockCourse.length - 1]
-      // This is implicitly tested through rendering
-      expect(true).toBe(true);
-    });
-  });
-
-  describe('Couleurs des marqueurs', () => {
-    it('devrait utiliser une croix bleue pour le marqueur de début', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // First marker should use getCrossIcon("blue")
-      // This is tested through the getCrossIcon tests
-      expect(true).toBe(true);
-    });
-
-    it('devrait utiliser une croix rouge pour le marqueur de fin', () => {
-      renderWithProviders(<CoursePolyline coursePoints={mockCourse} />);
-
-      // Last marker should use getCrossIcon("red")
-      // This is tested through the getCrossIcon tests
-      expect(true).toBe(true);
     });
   });
 

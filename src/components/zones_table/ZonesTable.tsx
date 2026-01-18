@@ -25,16 +25,17 @@ import type { GetGeometryResponse } from "@/api";
 import { ZonesTableRow } from "./ZonesTableRow";
 import { ZonesEditSheet } from "./ZonesEditSheet";
 
-export function ZonesTable({ 
+export function ZonesTable({
   projectId,
   selectedAreaId,
-  onSelectArea
-}: { 
+  onSelectArea,
+}: {
   projectId: string;
   selectedAreaId?: string | null;
   onSelectArea?: (id: string) => void;
 }) {
-  const queryClient = useQueryClient();  const { showError } = useError();
+  const queryClient = useQueryClient();
+  const { showError } = useError();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selected, setSelected] = useState<GetGeometryResponse | null>(null);
 
@@ -49,8 +50,9 @@ export function ZonesTable({
     "Impossible de charger les géométries"
   );
 
-  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ?? []) as GetGeometryResponse[];
-  
+  const geometries: GetGeometryResponse[] = (geometriesResponse?.data ??
+    []) as GetGeometryResponse[];
+
   const data = geometries
     .filter((g) => g.type === "AREA")
     .sort((a, b) => {
@@ -72,7 +74,9 @@ export function ZonesTable({
       api.geometry.geometryControllerRemoveV2(projectId, id),
     onSuccess: async () => {
       // Invalider la query des géométries pour mettre à jour la carte
-      await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["geometries", projectId],
+      });
       toast.success("Zone supprimée avec succès");
     },
     onError: (error) => {
@@ -87,7 +91,9 @@ export function ZonesTable({
 
   async function handleSave(updated: GetGeometryResponse) {
     // Invalider les queries après mise à jour
-    await queryClient.invalidateQueries({ queryKey: ["geometries", projectId] });
+    await queryClient.invalidateQueries({
+      queryKey: ["geometries", projectId],
+    });
   }
 
   function handleView(id: string) {
@@ -101,17 +107,6 @@ export function ZonesTable({
   return (
     <>
       <div className="space-y-4">
-        <div className="flex justify-end gap-4">
-          <Select disabled>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Filtres à venir" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tous</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
         <Table>
           <TableHeader>
             <TableHead>Nom</TableHead>

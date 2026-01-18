@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as EssaiRouteImport } from './routes/essai'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthIndexRouteImport } from './routes/_auth.index'
 import { Route as AuthDashboardProjectsRouteImport } from './routes/_auth.dashboard.projects'
@@ -25,11 +24,6 @@ import { Route as AuthEditorProjectIdMapItemIdRouteImport } from './routes/_auth
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EssaiRoute = EssaiRouteImport.update({
-  id: '/essai',
-  path: '/essai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -87,7 +81,6 @@ const AuthEditorProjectIdMapItemIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/essai': typeof EssaiRoute
   '/login': typeof LoginRoute
   '/': typeof AuthIndexRoute
   '/dashboard/equipments': typeof AuthDashboardEquipmentsRoute
@@ -100,7 +93,6 @@ export interface FileRoutesByFullPath {
   '/editor/$projectId/map/$itemId': typeof AuthEditorProjectIdMapItemIdRoute
 }
 export interface FileRoutesByTo {
-  '/essai': typeof EssaiRoute
   '/login': typeof LoginRoute
   '/': typeof AuthIndexRoute
   '/dashboard/equipments': typeof AuthDashboardEquipmentsRoute
@@ -115,7 +107,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteWithChildren
-  '/essai': typeof EssaiRoute
   '/login': typeof LoginRoute
   '/_auth/': typeof AuthIndexRoute
   '/_auth/dashboard/equipments': typeof AuthDashboardEquipmentsRoute
@@ -130,7 +121,6 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/essai'
     | '/login'
     | '/'
     | '/dashboard/equipments'
@@ -143,7 +133,6 @@ export interface FileRouteTypes {
     | '/editor/$projectId/map/$itemId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/essai'
     | '/login'
     | '/'
     | '/dashboard/equipments'
@@ -157,7 +146,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_auth'
-    | '/essai'
     | '/login'
     | '/_auth/'
     | '/_auth/dashboard/equipments'
@@ -172,7 +160,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
-  EssaiRoute: typeof EssaiRoute
   LoginRoute: typeof LoginRoute
 }
 
@@ -183,13 +170,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/essai': {
-      id: '/essai'
-      path: '/essai'
-      fullPath: '/essai'
-      preLoaderRoute: typeof EssaiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth': {
@@ -305,7 +285,6 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
-  EssaiRoute: EssaiRoute,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
