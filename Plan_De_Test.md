@@ -11,23 +11,23 @@ Ce document est le plan général et précis de la stratégie décidé de la sol
 - Valider le rendu dynamique : listes, cartes, marqueurs et formulaires pré-remplis selon le `param` ou la réponse API.
 - Tester les flux utilisateur interactifs : création, édition et suppression d'éléments.
 
-## 3. Approche et niveaux de test
+## 3. Approche
 - Tests unitaires (Vitest + Testing Library React) : isolation des composants, assertions DOM sur rendu dynamique.
 - Tests d'intégration front (Vitest + Testing Library + MSW) : simuler API via `msw` (mock service worker) pour tester chargement de données et interactions réseau sans serveur réel.
 
-## 3.1 Stratégie de mocking
+## 4 Stratégie de mocking
 - Utiliser `msw` pour intercepter les requêtes HTTP du front pendant les tests unitaires et d'intégration, et pour simuler erreurs/latences.
 - Mocker les bibliothèques de cartographie (Leaflet / leaflet-easyprint) : remplacer l'implémentation lourde par un stub minimal, afin de tester le rendu DOM et callbacks sans charger la vraie carte.
 - Mocker les modules utilitaires non pertinents (`src/lib/auth-client.ts`, etc.) et isoler le code métier.
 
-## 4. Organisation des tests et fichiers 
+## 5. Organisation des tests et fichiers 
 - `tests/unit/components/*.test.tsx` — tests unitaires des composants UI.
 - Helpers : `tests/setupTests.ts` (DOM, msw setup), `tests/mocks/mapStub.ts` (stub Leaflet), `tests/fixtures/*.json`.
 
-## 5. Environnements / ressources
+## 6. Ressources
 - Outils : `vitest`, `@testing-library/react`, `msw`.
 
-## 5. Scripts
+## 7. Scripts
 - Lancer les tests
 
 ```powershell
