@@ -2,20 +2,24 @@
 
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { Team } from "@/api";
 
 type UiEquipment = {
   id: string;
+  name: string;
 
   setAt: Date;
   unsetAt: Date;
 
-  // optionnel mais cohérent avec le modèle
   setTeamId: string | null;
   unsetTeamId: string | null;
 };
 
 type Props = {
   equipment: UiEquipment;
+  projectId: string;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
 };
@@ -32,9 +36,27 @@ function fmt(d: Date) {
 
 export function EquipmentExpandedContent({
   equipment,
+  projectId,
   onEdit,
   onDelete,
 }: Props) {
+  const teamsQuery = useQuery({
+    queryKey: ["teams", projectId],
+    queryFn: async () => {
+      const res = await api.team.teamControllerFindAllV2(projectId);
+      return res.data as Team[];
+    },
+    retry: 0,
+  });
+
+  const teams: Team[] = Array.isArray(teamsQuery.data) ? teamsQuery.data : [];
+
+  const getTeamName = (teamId: string | null) => {
+    if (!teamId) return "Non assignée";
+    const team = teams.find((t) => t.id === teamId);
+    return team?.name || `ID: ${teamId}`;
+  };
+
   return (
     <div className="w-full max-w-sm sm:max-w-md mx-auto shadow-lg">
       <div className="space-y-4">
@@ -49,6 +71,18 @@ export function EquipmentExpandedContent({
           <div>
             <p className="font-medium text-muted-foreground">Date de retrait</p>
             <p>{fmt(equipment.unsetAt)}</p>
+          </div>
+
+          {/* SET TEAM */}
+          <div>
+            <p className="font-medium text-muted-foreground">Équipe de pose</p>
+            <p>{getTeamName(equipment.setTeamId)}</p>
+          </div>
+
+          {/* UNSET TEAM */}
+          <div>
+            <p className="font-medium text-muted-foreground">Équipe de retrait</p>
+            <p>{getTeamName(equipment.unsetTeamId)}</p>
           </div>
         </div>
 

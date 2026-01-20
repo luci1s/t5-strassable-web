@@ -40,13 +40,12 @@ export type UiEquipment = {
   id: string;
   safetyEquipmentTypeLengthId: string;
   label: string;
+  name: string;
   count: number;
 
-  // ✅ vraies dates métier
   setAt: Date;
   unsetAt: Date;
 
-  // ✅ teams métier
   setTeamId: string | null;
   unsetTeamId: string | null;
 
@@ -76,7 +75,7 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
       rank: p.rank ?? 0,
     }));
 
-  // ✅ source of truth : actions[]
+
   const setAction = (e.actions ?? []).find((a) => a.type === "SET");
   const unsetAction = (e.actions ?? []).find((a) => a.type === "UNSET");
 
@@ -88,6 +87,7 @@ function mapEquipment(e: GetAllSafetyEquipmentsResponse): UiEquipment {
     id: e.id,
     safetyEquipmentTypeLengthId: e.safetyEquipmentTypeLengthId,
     label,
+    name: e.name,
     count: e.safetyEquipmentTypeLengthCount,
 
     setAt: new Date(setAtIso),
@@ -371,8 +371,8 @@ export function EquipmentTable({
                   onCheckedChange={handleSelectAll}
                 />
               </TableHead>
+              <TableHead>Nom</TableHead>
               <TableHead>Type d&apos;équipement</TableHead>
-              <TableHead>Date</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
@@ -381,6 +381,7 @@ export function EquipmentTable({
               <EquipmentTableRow
                 key={e.id}
                 equipment={e}
+                projectId={projectId}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isSelected={selectedEquipmentId === e.id}

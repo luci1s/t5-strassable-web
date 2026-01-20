@@ -47,6 +47,7 @@ export interface ActionsAndSafetyEquipmentTypeLength {
     'id': string;
     'projectId': string;
     'safetyEquipmentTypeLengthId': string;
+    'name': string;
     'safetyEquipmentTypeLengthCount': number;
     'createdAt': string;
     'updatedAt': string;
@@ -185,6 +186,10 @@ export interface CreateSafetyEquipmentDto {
      */
     'points': Array<CreateRankedPointDto>;
     /**
+     * Nom de l\'équipement de sécurité. Identifiant lisible de l\'équipement. Doit contenir au minimum 3 caractères. @required
+     */
+    'name': string;
+    /**
      * Identifiant du type de longueur d\'équipement de sécurité. Référence le type et la longueur de l\'équipement de sécurité à installer. @required
      */
     'safetyEquipmentTypeLengthId': string;
@@ -289,6 +294,7 @@ export interface GetAllSafetyEquipmentsResponse {
     'id': string;
     'projectId': string;
     'safetyEquipmentTypeLengthId': string;
+    'name': string;
     'safetyEquipmentTypeLengthCount': number;
     'createdAt': string;
     'updatedAt': string;
@@ -337,6 +343,7 @@ export interface GetSafetyEquipmentResponse {
     'id': string;
     'projectId': string;
     'safetyEquipmentTypeLengthId': string;
+    'name': string;
     'safetyEquipmentTypeLengthCount': number;
     'createdAt': string;
     'updatedAt': string;
@@ -500,6 +507,7 @@ export interface SafetyEquipment {
     'id': string;
     'projectId': string;
     'safetyEquipmentTypeLengthId': string;
+    'name': string;
     'safetyEquipmentTypeLengthCount': number;
     'createdAt': string;
     'updatedAt': string;
@@ -607,6 +615,10 @@ export interface UpdateSafetyEquipmentDto {
      * Points constituant l\'équipement de sécurité. Tableau ordonné de points définissant l\'emplacement de l\'équipement. Doit contenir au minimum 1 point. @required
      */
     'points'?: Array<CreateRankedPointDto>;
+    /**
+     * Nom de l\'équipement de sécurité. Identifiant lisible de l\'équipement. Doit contenir au minimum 3 caractères. @required
+     */
+    'name'?: string;
     'items': number;
     /**
      * Date de mise en place de l\'équipement. Date à laquelle l\'équipement de sécurité est installé. @required
@@ -638,6 +650,7 @@ export interface User {
     'name': string;
     'email': string;
     'emailVerified': boolean;
+    'phone'?: string;
     'image'?: string;
     'role': UserRole;
     'createdAt': string;

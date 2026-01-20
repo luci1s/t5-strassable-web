@@ -33,6 +33,7 @@ export default function EquipmentCreationForm({
     const formRef = useRef<HTMLFormElement>(null);
     const queryClient = useQueryClient();
     const { showError } = useError();
+    const [name, setName] = useState<string>("");
     const [setTeamId, setSetTeamId] = useState<string>();
     const [unsetTeamId, setUnsetTeamId] = useState<string>();
 
@@ -57,7 +58,7 @@ export default function EquipmentCreationForm({
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!selectedSafetyEquipmentTypeLengthId || newEquipment.length === 0) return;
+        if (!selectedSafetyEquipmentTypeLengthId || newEquipment.length === 0 || !name.trim()) return;
 
         const form = new FormData(e.currentTarget);
 
@@ -66,6 +67,7 @@ export default function EquipmentCreationForm({
             : [newEquipment as LatLngTuple];
 
         const dto: CreateSafetyEquipmentDto = {
+            name: name.trim(),
             safetyEquipmentTypeLengthId: selectedSafetyEquipmentTypeLengthId,
             setAt: `${form.get("setDate")}T${form.get("setTime")}`,
             unsetAt: `${form.get("unsetDate")}T${form.get("unsetTime")}`,
@@ -93,6 +95,19 @@ export default function EquipmentCreationForm({
 
             <CardContent className="px-4 py-1">
                 <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="name">Nom de l&apos;équipement *</Label>
+                        <Input 
+                            id="name"
+                            type="text" 
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Minimum 3 caractères"
+                            minLength={3}
+                            required
+                        />
+                    </div>
+
                     <div className="flex flex-col gap-1">
                         <Label>Equipe de pose</Label>
                         <SelectEquipe
@@ -134,7 +149,7 @@ export default function EquipmentCreationForm({
                         <Button
                             className="w-1/2 cursor-pointer"
                             type="submit"
-                            disabled={!selectedSafetyEquipmentTypeLengthId || newEquipment.length === 0}
+                            disabled={!selectedSafetyEquipmentTypeLengthId || newEquipment.length === 0 || name.trim().length < 3}
                         >
                             Créer
                         </Button>

@@ -42,6 +42,7 @@ type Props = {
 };
 
 type FormState = {
+  name: string;
   safetyEquipmentTypeLengthId: string;
   items: number;
 
@@ -99,6 +100,7 @@ export function EquipmentEditSheet({
     const initialItems = Math.max(1, Math.round(equipment.count ?? 1));
 
     setForm({
+      name: equipment.name,
       safetyEquipmentTypeLengthId: equipment.safetyEquipmentTypeLengthId,
       items: initialItems,
 
@@ -115,6 +117,7 @@ export function EquipmentEditSheet({
       if (!equipment || !form) return;
 
       const dto: UpdateSafetyEquipmentDto = {
+        name: form.name,
         items: form.items,
         setAt: form.setAt.toISOString(),
         unsetAt: form.unsetAt.toISOString(),
@@ -149,129 +152,147 @@ export function EquipmentEditSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent className="flex flex-col">
         <SheetHeader>
           <SheetTitle>Modifier l&apos;équipement</SheetTitle>
         </SheetHeader>
 
-        <div className="grid flex-1 auto-rows-min gap-6 px-4">
-          {/* TYPE */}
-          <div className="grid gap-3">
-            <Label>Type</Label>
-            <div className="px-3 py-2 border rounded bg-muted text-muted-foreground">
-              {
-                typeOptions.find((opt) => opt.id === form.safetyEquipmentTypeLengthId)
-                  ?.label || "Type inconnu"
-              }
+        <div className="flex-1 overflow-y-auto pr-4">
+          <div className="grid auto-rows-min gap-6">
+            {/* NAME */}
+            <div className="grid gap-3">
+              <Label htmlFor="name">Nom de l&apos;équipement *</Label>
+              <Input
+                id="name"
+                type="text"
+                value={form.name}
+                onChange={(e) =>
+                  setForm((prev) => (prev ? { ...prev, name: e.target.value } : prev))
+                }
+                placeholder="Minimum 3 caractères"
+                minLength={3}
+                required
+              />
             </div>
-          </div>
 
-          {/* TEAM SET */}
-          <div className="grid gap-3">
-            <Label>Équipe responsable (pose)</Label>
-            <Select
-              value={form.setTeamId ?? ""}
-              onValueChange={(value) =>
-                setForm((prev) => (prev ? { ...prev, setTeamId: value } : prev))
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Sélectionner une équipe" />
-              </SelectTrigger>
-              <SelectContent>
-                {Array.isArray(teams) && teams.length > 0 ? (
-                  teams.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.name}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <SelectItem value="no-teams" disabled>
-                    {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
-                  </SelectItem>
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* TEAM UNSET */}
-          <div className="grid gap-3">
-            <Label>Équipe responsable (retrait)</Label>
-            <Select
-              value={form.unsetTeamId ?? ""}
-              onValueChange={(value) =>
-                setForm((prev) =>
-                  prev ? { ...prev, unsetTeamId: value } : prev
-                )
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Sélectionner une équipe" />
-              </SelectTrigger>
-              <SelectContent>
-                {Array.isArray(teams) && teams.length > 0 ? (
-                  teams.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.name}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <SelectItem value="no-teams" disabled>
-                    {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
-                  </SelectItem>
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* COUNT */}
-          <div className="grid gap-3">
-            <Label>Nombre d&apos;équipements</Label>
-            <Input
-              type="number"
-              min={1}
-              value={form.items}
-              onChange={(e) => {
-                const value = Number(e.target.value);
-                const next = Number.isNaN(value) ? 1 : Math.max(1, value);
-                setForm((prev) => (prev ? { ...prev, items: next } : prev));
-              }}
-            />
-            <div className="text-xs text-muted-foreground">
-              Ajustez au besoin le nombre d&apos;unités.
+            {/* TYPE */}
+            <div className="grid gap-3">
+              <Label>Type</Label>
+              <div className="px-3 py-2 border rounded bg-muted text-muted-foreground">
+                {
+                  typeOptions.find((opt) => opt.id === form.safetyEquipmentTypeLengthId)
+                    ?.label || "Type inconnu"
+                }
+              </div>
             </div>
-          </div>
 
-          {/* SET */}
-          <div className="grid gap-3">
-            <Label>Date de pose</Label>
-            <DateAndTimePicker
-              value={form.setAt}
-              onChange={(date) =>
-                date &&
-                setForm((prev) => (prev ? { ...prev, setAt: date } : prev))
-              }
-              dateLabel="Date"
-              timeLabel="Heure"
-              placeholder="Choisir la date"
-              showSeconds={false}
-            />
-          </div>
+            {/* TEAM SET */}
+            <div className="grid gap-3">
+              <Label>Équipe responsable (pose)</Label>
+              <Select
+                value={form.setTeamId ?? ""}
+                onValueChange={(value) =>
+                  setForm((prev) => (prev ? { ...prev, setTeamId: value } : prev))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner une équipe" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.isArray(teams) && teams.length > 0 ? (
+                    teams.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="no-teams" disabled>
+                      {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
+                    </SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
 
-          {/* UNSET */}
-          <div className="grid gap-3">
-            <Label>Date de retrait</Label>
-            <DateAndTimePicker
-              value={form.unsetAt}
-              onChange={(date) =>
-                date &&
-                setForm((prev) => (prev ? { ...prev, unsetAt: date } : prev))
-              }
-              dateLabel="Date"
-              timeLabel="Heure"
-              placeholder="Choisir la date"
-              showSeconds={false}
-            />
+            {/* TEAM UNSET */}
+            <div className="grid gap-3">
+              <Label>Équipe responsable (retrait)</Label>
+              <Select
+                value={form.unsetTeamId ?? ""}
+                onValueChange={(value) =>
+                  setForm((prev) =>
+                    prev ? { ...prev, unsetTeamId: value } : prev
+                  )
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner une équipe" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.isArray(teams) && teams.length > 0 ? (
+                    teams.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="no-teams" disabled>
+                      {teamsQuery.isLoading ? "Chargement..." : "Aucune équipe"}
+                    </SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* COUNT */}
+            <div className="grid gap-3">
+              <Label>Nombre d&apos;équipements</Label>
+              <Input
+                type="number"
+                min={1}
+                value={form.items}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  const next = Number.isNaN(value) ? 1 : Math.max(1, value);
+                  setForm((prev) => (prev ? { ...prev, items: next } : prev));
+                }}
+              />
+              <div className="text-xs text-muted-foreground">
+                Ajustez au besoin le nombre d&apos;unités.
+              </div>
+            </div>
+
+            {/* SET */}
+            <div className="grid gap-3">
+              <Label>Date de pose</Label>
+              <DateAndTimePicker
+                value={form.setAt}
+                onChange={(date) =>
+                  date &&
+                  setForm((prev) => (prev ? { ...prev, setAt: date } : prev))
+                }
+                dateLabel="Date"
+                timeLabel="Heure"
+                placeholder="Choisir la date"
+                showSeconds={false}
+              />
+            </div>
+
+            {/* UNSET */}
+            <div className="grid gap-3">
+              <Label>Date de retrait</Label>
+              <DateAndTimePicker
+                value={form.unsetAt}
+                onChange={(date) =>
+                  date &&
+                  setForm((prev) => (prev ? { ...prev, unsetAt: date } : prev))
+                }
+                dateLabel="Date"
+                timeLabel="Heure"
+                placeholder="Choisir la date"
+                showSeconds={false}
+              />
+            </div>
           </div>
         </div>
 

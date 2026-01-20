@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { EquipmentExpandedContent } from '@/components/equipments_table/EquipmentExpandedContent';
 
 type UiEquipment = {
@@ -19,35 +20,50 @@ const mockEquipment: UiEquipment = {
   unsetTeamId: 'team-2',
 };
 
+const createQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: { retry: false },
+  },
+});
+
+const renderWithQueryClient = (component: React.ReactElement) => {
+  const queryClient = createQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      {component}
+    </QueryClientProvider>
+  );
+};
+
 describe('EquipmentExpandedContent', () => {
   it('devrait afficher le titre "Date de pose"', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     expect(screen.getByText('Date de pose')).toBeInTheDocument();
   });
 
   it('devrait afficher le titre "Date de retrait"', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     expect(screen.getByText('Date de retrait')).toBeInTheDocument();
   });
 
   it('devrait afficher la date de pose formatée', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     expect(screen.getByText(/15\/01\/2024/)).toBeInTheDocument();
   });
 
   it('devrait afficher la date de retrait formatée', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     const dateElements = screen.getAllByText(/15\/12\/2024/);
     expect(dateElements.length).toBeGreaterThan(0);
   });
 
   it('devrait afficher le bouton Modifier', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     expect(screen.getByRole('button', { name: /Modifier/ })).toBeInTheDocument();
   });
 
   it('devrait afficher le bouton Supprimer', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     expect(screen.getByRole('button', { name: /Supprimer/ })).toBeInTheDocument();
   });
 
@@ -55,7 +71,7 @@ describe('EquipmentExpandedContent', () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
 
-    render(<EquipmentExpandedContent equipment={mockEquipment} onEdit={onEdit} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} onEdit={onEdit} projectId="proj-1" />);
 
     const editButton = screen.getByRole('button', { name: /Modifier/ });
     await user.click(editButton);
@@ -67,7 +83,7 @@ describe('EquipmentExpandedContent', () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
 
-    render(<EquipmentExpandedContent equipment={mockEquipment} onDelete={onDelete} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} onDelete={onDelete} projectId="proj-1" />);
 
     const deleteButton = screen.getByRole('button', { name: /Supprimer/ });
     await user.click(deleteButton);
@@ -76,8 +92,8 @@ describe('EquipmentExpandedContent', () => {
   });
 
   it('devrait avoir un style destructive pour le bouton Supprimer', () => {
-    render(
-      <EquipmentExpandedContent equipment={mockEquipment} />
+    renderWithQueryClient(
+      <EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />
     );
 
     const deleteButton = screen.getByRole('button', { name: /Supprimer/ });
@@ -85,13 +101,13 @@ describe('EquipmentExpandedContent', () => {
   });
 
   it('devrait gérer l\'absence de callbacks gracieusement', () => {
-    const { container } = render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    const { container } = renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
     expect(container.firstChild).toBeInTheDocument();
   });
 
   it('devrait afficher les icônes des boutons', () => {
-    const { container } = render(
-      <EquipmentExpandedContent equipment={mockEquipment} />
+    const { container } = renderWithQueryClient(
+      <EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />
     );
 
     const svgs = container.querySelectorAll('svg');
@@ -99,15 +115,15 @@ describe('EquipmentExpandedContent', () => {
   });
 
   it('devrait formater les dates au format français', () => {
-    render(<EquipmentExpandedContent equipment={mockEquipment} />);
+    renderWithQueryClient(<EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />);
 
     // Les dates doivent être au format JJ/MM/AAAA HH:MM
     expect(screen.getByText(/15\/01\/2024.*10:30/)).toBeInTheDocument();
   });
 
   it('devrait avoir la structure HTML correcte', () => {
-    const { container } = render(
-      <EquipmentExpandedContent equipment={mockEquipment} />
+    const { container } = renderWithQueryClient(
+      <EquipmentExpandedContent equipment={mockEquipment} projectId="proj-1" />
     );
 
     expect(container.querySelector('.space-y-4')).toBeInTheDocument();
